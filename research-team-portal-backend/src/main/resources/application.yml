@@ -1,0 +1,79 @@
+server:
+  port: 8005
+  address: 127.0.0.1
+
+spring:
+  application:
+    name: research-team-portal-backend
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/research_team_portal?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai}
+    username: root
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        format_sql: true
+  jackson:
+    time-zone: Asia/Shanghai
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 105MB
+  # 找回密码验证码邮件发送配置。
+  # 未配置 MAIL_HOST 时不发信，验证码写入后端日志（见 app.password-reset.log-code-when-mail-disabled）。
+  # 生产环境请通过环境变量注入，不要把授权码写进本文件。
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:465}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: ${MAIL_SSL_ENABLE:true}
+          starttls:
+            enable: ${MAIL_STARTTLS_ENABLE:false}
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
+
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-this-to-a-long-random-secret-at-least-32-bytes}
+    access-token-ttl-seconds: ${JWT_ACCESS_TTL_SECONDS:7200}
+    refresh-token-ttl-seconds: ${JWT_REFRESH_TTL_SECONDS:604800}
+  password-reset:
+    # 验证码有效期（分钟）
+    code-ttl-minutes: ${PASSWORD_RESET_CODE_TTL_MINUTES:10}
+    # 同一邮箱两次发送验证码的最小间隔（秒）
+    resend-interval-seconds: ${PASSWORD_RESET_RESEND_INTERVAL_SECONDS:60}
+    # 单个验证码最多允许校验失败次数，超过后作废
+    max-verify-attempts: ${PASSWORD_RESET_MAX_VERIFY_ATTEMPTS:5}
+    # 发件人显示地址，留空则用 spring.mail.username
+    from: ${PASSWORD_RESET_MAIL_FROM:}
+    # 未配置邮件服务器时，把验证码打到后端日志，便于本地联调；生产建议设为 false
+    log-code-when-mail-disabled: ${PASSWORD_RESET_LOG_CODE:true}
+  media:
+    upload-dir: ${APP_MEDIA_UPLOAD_DIR:./storage/uploads}
+  training:
+    private-upload-dir: ${APP_TRAINING_PRIVATE_UPLOAD_DIR:./storage/training-private}
+
+knife4j:
+  enable: true
+  openapi:
+    title: Research Team Portal API
+    version: 1.0.0
+    description: 中大后端API文档
+    contact:
+      name: Research Team
+      email: research@example.com
+
+springdoc:
+  override-with-generic-response: false

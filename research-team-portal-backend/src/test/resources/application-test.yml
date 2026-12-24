@@ -1,0 +1,38 @@
+# 集成测试用配置：H2 内存库 + Hibernate 自动建表，不触碰真实 MySQL。
+spring:
+  datasource:
+    url: jdbc:h2:mem:portal-test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;NON_KEYWORDS=YEAR,VALUE;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: ''
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      # 用显式 schema 建表，约束与生产 MySQL 对齐（尤其 users.phone 可空 + 唯一索引）
+      mode: always
+      schema-locations: classpath:schema-test.sql
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    # 等 schema.sql 执行完再初始化 JPA
+    defer-datasource-initialization: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  # 不配置 mail.host，验证找回密码在「未配置邮件服务器」时的兜底行为
+  mail:
+    host: ''
+
+app:
+  jwt:
+    secret: test-secret-that-is-long-enough-for-hs256-signing-1234567890
+    access-token-ttl-seconds: 3600
+    refresh-token-ttl-seconds: 7200
+  password-reset:
+    code-ttl-minutes: 10
+    resend-interval-seconds: 60
+    max-verify-attempts: 3
+    log-code-when-mail-disabled: true
+
+knife4j:
+  enable: false

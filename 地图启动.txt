@@ -1,0 +1,6 @@
+conda create -n nc_python_env python=3.10 -y
+conda activate nc_python_env
+pip install netCDF4 numpy
+conda install -c conda-forge matplotlib basemap basemap-data-hires -y
+python extract_data.py
+python -m http.server 8080

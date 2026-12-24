@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS `meeting_notices` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `title_cn` VARCHAR(255) NOT NULL,
+  `title_en` VARCHAR(255) DEFAULT NULL,
+  `summary_cn` VARCHAR(500) DEFAULT NULL,
+  `summary_en` VARCHAR(500) DEFAULT NULL,
+  `content_cn` TEXT NOT NULL,
+  `content_en` TEXT DEFAULT NULL,
+  `meeting_time` DATETIME DEFAULT NULL,
+  `location_cn` VARCHAR(255) DEFAULT NULL,
+  `location_en` VARCHAR(255) DEFAULT NULL,
+  `speaker_cn` VARCHAR(255) DEFAULT NULL,
+  `speaker_en` VARCHAR(255) DEFAULT NULL,
+  `status` VARCHAR(32) NOT NULL DEFAULT 'published',
+  `is_pinned` TINYINT(1) NOT NULL DEFAULT 0,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `published_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_meeting_notices_public` (`status`, `is_pinned`, `meeting_time`, `published_at`),
+  KEY `idx_meeting_notices_sort` (`sort_order`, `id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
