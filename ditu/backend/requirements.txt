@@ -3,5 +3,3 @@ flask-cors>=4.0.0
 netCDF4>=1.6.0
 numpy>=1.24.0
 Pillow>=10.0.0
-# 生产环境多线程 WSGI 服务器（Windows 兼容）。开发模式可不安装。
-waitress>=2.1.0
