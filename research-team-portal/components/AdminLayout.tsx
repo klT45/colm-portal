@@ -181,7 +181,7 @@ export const AdminLayout: React.FC = () => {
 
         <div className="border-t border-slate-800 p-4">
           <div className="mb-3 flex items-center">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-none bg-blue-600 text-sm font-semibold text-white">
               {user?.realName?.[0] || user?.username?.[0]?.toUpperCase() || 'A'}
             </div>
             <div className="ml-3 min-w-0 flex-1">
@@ -192,13 +192,13 @@ export const AdminLayout: React.FC = () => {
           <div className="space-y-2">
             <button
               onClick={openSiteInNewTab}
-              className="w-full rounded px-3 py-2 text-left text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+              className="w-full rounded-none px-3 py-2 text-left text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
             >
               {language === 'cn' ? '返回网站' : 'Back to Site'}
             </button>
             <button
               onClick={handleLogout}
-              className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-xs font-medium text-red-400 transition-colors hover:bg-red-950/30 hover:text-red-300"
+              className="flex w-full items-center gap-2 rounded-none px-3 py-2 text-left text-xs font-medium text-red-400 transition-colors hover:bg-red-950/30 hover:text-red-300"
             >
               <LogOut size={14} />
               {language === 'cn' ? '退出登录' : 'Logout'}
@@ -228,7 +228,7 @@ export const AdminLayout: React.FC = () => {
                     navigate(item.path);
                     setIsMobileMenuOpen(false);
                   }}
-                  className={`mb-2 flex w-full items-center rounded-lg px-4 py-3 text-sm ${
+                  className={`mb-2 flex w-full items-center rounded-none px-4 py-3 text-sm ${
                     isActive ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800'
                   }`}
                 >
@@ -239,7 +239,7 @@ export const AdminLayout: React.FC = () => {
             })}
           </nav>
           <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-800">
-            <button onClick={handleLogout} className="w-full rounded-lg bg-red-600 py-2 font-medium text-white">
+            <button onClick={handleLogout} className="w-full rounded-none bg-red-600 py-2 font-medium text-white">
               {language === 'cn' ? '退出登录' : 'Logout'}
             </button>
           </div>
@@ -262,13 +262,13 @@ export const AdminLayout: React.FC = () => {
           <div className="flex items-center gap-4">
             <button
               onClick={toggleLanguage}
-              className="flex items-center gap-1 rounded px-3 py-1.5 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+              className="flex items-center gap-1 rounded-none px-3 py-1.5 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
             >
               <Globe size={16} />
               <span>{language === 'cn' ? '中文' : 'EN'}</span>
             </button>
 
-            <button className="relative rounded p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700">
+            <button className="relative rounded-none p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700">
               <Bell size={18} />
               <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500" />
             </button>

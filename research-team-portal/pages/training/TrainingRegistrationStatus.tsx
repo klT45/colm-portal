@@ -162,10 +162,10 @@ export const TrainingRegistrationStatus: React.FC<TrainingRegistrationStatusProp
 
   return (
     <div className="space-y-6">
-      <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm lg:p-8">
+      <section className="rounded-none border border-slate-200 bg-white p-6 shadow-sm lg:p-8">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-700">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-none bg-sky-100 text-sky-700">
               <ClipboardCheck className="h-6 w-6" />
             </div>
             <div>
@@ -173,42 +173,42 @@ export const TrainingRegistrationStatus: React.FC<TrainingRegistrationStatusProp
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{text.subtitle}</p>
             </div>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+          <div className="rounded-none border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
             {text.tip}
           </div>
         </div>
 
-        <div className="mt-7 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+        <div className="mt-7 rounded-none border border-slate-200 bg-slate-50 px-4 py-3">
           <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">{text.course}</div>
           <div className="mt-1 font-semibold text-slate-900">{course.name}</div>
         </div>
       </section>
 
       {error ? (
-        <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">
+        <div className="flex items-center gap-2 rounded-none border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">
           <AlertCircle className="h-4 w-4" />
           {error}
         </div>
       ) : null}
 
       {isLoading ? (
-        <div className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-6 py-10 text-sm text-slate-500 shadow-sm">
+        <div className="flex items-center justify-center gap-2 rounded-none border border-slate-200 bg-white px-6 py-10 text-sm text-slate-500 shadow-sm">
           <Loader2 className="h-4 w-4 animate-spin" />
           {text.loading}
         </div>
       ) : null}
 
       {!isLoading && result && statusMeta && statusStyle ? (
-        <section className={`rounded-lg border bg-white p-6 shadow-sm ${statusStyle.border}`}>
+        <section className={`rounded-none border bg-white p-6 shadow-sm ${statusStyle.border}`}>
           <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
             <div className="flex items-start gap-4">
-              <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${statusStyle.iconWrap}`}>
+              <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-none ${statusStyle.iconWrap}`}>
                 <StatusIcon className={`h-6 w-6 ${result.reviewStatus !== '2' && result.reviewStatus !== '-1' ? 'animate-spin' : ''}`} />
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-3">
                   <h2 className="text-xl font-bold text-slate-950">{statusMeta.label}</h2>
-                  <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${statusStyle.badge}`}>
+                  <span className={`inline-flex rounded-none border px-3 py-1 text-xs font-semibold ${statusStyle.badge}`}>
                     {text.reviewResult}
                   </span>
                 </div>
@@ -222,7 +222,7 @@ export const TrainingRegistrationStatus: React.FC<TrainingRegistrationStatusProp
             </div>
           </div>
 
-          <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50 px-4 py-4">
+          <div className="mt-6 rounded-none border border-slate-200 bg-slate-50 px-4 py-4">
             <div className="text-sm font-semibold text-slate-700">{text.remark}</div>
             <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
               {result.reviewMark || text.emptyRemark}
@@ -232,7 +232,7 @@ export const TrainingRegistrationStatus: React.FC<TrainingRegistrationStatusProp
       ) : null}
 
       {!isLoading && !result && !error ? (
-        <div className="rounded-lg border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500 shadow-sm">
+        <div className="rounded-none border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500 shadow-sm">
           {text.notFound}
         </div>
       ) : null}

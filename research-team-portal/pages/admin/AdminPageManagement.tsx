@@ -360,10 +360,10 @@ export const AdminPageManagement: React.FC = () => {
 
   return (
     <div className={adminPageShellClass}>
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-none border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+            <div className="flex h-12 w-12 items-center justify-center rounded-none bg-emerald-50 text-emerald-600">
               <Layout className="h-6 w-6" />
             </div>
             <div>
@@ -437,7 +437,7 @@ export const AdminPageManagement: React.FC = () => {
                 key={pageKey}
                 type="button"
                 onClick={() => setSelectedPage(pageKey)}
-                className={`rounded-2xl border px-4 py-4 text-left transition ${
+                className={`rounded-none border px-4 py-4 text-left transition ${
                   isActive
                     ? 'border-emerald-300 bg-emerald-50 shadow-sm'
                     : 'border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white'
@@ -456,21 +456,21 @@ export const AdminPageManagement: React.FC = () => {
       </div>
 
       {error && (
-        <div className="flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="flex items-center gap-3 rounded-none border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           <AlertCircle className="h-5 w-5" />
           <span>{error}</span>
         </div>
       )}
 
       {message && (
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div className="flex items-center gap-3 rounded-none border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
           <CheckCircle className="h-5 w-5" />
           <span>{message}</span>
         </div>
       )}
 
       <div className="grid gap-6 xl:grid-cols-[1.4fr_0.72fr]">
-        <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="space-y-6 rounded-none border border-slate-200 bg-white p-6 shadow-sm">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">
               {editingLanguage === 'cn' ? '编辑内容' : 'Content Editor'}

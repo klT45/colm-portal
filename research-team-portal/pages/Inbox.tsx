@@ -85,7 +85,7 @@ export const Inbox: React.FC = () => {
           type="button"
           onClick={handleMarkAllRead}
           disabled={!unreadCount}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-none border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <CheckCheck className="h-4 w-4" />
           {t('mail.markAllRead')}
@@ -93,13 +93,13 @@ export const Inbox: React.FC = () => {
       </div>
 
       {error && (
-        <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="mb-4 rounded-none border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {error}
         </div>
       )}
 
       <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <section className="overflow-hidden rounded-none border border-slate-200 bg-white">
           <div className="border-b border-slate-100 px-4 py-3 text-sm font-medium text-slate-600">
             {language === 'cn' ? `共 ${mails.length} 封` : `${mails.length} messages`}
             {unreadCount > 0 ? (language === 'cn' ? ` · ${unreadCount} 封未读` : ` · ${unreadCount} unread`) : ''}
@@ -138,7 +138,7 @@ export const Inbox: React.FC = () => {
           </div>
         </section>
 
-        <section className="min-h-[420px] rounded-2xl border border-slate-200 bg-white p-6">
+        <section className="min-h-[420px] rounded-none border border-slate-200 bg-white p-6">
           {selected ? (
             <>
               <h2 className="text-xl font-semibold text-slate-900">{selected.subject}</h2>

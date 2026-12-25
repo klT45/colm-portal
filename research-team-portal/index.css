@@ -78,7 +78,7 @@ body {
 .react-select__control {
   min-height: 42px;
   border-color: rgb(203 213 225) !important;
-  border-radius: 0.5rem !important;
+  border-radius: 0 !important;
 }
 
 .react-select__control:hover {
@@ -96,7 +96,7 @@ body {
 }
 
 .react-select__menu {
-  border-radius: 0.5rem !important;
+  border-radius: 0 !important;
   box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1) !important;
 }
 
@@ -133,7 +133,7 @@ body {
   width: 100% !important;
   padding: 0.5rem 0.75rem !important;
   border: 1px solid rgb(203 213 225) !important;
-  border-radius: 0.5rem !important;
+  border-radius: 0 !important;
   font-size: 0.875rem !important;
   line-height: 1.25rem !important;
 }
@@ -151,7 +151,7 @@ body {
 
 .csc-dropdown {
   border: 1px solid rgb(203 213 225) !important;
-  border-radius: 0.5rem !important;
+  border-radius: 0 !important;
   box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1) !important;
   max-height: 200px !important;
   overflow-y: auto !important;

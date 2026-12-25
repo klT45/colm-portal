@@ -259,7 +259,7 @@ export const AdminDatasetManagement: React.FC = () => {
       <div className={adminHeaderCardClass}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100">
+            <div className="flex h-12 w-12 items-center justify-center rounded-none bg-emerald-100">
               <Database className="h-6 w-6 text-emerald-600" />
             </div>
             <div>
@@ -287,7 +287,7 @@ export const AdminDatasetManagement: React.FC = () => {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg bg-red-50 p-4 text-red-700">
+        <div className="flex items-center gap-2 rounded-none bg-red-50 p-4 text-red-700">
           <AlertCircle className="h-5 w-5" />
           <span>{error}</span>
           <button onClick={() => setError(null)} className={`ml-auto ${adminIconButtonClass}`}>
@@ -297,7 +297,7 @@ export const AdminDatasetManagement: React.FC = () => {
       )}
 
       {success && (
-        <div className="flex items-center gap-2 rounded-lg bg-emerald-50 p-4 text-emerald-700">
+        <div className="flex items-center gap-2 rounded-none bg-emerald-50 p-4 text-emerald-700">
           <CheckCircle className="h-5 w-5" />
           <span>{success}</span>
           <button onClick={() => setSuccess(null)} className={`ml-auto ${adminIconButtonClass}`}>
@@ -307,7 +307,7 @@ export const AdminDatasetManagement: React.FC = () => {
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-none border border-slate-200 bg-white">
           <div className="border-b border-slate-100 bg-slate-50 p-4">
             <h2 className="flex items-center gap-2 font-semibold text-slate-900">
               <FileText className="h-4 w-4" />
@@ -328,7 +328,7 @@ export const AdminDatasetManagement: React.FC = () => {
                 <p className="mt-1 truncate text-sm text-slate-500">{dataset.description || '-'}</p>
                 <div className="mt-2 flex items-center gap-2">
                   <span
-                    className={`rounded-full px-2 py-0.5 text-xs ${
+                    className={`rounded-none px-2 py-0.5 text-xs ${
                       dataset.accessLevel === 'Public'
                         ? 'bg-emerald-100 text-emerald-700'
                         : 'bg-amber-100 text-amber-700'
@@ -339,7 +339,7 @@ export const AdminDatasetManagement: React.FC = () => {
                   {dataset.keywords?.slice(0, 2).map((keyword) => (
                     <span
                       key={keyword}
-                      className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600"
+                      className="rounded-none bg-slate-100 px-2 py-0.5 text-xs text-slate-600"
                     >
                       {keyword}
                     </span>
@@ -355,7 +355,7 @@ export const AdminDatasetManagement: React.FC = () => {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white lg:col-span-2">
+        <div className="overflow-hidden rounded-none border border-slate-200 bg-white lg:col-span-2">
           {selectedDataset ? (
             <>
               <div className="flex border-b border-slate-200">
@@ -391,7 +391,7 @@ export const AdminDatasetManagement: React.FC = () => {
                 >
                   <File className="mr-2 inline h-4 w-4" />
                   {language === 'cn' ? '变量列表' : 'Variables'}
-                  <span className="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs">{variables.length}</span>
+                  <span className="ml-1 rounded-none bg-slate-100 px-1.5 py-0.5 text-xs">{variables.length}</span>
                 </button>
               </div>
 
@@ -407,7 +407,7 @@ export const AdminDatasetManagement: React.FC = () => {
                           value={editingDataset.description ?? selectedDataset.description ?? ''}
                           onChange={(e) => handleDatasetFieldChange('description', e.target.value)}
                           rows={3}
-                          className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                          className="w-full rounded-none border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                           placeholder={language === 'cn' ? '输入简短描述...' : 'Enter short description...'}
                         />
                       </div>
@@ -420,7 +420,7 @@ export const AdminDatasetManagement: React.FC = () => {
                           value={editingDataset.longDescription ?? selectedDataset.longDescription ?? ''}
                           onChange={(e) => handleDatasetFieldChange('longDescription', e.target.value)}
                           rows={5}
-                          className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                          className="w-full rounded-none border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                           placeholder={language === 'cn' ? '输入详细描述...' : 'Enter long description...'}
                         />
                       </div>
@@ -432,7 +432,7 @@ export const AdminDatasetManagement: React.FC = () => {
                         <select
                           value={editingDataset.accessLevel ?? selectedDataset.accessLevel ?? 'Public'}
                           onChange={(e) => handleDatasetFieldChange('accessLevel', e.target.value)}
-                          className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                          className="w-full rounded-none border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                         >
                           <option value="Public">Public</option>
                           <option value="Restricted">Restricted</option>
@@ -490,7 +490,7 @@ export const AdminDatasetManagement: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setFileBrowserTarget({ kind: 'dataset', field: 'downloadUrl' })}
-                            className="mt-0.5 inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-600 transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700"
+                            className="mt-0.5 inline-flex flex-shrink-0 items-center gap-1.5 rounded-none border border-slate-300 bg-white px-3 py-2 text-sm text-slate-600 transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700"
                             title={language === 'cn' ? '从服务器文件中选择' : 'Browse server files'}
                           >
                             <FolderSearch className="h-4 w-4" />
@@ -508,13 +508,13 @@ export const AdminDatasetManagement: React.FC = () => {
                             type="url"
                             value={editingDataset.documentationUrl ?? selectedDataset.documentationUrl ?? ''}
                             onChange={(e) => handleDatasetFieldChange('documentationUrl', e.target.value)}
-                            className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                            className="min-w-0 flex-1 rounded-none border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                             placeholder="https://..."
                           />
                           <button
                             type="button"
                             onClick={() => setFileBrowserTarget({ kind: 'dataset', field: 'documentationUrl' })}
-                            className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-600 transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700"
+                            className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-none border border-slate-300 bg-white px-3 py-2 text-sm text-slate-600 transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700"
                             title={language === 'cn' ? '从服务器文件中选择' : 'Browse server files'}
                           >
                             <FolderSearch className="h-4 w-4" />
@@ -545,7 +545,7 @@ export const AdminDatasetManagement: React.FC = () => {
                           return (
                             <span
                               key={keyword}
-                              className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-700"
+                              className="inline-flex items-center gap-1 rounded-none bg-blue-100 px-3 py-1 text-sm text-blue-700"
                             >
                               <Tag className="h-3 w-3" />
                               {keyword}
@@ -583,12 +583,12 @@ export const AdminDatasetManagement: React.FC = () => {
                             }
                           }}
                           placeholder={language === 'cn' ? '输入关键词名称...' : 'Enter keyword name...'}
-                          className="flex-1 rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                          className="flex-1 rounded-none border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                         />
                         <button
                           onClick={() => newKeyword.trim() && addKeywordToDataset(selectedDataset.id, newKeyword.trim())}
                           disabled={!newKeyword.trim()}
-                          className="rounded-lg bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="rounded-none bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           <Plus className="h-4 w-4" />
                         </button>
@@ -606,7 +606,7 @@ export const AdminDatasetManagement: React.FC = () => {
                         {keywords.map((keyword) => (
                           <span
                             key={keyword.id}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded bg-slate-100 px-2 py-1 text-sm text-slate-600 hover:bg-slate-200"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-none bg-slate-100 px-2 py-1 text-sm text-slate-600 hover:bg-slate-200"
                             onClick={() => addKeywordToDataset(selectedDataset.id, keyword.name)}
                           >
                             <Plus className="h-3 w-3" />
@@ -660,7 +660,7 @@ export const AdminDatasetManagement: React.FC = () => {
                                     type="text"
                                     value={editingVariable.name}
                                     onChange={(e) => handleVariableFieldChange('name', e.target.value)}
-                                    className="w-full rounded border border-slate-300 px-2 py-1 focus:ring-2 focus:ring-blue-500"
+                                    className="w-full rounded-none border border-slate-300 px-2 py-1 focus:ring-2 focus:ring-blue-500"
                                   />
                                 ) : (
                                   <span className="font-mono text-blue-600">{variable.name}</span>
@@ -672,7 +672,7 @@ export const AdminDatasetManagement: React.FC = () => {
                                     type="text"
                                     value={editingVariable.description || ''}
                                     onChange={(e) => handleVariableFieldChange('description', e.target.value)}
-                                    className="w-full rounded border border-slate-300 px-2 py-1 focus:ring-2 focus:ring-blue-500"
+                                    className="w-full rounded-none border border-slate-300 px-2 py-1 focus:ring-2 focus:ring-blue-500"
                                   />
                                 ) : (
                                   <span className="text-slate-600">{variable.description || '-'}</span>
@@ -684,7 +684,7 @@ export const AdminDatasetManagement: React.FC = () => {
                                     type="text"
                                     value={editingVariable.unit || ''}
                                     onChange={(e) => handleVariableFieldChange('unit', e.target.value)}
-                                    className="w-20 rounded border border-slate-300 px-2 py-1 focus:ring-2 focus:ring-blue-500"
+                                    className="w-20 rounded-none border border-slate-300 px-2 py-1 focus:ring-2 focus:ring-blue-500"
                                   />
                                 ) : (
                                   <span className="text-slate-600">{variable.unit || '-'}</span>
@@ -697,7 +697,7 @@ export const AdminDatasetManagement: React.FC = () => {
                                     type="text"
                                     value={editingVariable.filename || ''}
                                     onChange={(e) => handleVariableFieldChange('filename', e.target.value)}
-                                    className="w-full rounded border border-slate-300 px-2 py-1 focus:ring-2 focus:ring-blue-500"
+                                    className="w-full rounded-none border border-slate-300 px-2 py-1 focus:ring-2 focus:ring-blue-500"
                                   />
                                 ) : (
                                   <span className="font-mono text-xs text-slate-500">{variable.filename}</span>
@@ -718,7 +718,7 @@ export const AdminDatasetManagement: React.FC = () => {
                                     <button
                                       type="button"
                                       onClick={() => setFileBrowserTarget({ kind: 'variable' })}
-                                      className="mt-0.5 inline-flex flex-shrink-0 items-center rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-500 transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700"
+                                      className="mt-0.5 inline-flex flex-shrink-0 items-center rounded-none border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-500 transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700"
                                       title={language === 'cn' ? '从服务器文件中选择' : 'Browse server files'}
                                     >
                                       <FolderSearch className="h-3.5 w-3.5" />
@@ -741,14 +741,14 @@ export const AdminDatasetManagement: React.FC = () => {
                                   <div className="flex gap-1">
                                     <button
                                       onClick={() => saveVariable(variable)}
-                                      className="rounded p-1 text-emerald-600 hover:bg-emerald-50"
+                                      className="rounded-none p-1 text-emerald-600 hover:bg-emerald-50"
                                       title={language === 'cn' ? '保存' : 'Save'}
                                     >
                                       <CheckCircle className="h-4 w-4" />
                                     </button>
                                     <button
                                       onClick={() => setEditingVariable(null)}
-                                      className="rounded p-1 text-slate-400 hover:bg-slate-100"
+                                      className="rounded-none p-1 text-slate-400 hover:bg-slate-100"
                                       title={language === 'cn' ? '取消' : 'Cancel'}
                                     >
                                       <X className="h-4 w-4" />
@@ -757,7 +757,7 @@ export const AdminDatasetManagement: React.FC = () => {
                                 ) : (
                                   <button
                                     onClick={() => setEditingVariable(variable)}
-                                    className="rounded p-1 text-slate-400 hover:bg-blue-50 hover:text-blue-600"
+                                    className="rounded-none p-1 text-slate-400 hover:bg-blue-50 hover:text-blue-600"
                                     title={language === 'cn' ? '编辑' : 'Edit'}
                                   >
                                     <Edit3 className="h-4 w-4" />
@@ -789,7 +789,7 @@ export const AdminDatasetManagement: React.FC = () => {
 
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="mx-4 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg bg-white shadow-xl">
+          <div className="mx-4 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-none bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-200 p-4">
               <h3 className="text-lg font-semibold text-slate-900">
                 {language === 'cn' ? '创建新数据集' : 'Create New Dataset'}
@@ -807,7 +807,7 @@ export const AdminDatasetManagement: React.FC = () => {
                   type="text"
                   value={newDataset.id}
                   onChange={(e) => setNewDataset((prev) => ({ ...prev, id: e.target.value }))}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500"
                   placeholder="e.g. landbench"
                 />
               </div>
@@ -819,7 +819,7 @@ export const AdminDatasetManagement: React.FC = () => {
                   type="text"
                   value={newDataset.name}
                   onChange={(e) => setNewDataset((prev) => ({ ...prev, name: e.target.value }))}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500"
                   placeholder={language === 'cn' ? '输入数据集名称' : 'Dataset name'}
                 />
               </div>
@@ -831,7 +831,7 @@ export const AdminDatasetManagement: React.FC = () => {
                   value={newDataset.description || ''}
                   onChange={(e) => setNewDataset((prev) => ({ ...prev, description: e.target.value }))}
                   rows={3}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500"
                   placeholder={language === 'cn' ? '简短描述' : 'Short description'}
                 />
               </div>
@@ -843,7 +843,7 @@ export const AdminDatasetManagement: React.FC = () => {
                   value={newDataset.longDescription || ''}
                   onChange={(e) => setNewDataset((prev) => ({ ...prev, longDescription: e.target.value }))}
                   rows={4}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500"
                   placeholder={language === 'cn' ? '详细描述' : 'Long description'}
                 />
               </div>
@@ -854,7 +854,7 @@ export const AdminDatasetManagement: React.FC = () => {
                 <select
                   value={newDataset.accessLevel || 'Public'}
                   onChange={(e) => setNewDataset((prev) => ({ ...prev, accessLevel: e.target.value }))}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="Public">Public</option>
                   <option value="Restricted">Restricted</option>

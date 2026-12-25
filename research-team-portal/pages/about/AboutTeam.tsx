@@ -25,7 +25,7 @@ export const AboutTeam: React.FC<AboutTeamProps> = ({ team }) => {
         return (
           <div
             key={member.id}
-            className={`group relative bg-white rounded-2xl border shadow-sm overflow-hidden transition-all ${
+            className={`group relative bg-white rounded-none border shadow-sm overflow-hidden transition-all ${
               clickable
                 ? 'border-slate-200/70 hover:border-blue-200 hover:shadow-md hover:-translate-y-0.5 cursor-pointer'
                 : 'border-slate-200/70'
@@ -50,14 +50,14 @@ export const AboutTeam: React.FC<AboutTeamProps> = ({ team }) => {
                 <img
                   src={member.avatarUrl}
                   alt={member.name}
-                  className="w-20 h-20 rounded-2xl object-cover bg-slate-200 ring-4 ring-white shadow-sm"
+                  className="w-20 h-20 rounded-none object-cover bg-slate-200 ring-4 ring-white shadow-sm"
                 />
 
                 {member.profileUrl ? (
                   <button
                     type="button"
                     aria-label="Open profile"
-                    className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30"
+                    className="h-9 w-9 inline-flex items-center justify-center rounded-none border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30"
                     onClick={(e) => {
                       e.stopPropagation();
                       window.open(member.profileUrl!, '_blank', 'noopener,noreferrer');
@@ -71,7 +71,7 @@ export const AboutTeam: React.FC<AboutTeamProps> = ({ team }) => {
               <div className="mt-4">
                 <h3 className="text-lg font-semibold text-slate-900 tracking-tight">{member.name}</h3>
                 <div className="mt-2">
-                  <span className="inline-flex items-center rounded-full bg-blue-50 text-blue-700 px-3 py-1 text-xs font-semibold border border-blue-100">
+                  <span className="inline-flex items-center rounded-none bg-blue-50 text-blue-700 px-3 py-1 text-xs font-semibold border border-blue-100">
                     {member.role}
                   </span>
                 </div>

@@ -169,12 +169,12 @@ export const ForgotPassword: React.FC = () => {
     step === 'request' ? copy.subtitleRequest : step === 'verify' ? copy.subtitleVerify : copy.subtitleDone;
 
   const inputClass =
-    'w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all';
+    'w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all';
 
   return (
     <div className="min-h-screen bg-slate-50">
       <div className="max-w-lg mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div className="bg-white border border-slate-200 rounded-none overflow-hidden">
           <div className="bg-slate-900 px-6 py-8 text-center">
             <div className="flex items-center justify-center mb-4">
               <Globe size={32} className="text-blue-400" />
@@ -194,14 +194,14 @@ export const ForgotPassword: React.FC = () => {
             </button>
 
             {error && (
-              <div className="mt-4 flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+              <div className="mt-4 flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-none text-red-700 text-sm">
                 <AlertCircle size={18} className="flex-shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             {message && (
-              <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm">
+              <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-none text-green-700 text-sm">
                 {message}
               </div>
             )}
@@ -227,7 +227,7 @@ export const ForgotPassword: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium rounded-none transition-colors flex items-center justify-center gap-2"
                 >
                   {isSubmitting ? (
                     <>
@@ -332,7 +332,7 @@ export const ForgotPassword: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium rounded-none transition-colors flex items-center justify-center gap-2"
                 >
                   {isSubmitting ? (
                     <>
@@ -348,14 +348,14 @@ export const ForgotPassword: React.FC = () => {
 
             {step === 'done' && (
               <div className="mt-4 space-y-4">
-                <div className="flex items-center gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-lg">
+                <div className="flex items-center gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-none">
                   <CheckCircle2 size={20} className="text-emerald-600 flex-shrink-0" />
                   <span className="text-sm text-emerald-800">{copy.resetSuccess}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => navigate(RoutePath.LOGIN)}
-                  className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
+                  className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-none transition-colors"
                 >
                   {copy.goLogin}
                 </button>

@@ -494,9 +494,9 @@ export const UserManagement: React.FC = () => {
 
   const getStatusBadge = (status: number) => {
     if (status === 1) {
-      return <span className="px-2 py-1 text-xs bg-emerald-100 text-emerald-700 rounded">{t.active}</span>;
+      return <span className="px-2 py-1 text-xs bg-emerald-100 text-emerald-700 rounded-none">{t.active}</span>;
     }
-    return <span className="px-2 py-1 text-xs bg-slate-100 text-slate-600 rounded">{t.inactive}</span>;
+    return <span className="px-2 py-1 text-xs bg-slate-100 text-slate-600 rounded-none">{t.inactive}</span>;
   };
 
   const getRoleBadge = (role: string) => {
@@ -505,7 +505,7 @@ export const UserManagement: React.FC = () => {
       internal: t.internal,
       user: t.user,
     };
-    return <span className="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded">{roleMap[role] || role}</span>;
+    return <span className="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded-none">{roleMap[role] || role}</span>;
   };
 
   return (
@@ -518,14 +518,14 @@ export const UserManagement: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={openBulkModal}
-            className="flex items-center gap-2 px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 border border-slate-300 text-slate-700 rounded-none hover:bg-slate-50 transition-colors"
           >
             <Upload size={16} />
             {t.bulkAddUser}
           </button>
           <button
             onClick={openCreateModal}
-            className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-none hover:bg-slate-800 transition-colors"
           >
             <Plus size={16} />
             {t.addUser}
@@ -534,7 +534,7 @@ export const UserManagement: React.FC = () => {
       </div>
 
       {error && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm flex items-center justify-between">
+        <div className="p-3 bg-red-50 border border-red-200 rounded-none text-red-700 text-sm flex items-center justify-between">
           <span>{error}</span>
           <button onClick={() => setError('')} className="text-red-500 hover:text-red-700">
             <X size={16} />
@@ -543,7 +543,7 @@ export const UserManagement: React.FC = () => {
       )}
 
       {message && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-700 text-sm flex items-center justify-between">
+        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-none text-emerald-700 text-sm flex items-center justify-between">
           <span>{message}</span>
           <button onClick={() => setMessage('')} className="text-emerald-500 hover:text-emerald-700">
             <X size={16} />
@@ -551,13 +551,13 @@ export const UserManagement: React.FC = () => {
         </div>
       )}
 
-      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-none overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value as 'all' | 'admin' | 'internal' | 'user')}
-              className="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-3 py-2 border border-slate-300 rounded-none text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="all">{t.allRoles}</option>
               <option value="admin">{t.admin}</option>
@@ -572,7 +572,7 @@ export const UserManagement: React.FC = () => {
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder={t.searchPlaceholder}
-              className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-none border border-slate-300 py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </label>
         </div>
@@ -617,21 +617,21 @@ export const UserManagement: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => openEditModal(user)}
-                          className="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                          className="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-none transition-colors"
                           title={t.editUser}
                         >
                           <Edit2 size={16} />
                         </button>
                         <button
                           onClick={() => handleViewPassword(user)}
-                          className="p-1 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded transition-colors"
+                          className="p-1 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-none transition-colors"
                           title={t.viewPassword}
                         >
                           <Key size={16} />
                         </button>
                         <button
                           onClick={() => handleDelete(user)}
-                          className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
+                          className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-none transition-colors"
                           title={t.deleteUser}
                         >
                           <Trash2 size={16} />
@@ -649,7 +649,7 @@ export const UserManagement: React.FC = () => {
       {/* Create User Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-none max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6 border-b border-slate-200 flex items-center justify-between">
               <h3 className="text-lg font-semibold text-slate-900">{t.addUser}</h3>
               <button onClick={() => setShowCreateModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -658,14 +658,14 @@ export const UserManagement: React.FC = () => {
             </div>
             <div className="p-6 space-y-4">
               {createdUserInfo ? (
-                <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg space-y-2">
+                <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-none space-y-2">
                   <div className="text-emerald-800 font-medium">{t.createSuccess}</div>
                   <div className="text-sm text-slate-700">
                     <span className="text-slate-500">{t.username}:</span> {createdUserInfo.username}
                   </div>
                   <div className="text-sm text-slate-700">
                     <span className="text-slate-500">{t.password}:</span>
-                    <span className="font-mono bg-slate-100 px-2 py-1 rounded ml-2">{createdUserInfo.password}</span>
+                    <span className="font-mono bg-slate-100 px-2 py-1 rounded-none ml-2">{createdUserInfo.password}</span>
                   </div>
                   <p className="text-xs text-slate-500 mt-2">{t.viewPasswordTip}</p>
                 </div>
@@ -679,7 +679,7 @@ export const UserManagement: React.FC = () => {
                       type="text"
                       value={formData.username}
                       onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-none focus:outline-none focus:ring-2 focus:ring-blue-500"
                       placeholder={t.required}
                     />
                   </div>
@@ -691,7 +691,7 @@ export const UserManagement: React.FC = () => {
                       type="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-none focus:outline-none focus:ring-2 focus:ring-blue-500"
                       placeholder={t.required}
                     />
                   </div>
@@ -703,7 +703,7 @@ export const UserManagement: React.FC = () => {
                       type="text"
                       value={formData.realName}
                       onChange={(e) => setFormData({ ...formData, realName: e.target.value })}
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-none focus:outline-none focus:ring-2 focus:ring-blue-500"
                       placeholder={t.required}
                     />
                   </div>
@@ -715,7 +715,7 @@ export const UserManagement: React.FC = () => {
                       type="text"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-none focus:outline-none focus:ring-2 focus:ring-blue-500"
                       placeholder={t.optional}
                     />
                   </div>
@@ -726,7 +726,7 @@ export const UserManagement: React.FC = () => {
                         type={showPassword ? 'text' : 'password'}
                         value={formData.password}
                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                        className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10"
+                        className="w-full px-3 py-2 border border-slate-300 rounded-none focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10"
                         placeholder={t.autoGenerate}
                       />
                       <button
@@ -748,7 +748,7 @@ export const UserManagement: React.FC = () => {
                   setShowCreateModal(false);
                   setCreatedUserInfo(null);
                 }}
-                className="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50"
+                className="px-4 py-2 border border-slate-300 rounded-none text-slate-700 hover:bg-slate-50"
               >
                 {createdUserInfo ? t.close : t.cancel}
               </button>
@@ -756,7 +756,7 @@ export const UserManagement: React.FC = () => {
                 <button
                   onClick={handleCreate}
                   disabled={loading || !formData.username || !formData.email || !formData.realName}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-slate-400"
+                  className="px-4 py-2 bg-blue-600 text-white rounded-none hover:bg-blue-700 disabled:bg-slate-400"
                 >
                   {loading ? t.loading : t.create}
                 </button>
@@ -769,7 +769,7 @@ export const UserManagement: React.FC = () => {
       {/* Edit User Modal */}
       {showEditModal && selectedUser && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-none max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6 border-b border-slate-200 flex items-center justify-between">
               <h3 className="text-lg font-semibold text-slate-900">{t.editUser} - {selectedUser.username}</h3>
               <button onClick={() => setShowEditModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -783,7 +783,7 @@ export const UserManagement: React.FC = () => {
                   type="text"
                   value={formData.username}
                   onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-none focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
@@ -792,7 +792,7 @@ export const UserManagement: React.FC = () => {
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-none focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
@@ -803,7 +803,7 @@ export const UserManagement: React.FC = () => {
                   type="text"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-none focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder={language === 'cn' ? '留空表示不绑定手机号' : 'Leave empty for no phone'}
                 />
               </div>
@@ -813,7 +813,7 @@ export const UserManagement: React.FC = () => {
                   type="text"
                   value={formData.realName}
                   onChange={(e) => setFormData({ ...formData, realName: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-none focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
@@ -823,7 +823,7 @@ export const UserManagement: React.FC = () => {
                     type={showPassword ? 'text' : 'password'}
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-none focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10"
                     placeholder={language === 'cn' ? '不修改请留空' : 'Leave empty to keep unchanged'}
                   />
                   <button
@@ -843,7 +843,7 @@ export const UserManagement: React.FC = () => {
                 <select
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: Number(e.target.value) })}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-none focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value={1}>{t.active}</option>
                   <option value={0}>{t.inactive}</option>
@@ -853,14 +853,14 @@ export const UserManagement: React.FC = () => {
             <div className="p-6 border-t border-slate-200 flex justify-end gap-3">
               <button
                 onClick={() => setShowEditModal(false)}
-                className="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50"
+                className="px-4 py-2 border border-slate-300 rounded-none text-slate-700 hover:bg-slate-50"
               >
                 {t.cancel}
               </button>
               <button
                 onClick={handleUpdate}
                 disabled={loading}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-slate-400"
+                className="px-4 py-2 bg-blue-600 text-white rounded-none hover:bg-blue-700 disabled:bg-slate-400"
               >
                 {loading ? t.loading : t.save}
               </button>
@@ -872,7 +872,7 @@ export const UserManagement: React.FC = () => {
       {/* Bulk Add Internal Users Modal */}
       {showBulkModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] flex flex-col">
+          <div className="bg-white rounded-none max-w-4xl w-full max-h-[90vh] flex flex-col">
             <div className="p-6 border-b border-slate-200 flex items-center justify-between">
               <h3 className="text-lg font-semibold text-slate-900">{t.bulkTitle}</h3>
               <button onClick={closeBulkModal} className="text-slate-400 hover:text-slate-600">
@@ -883,7 +883,7 @@ export const UserManagement: React.FC = () => {
             <div className="p-6 space-y-4 overflow-y-auto flex-1">
               {!bulkResult && (
                 <>
-                  <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                  <div className="p-4 bg-blue-50 border border-blue-200 rounded-none">
                     <p className="text-sm text-blue-900">{t.bulkIntro}</p>
                     <p className="text-xs text-blue-700 mt-2">{t.bulkTemplateHint}</p>
                     <button
@@ -906,7 +906,7 @@ export const UserManagement: React.FC = () => {
                     <button
                       onClick={() => fileInputRef.current?.click()}
                       disabled={bulkParsing || bulkSubmitting}
-                      className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                      className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 rounded-none text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                     >
                       <FileSpreadsheet size={16} />
                       {bulkFileName ? t.bulkReselect : t.bulkSelectFile}
@@ -918,7 +918,7 @@ export const UserManagement: React.FC = () => {
                   </div>
 
                   {bulkParseError && (
-                    <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+                    <div className="p-3 bg-red-50 border border-red-200 rounded-none text-red-700 text-sm">
                       {bulkParseError}
                     </div>
                   )}
@@ -927,16 +927,16 @@ export const UserManagement: React.FC = () => {
                     <div>
                       <div className="flex items-center gap-3 mb-2">
                         <h4 className="text-sm font-medium text-slate-900">{t.bulkPreview}</h4>
-                        <span className="px-2 py-0.5 text-xs bg-emerald-100 text-emerald-700 rounded">
+                        <span className="px-2 py-0.5 text-xs bg-emerald-100 text-emerald-700 rounded-none">
                           {t.bulkReady.replace('{count}', String(bulkValidRows.length))}
                         </span>
                         {bulkInvalidRows.length > 0 && (
-                          <span className="px-2 py-0.5 text-xs bg-amber-100 text-amber-700 rounded">
+                          <span className="px-2 py-0.5 text-xs bg-amber-100 text-amber-700 rounded-none">
                             {t.bulkSkipped.replace('{count}', String(bulkInvalidRows.length))}
                           </span>
                         )}
                       </div>
-                      <div className="border border-slate-200 rounded-lg overflow-hidden">
+                      <div className="border border-slate-200 rounded-none overflow-hidden">
                         <div className="max-h-72 overflow-y-auto">
                           <table className="w-full text-sm">
                             <thead className="bg-slate-50 sticky top-0">
@@ -962,7 +962,7 @@ export const UserManagement: React.FC = () => {
                                     <>
                                       <td className="px-3 py-2 text-slate-600">{row.username}</td>
                                       <td className="px-3 py-2">
-                                        <span className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">
+                                        <span className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded-none">
                                           {row.password}
                                         </span>
                                       </td>
@@ -983,7 +983,7 @@ export const UserManagement: React.FC = () => {
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center gap-3">
                     <h4 className="text-sm font-medium text-slate-900">{t.bulkResultTitle}</h4>
-                    <span className="px-2 py-0.5 text-xs bg-emerald-100 text-emerald-700 rounded">
+                    <span className="px-2 py-0.5 text-xs bg-emerald-100 text-emerald-700 rounded-none">
                       {t.bulkResultSummary
                         .replace('{success}', String(bulkResult.successCount))
                         .replace('{failure}', String(bulkResult.failureCount))
@@ -993,25 +993,25 @@ export const UserManagement: React.FC = () => {
 
                   {bulkResult.succeeded.length > 0 && (
                     <>
-                      <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-xs">
+                      <div className="p-3 bg-amber-50 border border-amber-200 rounded-none text-amber-800 text-xs">
                         {t.bulkPasswordNotice}
                       </div>
                       <div className="flex items-center gap-3">
                         <button
                           onClick={exportBulkCredentials}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 rounded-lg text-sm text-slate-700 hover:bg-slate-50"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 rounded-none text-sm text-slate-700 hover:bg-slate-50"
                         >
                           <Download size={14} />
                           {t.bulkExportCsv}
                         </button>
                         <button
                           onClick={copyBulkCredentials}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 rounded-lg text-sm text-slate-700 hover:bg-slate-50"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 rounded-none text-sm text-slate-700 hover:bg-slate-50"
                         >
                           {t.bulkCopyCredentials}
                         </button>
                       </div>
-                      <div className="border border-slate-200 rounded-lg overflow-hidden">
+                      <div className="border border-slate-200 rounded-none overflow-hidden">
                         <div className="max-h-60 overflow-y-auto">
                           <table className="w-full text-sm">
                             <thead className="bg-slate-50 sticky top-0">
@@ -1029,7 +1029,7 @@ export const UserManagement: React.FC = () => {
                                   <td className="px-3 py-2 text-slate-600">{s.username}</td>
                                   <td className="px-3 py-2 text-slate-600">{s.email}</td>
                                   <td className="px-3 py-2">
-                                    <span className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">
+                                    <span className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded-none">
                                       {s.password || '-'}
                                     </span>
                                   </td>
@@ -1043,7 +1043,7 @@ export const UserManagement: React.FC = () => {
                   )}
 
                   {bulkResult.failed.length > 0 && (
-                    <div className="border border-red-200 rounded-lg overflow-hidden">
+                    <div className="border border-red-200 rounded-none overflow-hidden">
                       <div className="max-h-48 overflow-y-auto">
                         <table className="w-full text-sm">
                           <thead className="bg-red-50 sticky top-0">
@@ -1075,7 +1075,7 @@ export const UserManagement: React.FC = () => {
             <div className="p-6 border-t border-slate-200 flex justify-end gap-3">
               <button
                 onClick={closeBulkModal}
-                className="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50"
+                className="px-4 py-2 border border-slate-300 rounded-none text-slate-700 hover:bg-slate-50"
               >
                 {bulkResult ? t.close : t.cancel}
               </button>
@@ -1083,7 +1083,7 @@ export const UserManagement: React.FC = () => {
                 <button
                   onClick={handleBulkImport}
                   disabled={bulkSubmitting || bulkParsing || bulkValidRows.length === 0}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-slate-400"
+                  className="px-4 py-2 bg-blue-600 text-white rounded-none hover:bg-blue-700 disabled:bg-slate-400"
                 >
                   {bulkSubmitting
                     ? t.bulkImporting
@@ -1098,7 +1098,7 @@ export const UserManagement: React.FC = () => {
       {/* View Password Modal */}
       {showPasswordModal && selectedUser && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg max-w-md w-full">
+          <div className="bg-white rounded-none max-w-md w-full">
             <div className="p-6 border-b border-slate-200 flex items-center justify-between">
               <h3 className="text-lg font-semibold text-slate-900">{t.viewPassword} - {selectedUser.username}</h3>
               <button onClick={() => setShowPasswordModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -1106,7 +1106,7 @@ export const UserManagement: React.FC = () => {
               </button>
             </div>
             <div className="p-6">
-              <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg">
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-none">
                 <div className="text-sm text-slate-500 mb-2">{t.password}</div>
                 <div className="font-mono text-lg text-slate-900 break-all">{viewedPassword}</div>
               </div>
@@ -1115,7 +1115,7 @@ export const UserManagement: React.FC = () => {
             <div className="p-6 border-t border-slate-200 flex justify-end">
               <button
                 onClick={() => setShowPasswordModal(false)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                className="px-4 py-2 bg-blue-600 text-white rounded-none hover:bg-blue-700"
               >
                 {t.close}
               </button>

@@ -39,7 +39,7 @@ import {
 type ActiveTab = 'info' | 'files';
 
 const inputClass =
-  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
+  'w-full rounded-none border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
 const textareaClass = `${inputClass} min-h-[92px]`;
 
 export const AdminModelManagement: React.FC = () => {
@@ -273,7 +273,7 @@ export const AdminModelManagement: React.FC = () => {
       <div className={adminHeaderCardClass}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-100">
+            <div className="flex h-12 w-12 items-center justify-center rounded-none bg-purple-100">
               <Box className="h-6 w-6 text-purple-700" />
             </div>
             <div>
@@ -295,7 +295,7 @@ export const AdminModelManagement: React.FC = () => {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="flex items-center gap-2 rounded-none border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           <AlertCircle className="h-4 w-4" />
           <span>{error}</span>
           <button type="button" onClick={() => setError(null)} className="ml-auto">
@@ -305,7 +305,7 @@ export const AdminModelManagement: React.FC = () => {
       )}
 
       {success && (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div className="flex items-center gap-2 rounded-none border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
           <CheckCircle className="h-4 w-4" />
           <span>{success}</span>
           <button type="button" onClick={() => setSuccess(null)} className="ml-auto">
@@ -315,7 +315,7 @@ export const AdminModelManagement: React.FC = () => {
       )}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
-        <section className="rounded-2xl border border-slate-200 bg-white">
+        <section className="rounded-none border border-slate-200 bg-white">
           <div className="border-b border-slate-200 p-4">
             <h2 className="text-lg font-semibold text-slate-900">{text.models}</h2>
           </div>
@@ -331,7 +331,7 @@ export const AdminModelManagement: React.FC = () => {
                     key={model.id}
                     type="button"
                     onClick={() => selectModel(model)}
-                    className={`w-full rounded-xl border p-4 text-left transition ${
+                    className={`w-full rounded-none border p-4 text-left transition ${
                       selectedModel?.id === model.id
                         ? 'border-purple-400 bg-purple-50'
                         : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
@@ -343,9 +343,9 @@ export const AdminModelManagement: React.FC = () => {
                     )}
                     <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
                       {model.version && (
-                        <span className="rounded-full bg-slate-100 px-2 py-1">{model.version}</span>
+                        <span className="rounded-none bg-slate-100 px-2 py-1">{model.version}</span>
                       )}
-                      <span className="rounded-full bg-slate-100 px-2 py-1">
+                      <span className="rounded-none bg-slate-100 px-2 py-1">
                         {model.files?.length || 0} {language === 'cn' ? '个文件' : 'files'}
                       </span>
                     </div>
@@ -359,7 +359,7 @@ export const AdminModelManagement: React.FC = () => {
         <section className="space-y-6">
           {selectedModel ? (
             <>
-              <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <div className="rounded-none border border-slate-200 bg-white p-5">
                 <div className="mb-5 flex items-center justify-between">
                   <div>
                     <h2 className="text-lg font-semibold text-slate-900">{text.modelInfo}</h2>
@@ -452,7 +452,7 @@ export const AdminModelManagement: React.FC = () => {
                       </button>
                     </div>
                     {selectedModel.files && selectedModel.files.length > 0 ? (
-                      <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                      <div className="divide-y divide-slate-100 rounded-none border border-slate-200">
                         {selectedModel.files.map((file) => (
                           <div key={file.id} className="flex items-center justify-between px-4 py-3">
                             <div className="flex items-center gap-3">
@@ -464,10 +464,10 @@ export const AdminModelManagement: React.FC = () => {
                               <div>
                                 <div className="font-medium text-slate-900">{file.fileName}</div>
                                 <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
-                                  <span className="rounded bg-slate-100 px-2 py-0.5">
+                                  <span className="rounded-none bg-slate-100 px-2 py-0.5">
                                     {fileTypeLabels[file.fileType]}
                                   </span>
-                                  <span className="rounded bg-slate-100 px-2 py-0.5">
+                                  <span className="rounded-none bg-slate-100 px-2 py-0.5">
                                     {accessLevelLabels[file.accessLevel]}
                                   </span>
                                 </div>
@@ -484,7 +484,7 @@ export const AdminModelManagement: React.FC = () => {
                         ))}
                       </div>
                     ) : (
-                      <div className="rounded-xl border border-slate-200 px-4 py-8 text-center text-sm text-slate-500">
+                      <div className="rounded-none border border-slate-200 px-4 py-8 text-center text-sm text-slate-500">
                         {text.noFile}
                       </div>
                     )}
@@ -493,7 +493,7 @@ export const AdminModelManagement: React.FC = () => {
               </div>
             </>
           ) : (
-            <div className="rounded-2xl border border-slate-200 bg-white px-4 py-16 text-center text-sm text-slate-500">
+            <div className="rounded-none border border-slate-200 bg-white px-4 py-16 text-center text-sm text-slate-500">
               {text.noModel}
             </div>
           )}
@@ -503,7 +503,7 @@ export const AdminModelManagement: React.FC = () => {
       {/* Create Model Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-lg bg-white">
+          <div className="w-full max-w-md rounded-none bg-white">
             <div className="flex items-center justify-between border-b border-slate-200 p-6">
               <h3 className="text-lg font-semibold text-slate-900">{text.createModel}</h3>
               <button onClick={() => setShowCreateModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -553,7 +553,7 @@ export const AdminModelManagement: React.FC = () => {
       {/* Add File Modal */}
       {showFileModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-lg bg-white">
+          <div className="w-full max-w-md rounded-none bg-white">
             <div className="flex items-center justify-between border-b border-slate-200 p-6">
               <h3 className="text-lg font-semibold text-slate-900">{text.addFile}</h3>
               <button onClick={() => setShowFileModal(false)} className="text-slate-400 hover:text-slate-600">

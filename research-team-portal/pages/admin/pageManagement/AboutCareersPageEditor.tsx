@@ -41,7 +41,7 @@ export const AboutCareersPageEditor: React.FC<{
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <section className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <h3 className="mb-4 text-base font-semibold text-slate-900">
           {activeLang === 'cn' ? '页面导语' : 'Page Introduction'}
         </h3>
@@ -53,7 +53,7 @@ export const AboutCareersPageEditor: React.FC<{
         />
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <section className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <h3 className="mb-4 text-base font-semibold text-slate-900">
           {activeLang === 'cn' ? '硕士招生' : 'Master Admissions'}
         </h3>
@@ -62,7 +62,7 @@ export const AboutCareersPageEditor: React.FC<{
             value={master.requirementsTitle || ''}
             onChange={(e) => updateSection('master', { ...master, requirementsTitle: e.target.value })}
             placeholder={activeLang === 'cn' ? '条件标题' : 'Requirements title'}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="w-full rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
           />
           <TextListEditor
             title={activeLang === 'cn' ? '报名条件' : 'Requirements'}
@@ -74,7 +74,7 @@ export const AboutCareersPageEditor: React.FC<{
             value={master.recommendationTitle || ''}
             onChange={(e) => updateSection('master', { ...master, recommendationTitle: e.target.value })}
             placeholder={activeLang === 'cn' ? '推免标题' : 'Recommendation title'}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="w-full rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
           />
           <TextListEditor
             title={activeLang === 'cn' ? '推免要求' : 'Recommendation Requirements'}
@@ -85,7 +85,7 @@ export const AboutCareersPageEditor: React.FC<{
         </div>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <section className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <h3 className="mb-4 text-base font-semibold text-slate-900">
           {activeLang === 'cn' ? '博士招生' : 'PhD Admissions'}
         </h3>
@@ -94,7 +94,7 @@ export const AboutCareersPageEditor: React.FC<{
             value={phd.requirementsTitle || ''}
             onChange={(e) => updateSection('phd', { ...phd, requirementsTitle: e.target.value })}
             placeholder={activeLang === 'cn' ? '条件标题' : 'Requirements title'}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="w-full rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
           />
           <TextListEditor
             title={activeLang === 'cn' ? '报名条件' : 'Requirements'}
@@ -105,7 +105,7 @@ export const AboutCareersPageEditor: React.FC<{
         </div>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <section className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <h3 className="mb-4 text-base font-semibold text-slate-900">
           {activeLang === 'cn' ? '博士后与科研岗位' : 'Postdoc and Research Roles'}
         </h3>
@@ -114,7 +114,7 @@ export const AboutCareersPageEditor: React.FC<{
             value={postdoc.positionsTitle || ''}
             onChange={(e) => updateSection('postdoc', { ...postdoc, positionsTitle: e.target.value })}
             placeholder={activeLang === 'cn' ? '岗位标题' : 'Positions title'}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="w-full rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
           />
 
           <TextListEditor
@@ -140,13 +140,13 @@ export const AboutCareersPageEditor: React.FC<{
                     ],
                   })
                 }
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+                className="rounded-none border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
               >
                 {activeLang === 'cn' ? '新增岗位' : 'Add Position'}
               </button>
             </div>
             {(postdoc.positions || []).map((position, index) => (
-              <div key={`${position.role || 'position'}-${index}`} className="rounded-xl border border-slate-200 bg-white p-4">
+              <div key={`${position.role || 'position'}-${index}`} className="rounded-none border border-slate-200 bg-white p-4">
                 <div className="grid gap-3 md:grid-cols-2">
                   <input
                     value={position.role || ''}
@@ -156,7 +156,7 @@ export const AboutCareersPageEditor: React.FC<{
                       updateSection('postdoc', { ...postdoc, positions });
                     }}
                     placeholder={activeLang === 'cn' ? '岗位名称' : 'Role'}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                   />
                   <input
                     value={position.age || ''}
@@ -166,7 +166,7 @@ export const AboutCareersPageEditor: React.FC<{
                       updateSection('postdoc', { ...postdoc, positions });
                     }}
                     placeholder={activeLang === 'cn' ? '年龄要求' : 'Age'}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                   />
                   <input
                     value={position.experience || ''}
@@ -176,7 +176,7 @@ export const AboutCareersPageEditor: React.FC<{
                       updateSection('postdoc', { ...postdoc, positions });
                     }}
                     placeholder={activeLang === 'cn' ? '经历要求' : 'Experience'}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                   />
                   <textarea
                     value={position.requirement || ''}
@@ -187,7 +187,7 @@ export const AboutCareersPageEditor: React.FC<{
                     }}
                     rows={3}
                     placeholder={activeLang === 'cn' ? '成果 / 能力要求' : 'Requirement'}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm md:col-span-2"
+                    className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm md:col-span-2"
                   />
                 </div>
                 <button
@@ -198,7 +198,7 @@ export const AboutCareersPageEditor: React.FC<{
                       positions: (postdoc.positions || []).filter((_, itemIndex) => itemIndex !== index),
                     })
                   }
-                  className="mt-3 rounded-lg border border-rose-200 px-3 py-1 text-xs text-rose-600 hover:bg-rose-50"
+                  className="mt-3 rounded-none border border-rose-200 px-3 py-1 text-xs text-rose-600 hover:bg-rose-50"
                 >
                   {activeLang === 'cn' ? '删除岗位' : 'Delete Position'}
                 </button>
@@ -210,7 +210,7 @@ export const AboutCareersPageEditor: React.FC<{
             value={postdoc.researchDirectionsTitle || ''}
             onChange={(e) => updateSection('postdoc', { ...postdoc, researchDirectionsTitle: e.target.value })}
             placeholder={activeLang === 'cn' ? '研究方向标题' : 'Research directions title'}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="w-full rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
           />
           <LabeledListGroupEditor
             activeLang={activeLang}
@@ -223,7 +223,7 @@ export const AboutCareersPageEditor: React.FC<{
             value={postdoc.benefitsTitle || ''}
             onChange={(e) => updateSection('postdoc', { ...postdoc, benefitsTitle: e.target.value })}
             placeholder={activeLang === 'cn' ? '福利标题' : 'Benefits title'}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="w-full rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
           />
           <LabeledListGroupEditor
             activeLang={activeLang}
@@ -234,7 +234,7 @@ export const AboutCareersPageEditor: React.FC<{
         </div>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <section className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <h3 className="mb-4 text-base font-semibold text-slate-900">
           {activeLang === 'cn' ? '导师与师资招募' : 'Faculty Recruitment'}
         </h3>
@@ -249,13 +249,13 @@ export const AboutCareersPageEditor: React.FC<{
                   items: [...(faculty.items || []), { name: '', requirement: '' }],
                 })
               }
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+              className="rounded-none border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
             >
               {activeLang === 'cn' ? '新增教师' : 'Add Faculty'}
             </button>
           </div>
           {(faculty.items || []).map((item, index) => (
-            <div key={`${item.name || 'faculty'}-${index}`} className="rounded-xl border border-slate-200 bg-white p-4">
+            <div key={`${item.name || 'faculty'}-${index}`} className="rounded-none border border-slate-200 bg-white p-4">
               <div className="grid gap-3 md:grid-cols-[0.8fr_1.6fr]">
                 <input
                   value={item.name || ''}
@@ -265,7 +265,7 @@ export const AboutCareersPageEditor: React.FC<{
                     updateSection('faculty', { ...faculty, items });
                   }}
                   placeholder={activeLang === 'cn' ? '姓名' : 'Name'}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                 />
                 <textarea
                   value={item.requirement || ''}
@@ -276,7 +276,7 @@ export const AboutCareersPageEditor: React.FC<{
                   }}
                   rows={3}
                   placeholder={activeLang === 'cn' ? '招募说明' : 'Requirement'}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
               <button
@@ -287,7 +287,7 @@ export const AboutCareersPageEditor: React.FC<{
                     items: (faculty.items || []).filter((_, itemIndex) => itemIndex !== index),
                   })
                 }
-                className="mt-3 rounded-lg border border-rose-200 px-3 py-1 text-xs text-rose-600 hover:bg-rose-50"
+                className="mt-3 rounded-none border border-rose-200 px-3 py-1 text-xs text-rose-600 hover:bg-rose-50"
               >
                 {activeLang === 'cn' ? '删除教师' : 'Delete Faculty'}
               </button>
@@ -311,13 +311,13 @@ const LabeledListGroupEditor: React.FC<{
       <button
         type="button"
         onClick={() => onChange([...(items || []), { label: '', items: [] }])}
-        className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+        className="rounded-none border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
       >
         {activeLang === 'cn' ? '新增分组' : 'Add Group'}
       </button>
     </div>
     {(items || []).map((group, index) => (
-      <div key={`${group.label || 'group'}-${index}`} className="rounded-xl border border-slate-200 bg-white p-4">
+      <div key={`${group.label || 'group'}-${index}`} className="rounded-none border border-slate-200 bg-white p-4">
         <input
           value={group.label || ''}
           onChange={(e) => {
@@ -326,7 +326,7 @@ const LabeledListGroupEditor: React.FC<{
             onChange(nextItems);
           }}
           placeholder={activeLang === 'cn' ? '分组标题' : 'Group label'}
-          className="mb-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+          className="mb-3 w-full rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
         />
         <TextListEditor
           title={activeLang === 'cn' ? '条目' : 'Items'}
@@ -341,7 +341,7 @@ const LabeledListGroupEditor: React.FC<{
         <button
           type="button"
           onClick={() => onChange(items.filter((_, itemIndex) => itemIndex !== index))}
-          className="mt-3 rounded-lg border border-rose-200 px-3 py-1 text-xs text-rose-600 hover:bg-rose-50"
+          className="mt-3 rounded-none border border-rose-200 px-3 py-1 text-xs text-rose-600 hover:bg-rose-50"
         >
           {activeLang === 'cn' ? '删除分组' : 'Delete Group'}
         </button>

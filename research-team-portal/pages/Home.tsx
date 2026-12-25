@@ -317,7 +317,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         className="group flex w-full flex-col gap-3 text-left sm:flex-row sm:items-center sm:justify-between"
       >
         <div className="flex min-w-0 gap-3">
-          <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-amber-100 text-amber-700 ring-1 ring-amber-200">
+          <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none bg-amber-100 text-amber-700 ring-1 ring-amber-200">
             <Bell className="h-4 w-4" />
           </span>
           <div className="min-w-0">
@@ -326,7 +326,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                 {lang === 'cn' ? '\u7ec4\u4f1a\u901a\u77e5' : 'Meeting notice'}
               </span>
               {featuredMeetingNotice.isPinned ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                <span className="inline-flex items-center gap-1 rounded-none bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
                   <Pin className="h-3 w-3" />
                   {lang === 'cn' ? '\u7f6e\u9876' : 'Pinned'}
                 </span>
@@ -363,11 +363,18 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     </div>
   ) : null;
 
+  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const el = e.currentTarget;
+    if (el.dataset.fallbackApplied) return;
+    el.dataset.fallbackApplied = '1';
+    el.src = '/images/dataset-cover-default.jpg';
+  };
+
   const heroSection = currentSlide ? (
     <section className="bg-slate-100">
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6 lg:px-8 lg:pt-10">
         <div className="mb-5">
-          <h1 className="text-4xl font-bold leading-tight text-slate-950 md:text-5xl">
+          <h1 className="text-3xl font-bold leading-tight text-slate-950 md:text-5xl">
             {heroTitle}
           </h1>
           {heroDesc ? (
@@ -376,7 +383,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(330px,0.88fr)] lg:items-stretch">
-          <div className="relative h-full min-h-[300px] overflow-hidden rounded-xl border border-slate-200 bg-slate-900 shadow-xl md:min-h-[340px] lg:min-h-[390px]">
+          <div className="relative h-full min-h-[300px] overflow-hidden rounded-none border border-slate-200 bg-slate-900 shadow-xl md:min-h-[340px] lg:min-h-[390px]">
             <div className="relative h-full overflow-hidden">
               {heroSlides.map((slide, index) => (
                 <img
@@ -386,6 +393,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                   className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-700 ${
                     activeSlide % heroSlides.length === index ? 'scale-100 opacity-100' : 'scale-105 opacity-0'
                   }`}
+                  onError={handleImageError}
                 />
               ))}
               <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.06)_0%,rgba(15,23,42,0.26)_100%)]" />
@@ -395,7 +403,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                   <button
                     key={`${slide.title || 'slide'}-dot-${index}`}
                     onClick={() => setActiveSlide(index)}
-                    className={`h-2.5 rounded-full transition-all ${
+                    className={`h-2.5 rounded-none transition-all ${
                       activeSlide % heroSlides.length === index ? 'w-8 bg-sky-500' : 'w-2.5 bg-white/55'
                     }`}
                     aria-label={`Go to slide ${index + 1}`}
@@ -406,14 +414,14 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
               <div className="absolute bottom-4 right-4 z-10 flex items-center gap-2">
                 <button
                   onClick={() => setActiveSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)}
-                  className="rounded-full border border-white/30 bg-slate-900/70 p-2 text-white backdrop-blur transition hover:bg-slate-900"
+                  className="rounded-none border border-white/30 bg-slate-900/70 p-2 text-white backdrop-blur transition hover:bg-slate-900"
                   aria-label="Previous slide"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => setActiveSlide((prev) => (prev + 1) % heroSlides.length)}
-                  className="rounded-full border border-white/30 bg-slate-900/70 p-2 text-white backdrop-blur transition hover:bg-slate-900"
+                  className="rounded-none border border-white/30 bg-slate-900/70 p-2 text-white backdrop-blur transition hover:bg-slate-900"
                   aria-label="Next slide"
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -422,7 +430,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-lg lg:p-6">
+          <div className="flex h-full flex-col rounded-none border border-slate-200 bg-white p-5 shadow-lg lg:p-6">
             <div>
               <div className="text-sm font-semibold uppercase tracking-[0.18em] text-sky-700">
                 {lang === 'cn' ? '当前重点内容' : 'Current featured entry'}
@@ -430,7 +438,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
               <h2 className="mt-2 text-2xl font-bold text-slate-950">{currentSlide.title}</h2>
             </div>
 
-            <div className="mt-5 grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
+            <div className="mt-5 grid gap-4 rounded-none bg-slate-50 p-4 sm:grid-cols-2">
               <div>
                 <div className="text-xs uppercase tracking-[0.18em] text-slate-500">
                   {lang === 'cn' ? '时间分辨率' : 'Time resolution'}
@@ -457,7 +465,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                 {currentSlide.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700"
+                    className="rounded-none border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700"
                   >
                     {tag}
                   </span>
@@ -467,7 +475,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
             <button
               onClick={() => onNavigate(currentSlide.route)}
-              className="mt-6 inline-flex items-center rounded-lg bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+              className="mt-6 inline-flex items-center rounded-none bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
             >
               {lang === 'cn' ? '查看详情' : 'View details'}
               <ArrowRight className="ml-2 h-4 w-4" />
@@ -476,8 +484,8 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             {quickStats.length > 0 ? (
               <div className="mt-6 grid gap-3 border-t border-slate-200 pt-5 sm:grid-cols-3">
                 {quickStats.map((item) => (
-                  <div key={`${item.label}-${item.value}`} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                    <div className="inline-flex rounded-md bg-white p-2 text-sky-700 shadow-sm">{item.icon}</div>
+                  <div key={`${item.label}-${item.value}`} className="rounded-none border border-slate-200 bg-slate-50 p-3">
+                    <div className="inline-flex rounded-none bg-white p-2 text-sky-700 shadow-sm">{item.icon}</div>
                     <div className="mt-3 text-sm font-semibold text-slate-900">{item.value}</div>
                     <div className="mt-1 text-xs leading-5 text-slate-500">{item.label}</div>
                   </div>
@@ -496,7 +504,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     highlightCards.length > 0 ? (
       <section className="bg-slate-50 py-10 md:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-6 rounded-2xl border border-amber-100 bg-gradient-to-r from-amber-50 via-white to-yellow-50 px-5 py-5 md:px-7 md:py-6">
+          <div className="mb-6 rounded-none border border-amber-100 bg-gradient-to-r from-amber-50 via-white to-yellow-50 px-5 py-5 md:px-7 md:py-6">
             <div className="max-w-3xl">
               {highlightSection.eyebrow ? (
                 <div className="text-sm font-semibold uppercase tracking-[0.18em] text-amber-600">
@@ -519,7 +527,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
               <button
                 key={`${item.title}-${item.route}`}
                 onClick={() => onNavigate(item.route)}
-                className="group overflow-hidden rounded-lg border border-slate-200 bg-white text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                className="group overflow-hidden rounded-none border border-slate-200 bg-white text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
               >
                 <div className="h-2 w-full bg-amber-300" />
                 <div className="relative h-56 overflow-hidden bg-slate-100">
@@ -527,9 +535,10 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                     src={item.image}
                     alt={item.title}
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      onError={handleImageError}
                   />
                   {item.tag ? (
-                    <div className="absolute left-4 top-4 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
+                    <div className="absolute left-4 top-4 rounded-none bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
                       {item.tag}
                     </div>
                   ) : null}
@@ -551,7 +560,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 xl:grid-cols-[320px_minmax(0,1fr)] xl:items-stretch">
             <aside className="xl:sticky xl:top-28">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 shadow-sm md:p-6">
+              <div className="rounded-none border border-slate-200 bg-slate-50 p-5 shadow-sm md:p-6">
                 {productSection.eyebrow ? (
                   <div className="text-sm font-semibold uppercase tracking-[0.18em] text-sky-700">
                     {productSection.eyebrow}
@@ -569,7 +578,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                     <button
                       key={`${item.title}-${item.route}`}
                       onClick={() => onNavigate(item.route)}
-                      className="group flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-4 text-left transition hover:border-sky-300 hover:bg-sky-50 hover:shadow-sm"
+                      className="group flex w-full items-center justify-between rounded-none border border-slate-200 bg-white px-4 py-4 text-left transition hover:border-sky-300 hover:bg-sky-50 hover:shadow-sm"
                     >
                       <div>
                         <div className="text-base font-semibold text-slate-900">{item.title}</div>
@@ -587,7 +596,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                 <button
                   key={`${item.title}-${item.image}-${item.route}`}
                   onClick={() => onNavigate(item.route)}
-                  className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                  className="group flex h-full flex-col overflow-hidden rounded-none border border-slate-200 bg-white text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
                 >
                   <div className="relative h-[220px] overflow-hidden bg-slate-200 md:h-[240px]">
                     {item.image ? (
@@ -595,6 +604,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                         src={item.image}
                         alt={item.title}
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                          onError={handleImageError}
                       />
                     ) : null}
                   </div>
@@ -626,13 +636,13 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     <div className="flex flex-col">
       {isLoading ? (
         <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600">
+          <div className="rounded-none border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600">
             {language === 'cn' ? '正在加载首页内容...' : 'Loading homepage content...'}
           </div>
         </div>
       ) : loadError ? (
         <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">
+          <div className="rounded-none border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">
             {loadError}
           </div>
         </div>

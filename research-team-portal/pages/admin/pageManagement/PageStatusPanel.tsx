@@ -78,7 +78,7 @@ export const PageStatusPanel: React.FC<{
     (selectedPage === 'training' && trainingPublished);
 
   return (
-    <aside className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <aside className="rounded-none border border-slate-200 bg-white p-6 shadow-sm">
       <h2 className="text-lg font-semibold text-slate-900">{activeLang === 'cn' ? '状态' : 'Status'}</h2>
       <div className="mt-4 space-y-4 text-sm">
         <StatusCard
@@ -172,7 +172,7 @@ export const PageStatusPanel: React.FC<{
         <button
           type="button"
           onClick={onRestore}
-          className="mt-6 w-full rounded-xl border border-slate-300 px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-50"
+          className="mt-6 w-full rounded-none border border-slate-300 px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-50"
         >
           {activeLang === 'cn' ? '恢复已发布版本' : 'Restore Published'}
         </button>
@@ -182,7 +182,7 @@ export const PageStatusPanel: React.FC<{
 };
 
 const StatusCard: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <div className="rounded-xl bg-slate-50 p-4">
+  <div className="rounded-none bg-slate-50 p-4">
     <div className="text-slate-500">{label}</div>
     <div className="mt-1 break-all font-medium text-slate-900">{value}</div>
   </div>

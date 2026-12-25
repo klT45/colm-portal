@@ -115,7 +115,7 @@ export const DatasetDetail: React.FC<DatasetDetailProps> = ({ datasetId, languag
       </button>
 
       {/* Hero Image */}
-      <div className="relative rounded-xl overflow-hidden mb-8">
+      <div className="relative rounded-none overflow-hidden mb-8">
         <img
           src={imageSrc}
           alt={dataset.name}
@@ -124,7 +124,7 @@ export const DatasetDetail: React.FC<DatasetDetailProps> = ({ datasetId, languag
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
         <div className="absolute bottom-0 left-0 right-0 p-6">
           <div className="flex items-center gap-2 mb-2">
-            <span className="px-2 py-1 rounded text-xs font-medium bg-blue-500 text-white">
+            <span className="px-2 py-1 rounded-none text-xs font-medium bg-blue-500 text-white">
               v{dataset.version}
             </span>
           </div>
@@ -139,7 +139,7 @@ export const DatasetDetail: React.FC<DatasetDetailProps> = ({ datasetId, languag
           <section>
             <h2 className="text-xl font-semibold text-slate-900 mb-4">{t('dataset.overview')}</h2>
             {introImageSrc && (
-              <div className="mb-4 rounded-lg overflow-hidden border border-slate-200 bg-slate-50">
+              <div className="mb-4 rounded-none overflow-hidden border border-slate-200 bg-slate-50">
                 <img
                   src={introImageSrc}
                   alt={dataset.name}
@@ -171,7 +171,7 @@ export const DatasetDetail: React.FC<DatasetDetailProps> = ({ datasetId, languag
               {dataset.variables.map((variable, index) => (
                 <span
                   key={index}
-                  className="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-full text-sm"
+                  className="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-none text-sm"
                 >
                   {variable}
                 </span>
@@ -182,7 +182,7 @@ export const DatasetDetail: React.FC<DatasetDetailProps> = ({ datasetId, languag
           {/* Citation */}
           <section>
             <h2 className="text-xl font-semibold text-slate-900 mb-4">{t('dataset.citation')}</h2>
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+            <div className="bg-slate-50 border border-slate-200 rounded-none p-4">
               <code className="text-sm text-slate-700 break-all">{dataset.citation}</code>
             </div>
           </section>
@@ -191,7 +191,7 @@ export const DatasetDetail: React.FC<DatasetDetailProps> = ({ datasetId, languag
         {/* Sidebar */}
         <div className="space-y-6">
           {/* Quick Info Card */}
-          <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
+          <div className="bg-white border border-slate-200 rounded-none p-5 space-y-4">
             <h3 className="font-semibold text-slate-900">{t('dataset.quickInfo')}</h3>
 
             <div className="space-y-3 text-sm">
@@ -235,7 +235,7 @@ export const DatasetDetail: React.FC<DatasetDetailProps> = ({ datasetId, languag
           {/* Action Buttons */}
           <div className="space-y-3">
             {showLoginHint && !isAuthenticated && (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              <div className="rounded-none border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                 <div className="font-semibold">
                   {language === 'cn' ? '下载需要登录' : 'Login required to download'}
                 </div>
@@ -248,7 +248,7 @@ export const DatasetDetail: React.FC<DatasetDetailProps> = ({ datasetId, languag
                   <button
                     type="button"
                     onClick={() => navigate(RoutePath.LOGIN, { replace: false })}
-                    className="inline-flex items-center justify-center px-3 py-1.5 rounded-md bg-amber-600 text-white hover:bg-amber-700"
+                    className="inline-flex items-center justify-center px-3 py-1.5 rounded-none bg-amber-600 text-white hover:bg-amber-700"
                   >
                     {language === 'cn' ? '去登录' : 'Go to login'}
                   </button>
@@ -261,7 +261,7 @@ export const DatasetDetail: React.FC<DatasetDetailProps> = ({ datasetId, languag
                   type="button"
                   onClick={onRequestDownload}
                   disabled={!dataset.downloadUrl}
-                  className="flex items-center justify-center w-full px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-blue-300 transition-colors font-medium"
+                  className="flex items-center justify-center w-full px-4 py-3 bg-blue-600 text-white rounded-none hover:bg-blue-700 disabled:bg-blue-300 transition-colors font-medium"
                 >
                   <Download className="w-4 h-4 mr-2" />
                   {t('products.download')}
@@ -270,7 +270,7 @@ export const DatasetDetail: React.FC<DatasetDetailProps> = ({ datasetId, languag
                   type="button"
                   onClick={onPreviewOpen}
                   disabled={!previewImageSrc}
-                  className="flex items-center justify-center w-full px-4 py-3 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 transition-colors font-medium"
+                  className="flex items-center justify-center w-full px-4 py-3 border border-slate-300 text-slate-700 rounded-none hover:bg-slate-50 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 transition-colors font-medium"
                 >
                   <ExternalLink className="w-4 h-4 mr-2" />
                   {t('products.previewDownload') || (language === 'cn' ? '数据集预览' : 'Dataset preview')}
@@ -289,7 +289,7 @@ export const DatasetDetail: React.FC<DatasetDetailProps> = ({ datasetId, languag
           onClick={() => setPreviewOpen(false)}
         >
           <div
-            className="w-full max-w-5xl bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden"
+            className="w-full max-w-5xl bg-white rounded-none shadow-xl border border-slate-200 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
@@ -303,7 +303,7 @@ export const DatasetDetail: React.FC<DatasetDetailProps> = ({ datasetId, languag
               </button>
             </div>
             <div className="p-4">
-              <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+              <div className="rounded-none overflow-hidden border border-slate-200 bg-slate-50">
                 <img
                   src={previewImageSrc}
                   alt={dataset.name}

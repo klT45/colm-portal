@@ -111,7 +111,7 @@ export const FileBrowserModal: React.FC<FileBrowserModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="flex h-[80vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div className="flex h-[80vh] w-full max-w-3xl flex-col overflow-hidden rounded-none bg-white shadow-2xl">
 
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
@@ -119,7 +119,7 @@ export const FileBrowserModal: React.FC<FileBrowserModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-none p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
           >
             <X className="h-5 w-5" />
           </button>
@@ -134,7 +134,7 @@ export const FileBrowserModal: React.FC<FileBrowserModalProps> = ({
                 key={r.name}
                 type="button"
                 onClick={() => { setCurrentRoot(r.name); setCurrentPath(''); }}
-                className={`rounded-lg px-3 py-1 text-xs font-medium transition ${
+                className={`rounded-none px-3 py-1 text-xs font-medium transition ${
                   currentRoot === r.name
                     ? 'bg-blue-100 text-blue-700'
                     : r.exists
@@ -155,7 +155,7 @@ export const FileBrowserModal: React.FC<FileBrowserModalProps> = ({
           <button
             type="button"
             onClick={() => setCurrentPath('')}
-            className="flex items-center gap-1 rounded px-1 py-0.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+            className="flex items-center gap-1 rounded-none px-1 py-0.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
           >
             <Home className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{currentRoot}</span>
@@ -166,7 +166,7 @@ export const FileBrowserModal: React.FC<FileBrowserModalProps> = ({
               <button
                 type="button"
                 onClick={() => setCurrentPath(crumb.path)}
-                className="rounded px-1 py-0.5 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                className="rounded-none px-1 py-0.5 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
               >
                 {crumb.label}
               </button>
@@ -260,7 +260,7 @@ export const FileBrowserModal: React.FC<FileBrowserModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              className="rounded-none border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
               取消
             </button>
@@ -273,7 +273,7 @@ export const FileBrowserModal: React.FC<FileBrowserModalProps> = ({
                   onClose();
                 }
               }}
-              className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-none bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               确认选择
             </button>

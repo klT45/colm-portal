@@ -99,10 +99,10 @@ export const TrainingDownloadPage: React.FC = () => {
           </p>
         </header>
 
-        {error ? <div className="mt-8 rounded-lg border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">{error}</div> : null}
+        {error ? <div className="mt-8 rounded-none border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">{error}</div> : null}
         {isLoading ? <div className="mt-10 text-sm text-slate-500">{lang === 'cn' ? '正在加载资料...' : 'Loading materials...'}</div> : null}
         {!isLoading && !error && categories.length === 0 ? (
-          <div className="mt-10 rounded-lg border border-slate-200 bg-white px-6 py-12 text-center text-sm text-slate-500">{lang === 'cn' ? '暂无公开资料。' : 'No public materials are available.'}</div>
+          <div className="mt-10 rounded-none border border-slate-200 bg-white px-6 py-12 text-center text-sm text-slate-500">{lang === 'cn' ? '暂无公开资料。' : 'No public materials are available.'}</div>
         ) : null}
 
         {!isLoading && categories.length > 0 ? (
@@ -111,9 +111,9 @@ export const TrainingDownloadPage: React.FC = () => {
               const Icon = categoryIcons[category.iconKey || ''] || FileText;
               const tone = categoryTones[category.color || 'blue'] || categoryTones.blue;
               return (
-                <section key={category.id || `${category.title}-${index}`} className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+                <section key={category.id || `${category.title}-${index}`} className="overflow-hidden rounded-none border border-slate-200 bg-white shadow-sm">
                   <div className="flex items-start gap-4 border-b border-slate-100 p-5">
-                    <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md border ${tone}`}><Icon className="h-5 w-5" /></div>
+                    <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-none border ${tone}`}><Icon className="h-5 w-5" /></div>
                     <div><h2 className="text-lg font-bold text-slate-950">{category.title}</h2><p className="mt-1 text-sm text-slate-500">{category.items?.length || 0} {lang === 'cn' ? '项资料' : 'items'}</p></div>
                   </div>
                   <div className="divide-y divide-slate-100">
@@ -130,7 +130,7 @@ export const TrainingDownloadPage: React.FC = () => {
           </div>
         ) : null}
 
-        {section.note?.description ? <aside className="mt-8 flex gap-3 rounded-lg border border-sky-100 bg-sky-50/70 px-5 py-4 text-sm leading-6 text-slate-600"><BookOpen className="mt-1 h-4 w-4 shrink-0 text-sky-700" /><div><strong className="font-semibold text-slate-800">{section.note.title}</strong><p>{section.note.description}</p></div></aside> : null}
+        {section.note?.description ? <aside className="mt-8 flex gap-3 rounded-none border border-sky-100 bg-sky-50/70 px-5 py-4 text-sm leading-6 text-slate-600"><BookOpen className="mt-1 h-4 w-4 shrink-0 text-sky-700" /><div><strong className="font-semibold text-slate-800">{section.note.title}</strong><p>{section.note.description}</p></div></aside> : null}
       </div>
     </div>
   );

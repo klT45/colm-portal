@@ -69,7 +69,7 @@ const FileTreeNode: React.FC<{
           {file.description && (
             <span className="text-xs text-slate-400 ml-2 truncate max-w-xs">{file.description}</span>
           )}
-          <span className="ml-2 text-xs text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+          <span className="ml-2 text-xs text-slate-400 bg-slate-100 px-2 py-0.5 rounded-none">
             {hasChildren ? countAllFiles(file.children) : 0}
           </span>
           <ChevronRight size={16} className={`ml-2 text-slate-400 transition-transform ${expanded ? 'rotate-90' : ''}`} />
@@ -94,7 +94,7 @@ const FileTreeNode: React.FC<{
                   ) : (
                     <button
                       onClick={() => handleDownload(c.id)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-md hover:bg-blue-700 transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-none hover:bg-blue-700 transition-colors"
                     >
                       <Download size={12} />
                       {labels.download}
@@ -125,7 +125,7 @@ const FileTreeNode: React.FC<{
         ) : (
           <button
             onClick={() => handleDownload(file.id)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-md hover:bg-blue-700 transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-none hover:bg-blue-700 transition-colors"
           >
             <Download size={14} />
             {labels.download}
@@ -229,7 +229,7 @@ export const ModelDetailPage: React.FC = () => {
           <h2 className="text-xl font-semibold text-slate-900 mb-2">{labels.notFoundTitle}</h2>
           <button
             onClick={() => navigate('/products', { state: { fromModelDetail: true } })}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-none hover:bg-blue-700"
           >
             {labels.notFoundBack}
           </button>
@@ -261,7 +261,7 @@ export const ModelDetailPage: React.FC = () => {
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-wrap items-center gap-3 mb-3">
               {model.version && (
-                <span className="px-3 py-1 rounded text-sm font-medium bg-blue-600/90 text-white">v{model.version}</span>
+                <span className="px-3 py-1 rounded-none text-sm font-medium bg-blue-600/90 text-white">v{model.version}</span>
               )}
             </div>
             <h1 className="text-2xl md:text-4xl font-bold text-white">{model.name}</h1>
@@ -274,7 +274,7 @@ export const ModelDetailPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
             {model.description && (
-              <section className="bg-white rounded-xl border border-slate-200 p-6">
+              <section className="bg-white rounded-none border border-slate-200 p-6">
                 <h2 className="text-xl font-semibold text-slate-900 mb-4">{labels.overview}</h2>
                 <p className="text-slate-600 leading-relaxed whitespace-pre-line">{model.description}</p>
               </section>
@@ -289,11 +289,11 @@ export const ModelDetailPage: React.FC = () => {
               const isData = type === 'DATA';
 
               return (
-                <section key={type} className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <section key={type} className="bg-white rounded-none border border-slate-200 overflow-hidden">
                   <div className={`flex items-center gap-3 px-6 py-4 border-b border-slate-200 ${config.color.bg}`}>
                     {config.icon}
                     <h2 className="text-lg font-semibold text-slate-800">{config.label[language === 'cn' ? 'cn' : 'en']}</h2>
-                    <span className="ml-auto text-xs text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200">
+                    <span className="ml-auto text-xs text-slate-500 bg-white px-2 py-0.5 rounded-none border border-slate-200">
                       {fileCounts[type]} {typeof pieceLabel === 'function' ? pieceLabel(fileCounts[type]) : pieceLabel}
                     </span>
                   </div>
@@ -324,14 +324,14 @@ export const ModelDetailPage: React.FC = () => {
                           </div>
                           <div className="ml-4 flex-shrink-0">
                             {file.accessLevel === 'RESTRICTED' ? (
-                              <div className="flex items-center gap-2 text-xs text-amber-600 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-md">
+                              <div className="flex items-center gap-2 text-xs text-amber-600 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-none">
                                 <Lock size={14} />
                                 <span>{labels.restricted}</span>
                               </div>
                             ) : (
                               <button
                                 onClick={() => window.open(`${API_BASE_URL}/models/${model.id}/files/${file.id}/download`, '_blank')}
-                                className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
+                                className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-none hover:bg-blue-700 transition-colors shadow-sm"
                               >
                                 <Download size={16} />
                                 {labels.download}
@@ -347,7 +347,7 @@ export const ModelDetailPage: React.FC = () => {
             })}
 
             {hasRestricted && (
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-6">
+              <div className="bg-amber-50 border border-amber-200 rounded-none p-6">
                 <div className="flex items-start gap-3">
                   <Lock size={20} className="text-amber-600 mt-0.5 flex-shrink-0" />
                   <div>
@@ -360,7 +360,7 @@ export const ModelDetailPage: React.FC = () => {
           </div>
 
           <aside className="space-y-6">
-            <section className="bg-white rounded-xl border border-slate-200 p-6">
+            <section className="bg-white rounded-none border border-slate-200 p-6">
               <h3 className="text-lg font-semibold text-slate-900 mb-4">{labels.basicInfo}</h3>
               <div className="space-y-3 text-sm">
                 {model.version && (

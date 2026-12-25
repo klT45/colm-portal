@@ -18,7 +18,7 @@ const PLACEHOLDERS = [
 ];
 
 const inputClass =
-  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
+  'w-full rounded-none border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
 
 const renderPreview = (text: string) =>
   text
@@ -139,20 +139,20 @@ export const AdminMailTemplateManagement: React.FC = () => {
       </section>
 
       {error && (
-        <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="flex items-start gap-2 rounded-none border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           {error}
         </div>
       )}
       {success && (
-        <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div className="flex items-start gap-2 rounded-none border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
           <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" />
           {success}
         </div>
       )}
 
       <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)]">
-        <aside className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <aside className="overflow-hidden rounded-none border border-slate-200 bg-white">
           {loading ? (
             <div className="px-4 py-10 text-center text-sm text-slate-500">
               {language === 'cn' ? '加载中...' : 'Loading...'}
@@ -170,7 +170,7 @@ export const AdminMailTemplateManagement: React.FC = () => {
               <div>
                 <div className="font-medium text-slate-900">{item.name}</div>
                 <div className="mt-1 text-xs text-slate-500">{codeLabel(item.code)}</div>
-                <div className={`mt-2 inline-flex rounded-full px-2 py-0.5 text-xs ${
+                <div className={`mt-2 inline-flex rounded-none px-2 py-0.5 text-xs ${
                   item.enabled ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
                 }`}>
                   {item.enabled ? (language === 'cn' ? '已启用' : 'Enabled') : (language === 'cn' ? '已停用' : 'Disabled')}
@@ -183,7 +183,7 @@ export const AdminMailTemplateManagement: React.FC = () => {
         <section className="space-y-4">
           {selected ? (
             <>
-              <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <div className="rounded-none border border-slate-200 bg-white p-5">
                 <div className="grid gap-4">
                   <label className="block">
                     <div className="mb-1 text-sm font-medium text-slate-700">
@@ -221,13 +221,13 @@ export const AdminMailTemplateManagement: React.FC = () => {
                       type="checkbox"
                       checked={form.enabled}
                       onChange={(e) => setForm((current) => ({ ...current, enabled: e.target.checked }))}
-                      className="h-4 w-4 rounded border-slate-300"
+                      className="h-4 w-4 rounded-none border-slate-300"
                     />
                     {language === 'cn' ? '启用该模板（关闭后审核将不再发信）' : 'Enable this template'}
                   </label>
                 </div>
 
-                <div className="mt-5 rounded-xl bg-slate-50 p-4">
+                <div className="mt-5 rounded-none bg-slate-50 p-4">
                   <div className="text-sm font-medium text-slate-800">
                     {language === 'cn' ? '可用占位符' : 'Placeholders'}
                   </div>
@@ -237,7 +237,7 @@ export const AdminMailTemplateManagement: React.FC = () => {
                         key={item.key}
                         type="button"
                         onClick={() => setForm((current) => ({ ...current, body: `${current.body}${item.key}` }))}
-                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs text-slate-700 hover:border-sky-300 hover:text-sky-700"
+                        className="rounded-none border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs text-slate-700 hover:border-sky-300 hover:text-sky-700"
                       >
                         {item.key}
                         <span className="ml-2 font-sans text-slate-400">
@@ -249,20 +249,20 @@ export const AdminMailTemplateManagement: React.FC = () => {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <div className="rounded-none border border-slate-200 bg-white p-5">
                 <div className="text-sm font-medium text-slate-800">
                   {language === 'cn' ? '预览（示例姓名：金小淳）' : 'Preview (sample name: 金小淳)'}
                 </div>
-                <div className="mt-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-900">
+                <div className="mt-3 rounded-none border border-slate-100 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-900">
                   {renderPreview(form.subject)}
                 </div>
-                <div className="mt-3 whitespace-pre-wrap rounded-xl border border-slate-100 bg-slate-50 px-4 py-4 text-sm leading-7 text-slate-700">
+                <div className="mt-3 whitespace-pre-wrap rounded-none border border-slate-100 bg-slate-50 px-4 py-4 text-sm leading-7 text-slate-700">
                   {renderPreview(form.body)}
                 </div>
               </div>
             </>
           ) : (
-            <div className="rounded-2xl border border-slate-200 bg-white px-4 py-16 text-center text-sm text-slate-500">
+            <div className="rounded-none border border-slate-200 bg-white px-4 py-16 text-center text-sm text-slate-500">
               {language === 'cn' ? '暂无模板' : 'No templates'}
             </div>
           )}

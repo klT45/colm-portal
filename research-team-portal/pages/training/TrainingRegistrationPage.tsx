@@ -66,7 +66,7 @@ export const TrainingRegistrationPage: React.FC = () => {
   if (!course || !user) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-12">
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">{error || (lang === 'cn' ? '无法打开报名页面。' : 'Unable to open registration.')}</div>
+        <div className="rounded-none border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">{error || (lang === 'cn' ? '无法打开报名页面。' : 'Unable to open registration.')}</div>
       </div>
     );
   }
@@ -74,12 +74,12 @@ export const TrainingRegistrationPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50">
       <div className="mx-auto max-w-5xl px-4 py-7 sm:px-6 lg:px-8 lg:py-10">
-        <button type="button" onClick={backToCourse} className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+        <button type="button" onClick={backToCourse} className="inline-flex items-center gap-2 rounded-none border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
           <ArrowLeft className="h-4 w-4" />
           {lang === 'cn' ? '返回课程详情' : 'Back to course'}
         </button>
 
-        <header className="mt-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <header className="mt-5 rounded-none border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <div className="text-sm font-semibold text-sky-700">{lang === 'cn' ? '课程报名' : 'Course Registration'}</div>
@@ -93,7 +93,7 @@ export const TrainingRegistrationPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setView(view === 'form' ? 'status' : 'form')}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm font-semibold text-sky-700 transition hover:bg-sky-100"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-none border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm font-semibold text-sky-700 transition hover:bg-sky-100"
             >
               {view === 'form' ? <ClipboardCheck className="h-4 w-4" /> : <FilePenLine className="h-4 w-4" />}
               {view === 'form'

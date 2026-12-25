@@ -117,9 +117,9 @@ export const Forum: React.FC = () => {
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-white border border-slate-200 rounded-lg p-6">
+        <div className="bg-white border border-slate-200 rounded-none p-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-slate-900 text-white flex items-center justify-center">
+            <div className="w-10 h-10 rounded-none bg-slate-900 text-white flex items-center justify-center">
               <MessageSquareText className="w-5 h-5" />
             </div>
             <div>
@@ -134,11 +134,11 @@ export const Forum: React.FC = () => {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="bg-white border border-slate-200 rounded-lg">
+      <div className="bg-white border border-slate-200 rounded-none">
         <div className="p-6 border-b border-slate-100">
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-slate-900 text-white flex items-center justify-center">
+              <div className="w-10 h-10 rounded-none bg-slate-900 text-white flex items-center justify-center">
                 <MessageSquareText className="w-5 h-5" />
               </div>
               <div>
@@ -155,7 +155,7 @@ export const Forum: React.FC = () => {
 
             <div className="flex items-center gap-2">
               {admin && (
-                <div className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-md bg-slate-50 border border-slate-200 text-slate-700 text-sm">
+                <div className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-none bg-slate-50 border border-slate-200 text-slate-700 text-sm">
                   <ShieldCheck className="w-4 h-4" />
                   <span>{t('forum.adminMode') || '管理员模式'}</span>
                 </div>
@@ -164,7 +164,7 @@ export const Forum: React.FC = () => {
               {!admin && (
                 <button
                   onClick={() => setShowCreateForm(!showCreateForm)}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium border transition-colors ${
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-none text-sm font-medium border transition-colors ${
                     showCreateForm
                       ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                       : 'bg-slate-900 border-slate-900 text-white hover:bg-slate-800'
@@ -178,10 +178,10 @@ export const Forum: React.FC = () => {
           </div>
 
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="inline-flex p-1 rounded-lg bg-slate-100 border border-slate-200">
+            <div className="inline-flex p-1 rounded-none bg-slate-100 border border-slate-200">
               <button
                 onClick={() => setStatusFilter('all')}
-                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                className={`px-4 py-2 rounded-none text-sm font-medium transition-colors ${
                   statusFilter === 'all'
                     ? 'bg-white text-slate-900 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
@@ -191,7 +191,7 @@ export const Forum: React.FC = () => {
               </button>
               <button
                 onClick={() => setStatusFilter('pending')}
-                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                className={`px-4 py-2 rounded-none text-sm font-medium transition-colors ${
                   statusFilter === 'pending'
                     ? 'bg-white text-slate-900 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
@@ -201,7 +201,7 @@ export const Forum: React.FC = () => {
               </button>
               <button
                 onClick={() => setStatusFilter('reviewed')}
-                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                className={`px-4 py-2 rounded-none text-sm font-medium transition-colors ${
                   statusFilter === 'reviewed'
                     ? 'bg-white text-slate-900 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
@@ -211,7 +211,7 @@ export const Forum: React.FC = () => {
               </button>
               <button
                 onClick={() => setStatusFilter('resolved')}
-                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                className={`px-4 py-2 rounded-none text-sm font-medium transition-colors ${
                   statusFilter === 'resolved'
                     ? 'bg-white text-slate-900 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
@@ -223,14 +223,14 @@ export const Forum: React.FC = () => {
 
             <button
               onClick={loadFeedbacks}
-              className="px-4 py-2 rounded-md text-sm border border-slate-200 bg-white hover:bg-slate-50"
+              className="px-4 py-2 rounded-none text-sm border border-slate-200 bg-white hover:bg-slate-50"
             >
               {language === 'cn' ? '刷新' : 'Refresh'}
             </button>
           </div>
 
           {!admin && showCreateForm && (
-            <form onSubmit={handleSubmit} className="mt-6 bg-slate-50 border border-slate-200 rounded-lg p-5">
+            <form onSubmit={handleSubmit} className="mt-6 bg-slate-50 border border-slate-200 rounded-none p-5">
               <div className="grid grid-cols-1 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-2">
@@ -240,7 +240,7 @@ export const Forum: React.FC = () => {
                     type="text"
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-md bg-white text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-none bg-white text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
                     required
                   />
                 </div>
@@ -251,7 +251,7 @@ export const Forum: React.FC = () => {
                   <textarea
                     value={formData.content}
                     onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-md bg-white text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-none bg-white text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
                     rows={5}
                     required
                   />
@@ -260,13 +260,13 @@ export const Forum: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowCreateForm(false)}
-                    className="px-4 py-2 rounded-md text-sm border border-slate-200 bg-white hover:bg-slate-50"
+                    className="px-4 py-2 rounded-none text-sm border border-slate-200 bg-white hover:bg-slate-50"
                   >
                     {t('forum.cancel') || '取消'}
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm bg-blue-600 text-white hover:bg-blue-700"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-none text-sm bg-blue-600 text-white hover:bg-blue-700"
                   >
                     <Send className="w-4 h-4" />
                     {t('forum.submit') || '提交'}
@@ -279,8 +279,8 @@ export const Forum: React.FC = () => {
 
         <div className="p-6">
           {visibleFeedbacks.length === 0 ? (
-            <div className="border border-dashed border-slate-300 rounded-lg p-10 text-center bg-slate-50">
-              <div className="mx-auto w-12 h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700">
+            <div className="border border-dashed border-slate-300 rounded-none p-10 text-center bg-slate-50">
+              <div className="mx-auto w-12 h-12 rounded-none bg-white border border-slate-200 flex items-center justify-center text-slate-700">
                 <MessageSquareText className="w-6 h-6" />
               </div>
               <div className="mt-4 text-slate-900 font-semibold">
@@ -296,7 +296,7 @@ export const Forum: React.FC = () => {
             </div>
           ) : admin ? (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="lg:col-span-1 border border-slate-200 rounded-lg bg-white overflow-hidden">
+              <div className="lg:col-span-1 border border-slate-200 rounded-none bg-white overflow-hidden">
                 <div className="px-4 py-3 border-b border-slate-100 text-sm font-semibold text-slate-900">
                   {language === 'cn' ? '反馈列表' : 'Feedbacks'}
                 </div>
@@ -324,7 +324,7 @@ export const Forum: React.FC = () => {
                               {new Date(feedback.createdAt).toLocaleString()}
                             </div>
                           </div>
-                          <span className={`shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${getStatusBadge(feedback.status)}`}>
+                          <span className={`shrink-0 inline-flex items-center px-2 py-0.5 rounded-none text-xs font-medium border ${getStatusBadge(feedback.status)}`}>
                             {getStatusText(feedback.status)}
                           </span>
                         </div>
@@ -337,7 +337,7 @@ export const Forum: React.FC = () => {
                 </div>
               </div>
 
-              <div className="lg:col-span-2 border border-slate-200 rounded-lg bg-white overflow-hidden">
+              <div className="lg:col-span-2 border border-slate-200 rounded-none bg-white overflow-hidden">
                 <div className="px-5 py-4 border-b border-slate-100">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -353,7 +353,7 @@ export const Forum: React.FC = () => {
                       )}
                     </div>
                     {selectedFeedback && (
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusBadge(selectedFeedback.status)}`}>
+                      <span className={`inline-flex items-center px-2.5 py-1 rounded-none text-xs font-medium border ${getStatusBadge(selectedFeedback.status)}`}>
                         {getStatusText(selectedFeedback.status)}
                       </span>
                     )}
@@ -370,7 +370,7 @@ export const Forum: React.FC = () => {
                     </div>
 
                     {selectedFeedback.adminReply && (
-                      <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4">
+                      <div className="mt-5 rounded-none border border-slate-200 bg-slate-50 p-4">
                         <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                           <ShieldCheck className="w-4 h-4" />
                           {t('forum.adminReply') || '管理员回复'}
@@ -390,7 +390,7 @@ export const Forum: React.FC = () => {
                         <textarea
                           value={replyData[selectedFeedback.id] || ''}
                           onChange={(e) => setReplyData({ ...replyData, [selectedFeedback.id]: e.target.value })}
-                          className="mt-2 w-full px-3 py-2 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
+                          className="mt-2 w-full px-3 py-2 border border-slate-200 rounded-none text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
                           rows={5}
                           placeholder={t('forum.replyPlaceholder') || '输入回复...'}
                         />
@@ -405,7 +405,7 @@ export const Forum: React.FC = () => {
                                   [selectedFeedback.id]: e.target.value as 'reviewed' | 'resolved',
                                 })
                               }
-                              className="px-3 py-2 border border-slate-200 rounded-md text-sm bg-white"
+                              className="px-3 py-2 border border-slate-200 rounded-none text-sm bg-white"
                             >
                               <option value="reviewed">{getStatusText('reviewed')}</option>
                               <option value="resolved">{getStatusText('resolved')}</option>
@@ -414,7 +414,7 @@ export const Forum: React.FC = () => {
 
                           <button
                             onClick={() => handleReply(selectedFeedback.id)}
-                            className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-md text-sm hover:bg-emerald-700"
+                            className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-none text-sm hover:bg-emerald-700"
                           >
                             <Send className="w-4 h-4" />
                             {t('forum.reply') || '回复'}
@@ -433,7 +433,7 @@ export const Forum: React.FC = () => {
           ) : (
             <div className="space-y-4">
               {visibleFeedbacks.map((feedback) => (
-                <div key={feedback.id} className="border border-slate-200 rounded-lg bg-white overflow-hidden">
+                <div key={feedback.id} className="border border-slate-200 rounded-none bg-white overflow-hidden">
                   <div className="p-5">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
@@ -454,7 +454,7 @@ export const Forum: React.FC = () => {
                         </div>
                       </div>
 
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusBadge(feedback.status)}`}>
+                      <span className={`inline-flex items-center px-2.5 py-1 rounded-none text-xs font-medium border ${getStatusBadge(feedback.status)}`}>
                         {getStatusText(feedback.status)}
                       </span>
                     </div>
@@ -464,7 +464,7 @@ export const Forum: React.FC = () => {
                     </div>
 
                     {feedback.adminReply && (
-                      <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4">
+                      <div className="mt-5 rounded-none border border-slate-200 bg-slate-50 p-4">
                         <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                           <ShieldCheck className="w-4 h-4" />
                           {t('forum.adminReply') || '管理员回复'}

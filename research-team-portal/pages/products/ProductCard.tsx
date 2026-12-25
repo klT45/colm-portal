@@ -9,9 +9,9 @@ interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product, t }) => {
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col hover:shadow-md transition-all">
+    <div className="bg-white rounded-none shadow-sm border border-slate-200 p-6 flex flex-col hover:shadow-md transition-all">
       {product.previewImageUrl && (
-        <div className="mb-4 rounded-lg overflow-hidden border border-slate-200 bg-slate-50">
+        <div className="mb-4 rounded-none overflow-hidden border border-slate-200 bg-slate-50">
           <img
             src={product.previewImageUrl}
             alt={product.name}
@@ -23,7 +23,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, t }) => {
       <div className="flex justify-between items-start mb-4">
         <div className="flex items-center space-x-3">
           <div
-            className={`p-2 rounded-lg ${
+            className={`p-2 rounded-none ${
               product.type === 'Dataset'
                 ? 'bg-purple-100 text-purple-700'
                 : product.type === 'Model'
@@ -37,7 +37,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, t }) => {
           </div>
           <div>
             <h3 className="font-bold text-slate-900 text-lg">{product.name}</h3>
-            <span className="text-xs font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">v{product.version}</span>
+            <span className="text-xs font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded-none">v{product.version}</span>
           </div>
         </div>
       </div>

@@ -107,7 +107,7 @@ const reviewClass: Record<ReviewDisplayStatus, string> = {
 };
 
 const inputClass =
-  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
+  'w-full rounded-none border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
 const textareaClass = `${inputClass} min-h-[92px]`;
 
 const clean = (value: string) => {
@@ -607,7 +607,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
       <div className={adminHeaderCardClass}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100">
+            <div className="flex h-12 w-12 items-center justify-center rounded-none bg-blue-100">
               <BookOpen className="h-6 w-6 text-blue-700" />
             </div>
             <div>
@@ -622,7 +622,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
             </button>
             <button
               onClick={handleExportRegistrations}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-none bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
               disabled={!registrations.length || isExporting}
             >
               <Download className={`h-4 w-4 ${isExporting ? 'animate-pulse' : ''}`} />
@@ -689,7 +689,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
 
       {tab === 'courses' ? (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
-          <section className="rounded-2xl border border-slate-200 bg-white">
+          <section className="rounded-none border border-slate-200 bg-white">
             <div className="flex items-center justify-between border-b border-slate-200 p-4">
               <h2 className="text-lg font-semibold text-slate-900">{text.courses}</h2>
               <button type="button" onClick={startNewCourse} className={adminSecondaryButtonClass}>
@@ -705,7 +705,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
                       key={course.id}
                       type="button"
                       onClick={() => selectCourse(course.id)}
-                      className={`w-full rounded-xl border p-4 text-left transition ${
+                      className={`w-full rounded-none border p-4 text-left transition ${
                         selectedCourseId === course.id ? 'border-blue-400 bg-blue-50' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                       }`}
                     >
@@ -714,10 +714,10 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
                         {formatDateTime(course.startDate, locale)} / {course.location || '-'}
                       </div>
                       <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                        <span className="rounded-full bg-slate-100 px-2 py-1 text-slate-600">
+                        <span className="rounded-none bg-slate-100 px-2 py-1 text-slate-600">
                           {course.scheduleCount || 0} {language === 'cn' ? '个日程' : 'schedules'}
                         </span>
-                        <span className="rounded-full bg-slate-100 px-2 py-1 text-slate-600">
+                        <span className="rounded-none bg-slate-100 px-2 py-1 text-slate-600">
                           {course.materialCount || 0} {language === 'cn' ? '个资料' : 'materials'}
                         </span>
                       </div>
@@ -731,7 +731,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
           </section>
 
           <section className="space-y-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="rounded-none border border-slate-200 bg-white p-5">
               <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 className="text-lg font-semibold text-slate-900">{text.courseInfo}</h2>
@@ -832,7 +832,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="rounded-none border border-slate-200 bg-white p-5">
               <div className="mb-5 flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-slate-900">{text.schedule}</h2>
                 <span className="text-sm text-slate-500">{selectedCourse?.schedules.length || 0}</span>
@@ -878,7 +878,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
                     </button>
                   </div>
 
-                  <div className="mt-6 divide-y divide-slate-100 rounded-xl border border-slate-200">
+                  <div className="mt-6 divide-y divide-slate-100 rounded-none border border-slate-200">
                     {selectedCourse?.schedules.length ? selectedCourse.schedules.map((schedule) => (
                       <div key={schedule.id} className="flex flex-col gap-3 px-4 py-3 md:flex-row md:items-center md:justify-between">
                         <div>
@@ -907,13 +907,13 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
                   </div>
                 </>
               ) : (
-                <div className="rounded-xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
+                <div className="rounded-none bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
                   {language === 'cn' ? '保存课程后可维护日程' : 'Save a course before editing schedules'}
                 </div>
               )}
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="rounded-none border border-slate-200 bg-white p-5">
               <div className="mb-5 flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-slate-900">{text.materials}</h2>
                 <span className="text-sm text-slate-500">{selectedCourse?.materials.length || 0}</span>
@@ -921,7 +921,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
               {selectedCourseId ? (
                 <>
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-blue-300 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-700">
+                    <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-none border border-dashed border-blue-300 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-700">
                       <UploadCloud className="h-4 w-4 flex-shrink-0" />
                       <span className="truncate">{materialFile?.name || (language === 'cn' ? '选择课程资料文件' : 'Choose course material')}</span>
                       <input type="file" className="hidden" onChange={(e) => setMaterialFile(e.target.files?.[0] || null)} />
@@ -931,7 +931,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
                       {isMaterialUploading ? (language === 'cn' ? '上传中...' : 'Uploading...') : (language === 'cn' ? '上传资料' : 'Upload')}
                     </button>
                   </div>
-                  <div className="mt-5 divide-y divide-slate-100 rounded-xl border border-slate-200">
+                  <div className="mt-5 divide-y divide-slate-100 rounded-none border border-slate-200">
                     {selectedCourse?.materials.length ? selectedCourse.materials.map((material) => (
                       <div key={material.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="min-w-0">
@@ -946,13 +946,13 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
                     )) : <div className="px-4 py-8 text-center text-sm text-slate-500">{language === 'cn' ? '暂无课程资料' : 'No materials yet'}</div>}
                   </div>
                 </>
-              ) : <div className="rounded-xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">{language === 'cn' ? '保存课程后可上传资料' : 'Save a course before uploading materials'}</div>}
+              ) : <div className="rounded-none bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">{language === 'cn' ? '保存课程后可上传资料' : 'Save a course before uploading materials'}</div>}
             </div>
           </section>
         </div>
       ) : tab === 'registrations' ? (
         <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(500px,0.9fr)]">
-          <section className="rounded-2xl border border-slate-200 bg-white">
+          <section className="rounded-none border border-slate-200 bg-white">
             <div className="flex flex-col gap-3 border-b border-slate-200 p-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-wrap gap-2">
                 <select value={courseFilter} onChange={(e) => setCourseFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} className={inputClass}>
@@ -990,7 +990,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
               </div>
               <label className="relative block lg:w-96">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder={text.search} className="w-full rounded-xl border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                <input value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder={text.search} className="w-full rounded-none border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
               </label>
             </div>
 
@@ -1002,7 +1002,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
               </span>
               <button
                 onClick={handleExportRegistrations}
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-none bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={!filteredRegistrations.length || isExporting}
               >
                 <Download className={`h-4 w-4 ${isExporting ? 'animate-pulse' : ''}`} />
@@ -1040,7 +1040,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
                           <div className="line-clamp-2">{item.courseName || '-'}</div>
                         </td>
                         <td className="px-4 py-3">
-                          <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${reviewClass[status]}`}>
+                          <span className={`inline-flex rounded-none border px-2.5 py-1 text-xs font-medium ${reviewClass[status]}`}>
                             {reviewLabels[status]}
                           </span>
                         </td>
@@ -1057,7 +1057,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
             </div>
           </section>
 
-          <aside className="rounded-2xl border border-slate-200 bg-white p-4 xl:sticky xl:top-4">
+          <aside className="rounded-none border border-slate-200 bg-white p-4 xl:sticky xl:top-4">
             {selectedRegistration ? (
               <>
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
@@ -1065,7 +1065,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
                     <h2 className="text-lg font-semibold text-slate-900">{text.details}</h2>
                     <p className="mt-1 text-sm text-slate-500">#{selectedRegistration.id} / {selectedRegistration.courseName || '-'}</p>
                   </div>
-                  <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${reviewClass[getReviewDisplayStatus(selectedRegistration.reviewStatus)]}`}>
+                  <span className={`inline-flex rounded-none border px-3 py-1 text-xs font-semibold ${reviewClass[getReviewDisplayStatus(selectedRegistration.reviewStatus)]}`}>
                     {reviewLabels[getReviewDisplayStatus(selectedRegistration.reviewStatus)]}
                   </span>
                 </div>
@@ -1093,11 +1093,11 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
                     {text.deleteRegistration}
                   </button>
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={() => handleReview('-1')} disabled={isReviewSaving} className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60">
+                    <button type="button" onClick={() => handleReview('-1')} disabled={isReviewSaving} className="inline-flex items-center gap-2 rounded-none border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60">
                       <XCircle className="h-4 w-4" />
                       {text.reject}
                     </button>
-                    <button type="button" onClick={() => handleReview('2')} disabled={isReviewSaving} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
+                    <button type="button" onClick={() => handleReview('2')} disabled={isReviewSaving} className="inline-flex items-center gap-2 rounded-none bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
                       <ShieldCheck className="h-4 w-4" />
                       {isReviewSaving ? (language === 'cn' ? '处理中...' : 'Processing...') : text.approve}
                     </button>
@@ -1110,7 +1110,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
           </aside>
         </div>
       ) : (
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <section className="overflow-hidden rounded-none border border-slate-200 bg-white">
           <div className="flex flex-col gap-3 border-b border-slate-200 p-4 lg:flex-row lg:items-center lg:justify-between">
             <select value={submissionCourseFilter} onChange={(e) => setSubmissionCourseFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} className={`${inputClass} lg:max-w-xs`}>
               <option value="all">{text.allCourses}</option>
@@ -1118,7 +1118,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
             </select>
             <label className="relative block lg:w-96">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input value={submissionKeyword} onChange={(e) => setSubmissionKeyword(e.target.value)} placeholder={language === 'cn' ? '搜索作业、学生、邮箱或文件名' : 'Search assignments, students, email, or filename'} className="w-full rounded-xl border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              <input value={submissionKeyword} onChange={(e) => setSubmissionKeyword(e.target.value)} placeholder={language === 'cn' ? '搜索作业、学生、邮箱或文件名' : 'Search assignments, students, email, or filename'} className="w-full rounded-none border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
             </label>
           </div>
           <div className="overflow-x-auto">
@@ -1217,7 +1217,7 @@ const StatCard = ({ icon, label, value, onClick }: { icon: React.ReactNode; labe
   <button
     type="button"
     onClick={onClick}
-    className="rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-blue-300 hover:bg-blue-50/40 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-200"
+    className="rounded-none border border-slate-200 bg-white p-4 text-left transition hover:border-blue-300 hover:bg-blue-50/40 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-200"
   >
     <div className="flex items-center justify-between">
       <div className="text-sm text-slate-500">{label}</div>
@@ -1249,6 +1249,6 @@ const Field = ({
 const Detail = ({ label, value, className = '' }: { label: string; value: string; className?: string }) => (
   <div className={className}>
     <div className="mb-1 text-xs font-medium uppercase tracking-wide text-slate-400">{label}</div>
-    <div className="whitespace-pre-wrap rounded-lg bg-slate-50 px-3 py-2 text-slate-800">{value}</div>
+    <div className="whitespace-pre-wrap rounded-none bg-slate-50 px-3 py-2 text-slate-800">{value}</div>
   </div>
 );

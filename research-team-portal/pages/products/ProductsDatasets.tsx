@@ -217,7 +217,7 @@ export const ProductsDatasets: React.FC<ProductsDatasetsProps> = ({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
       {error && (
-        <div className="lg:col-span-12 mb-2 p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-sm">
+        <div className="lg:col-span-12 mb-2 p-3 bg-amber-50 border border-amber-200 rounded-none text-amber-800 text-sm">
           {error}
         </div>
       )}
@@ -232,7 +232,7 @@ export const ProductsDatasets: React.FC<ProductsDatasetsProps> = ({
         </button>
       </div>
       <div className="lg:col-span-4">
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="bg-white border border-slate-200 rounded-none overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-200">
             <div className="text-sm font-semibold text-slate-900">{t('products.filters.title')}</div>
             <div className="text-xs text-slate-500 mt-1">{t('products.select.hint')}</div>
@@ -312,7 +312,7 @@ export const ProductsDatasets: React.FC<ProductsDatasetsProps> = ({
         </div>
       </div>
       <div className="lg:col-span-8 space-y-6">
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
+        <div className="bg-white border border-slate-200 rounded-none p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="text-sm font-semibold text-slate-900">{t('products.select.confirm')}</div>
@@ -324,7 +324,7 @@ export const ProductsDatasets: React.FC<ProductsDatasetsProps> = ({
             <div className="flex items-center gap-3">
               <button
                 onClick={onOpenVisualization}
-                className="text-sm px-3 py-1.5 rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors inline-flex items-center"
+                className="text-sm px-3 py-1.5 rounded-none border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors inline-flex items-center"
                 type="button"
               >
                 <ExternalLink className="w-4 h-4 mr-2" />
@@ -339,7 +339,7 @@ export const ProductsDatasets: React.FC<ProductsDatasetsProps> = ({
               </button>
               <button
                 onClick={onConfirmSelection}
-                className="text-sm bg-blue-600 text-white px-3 py-1.5 rounded-md hover:bg-blue-700 transition-colors"
+                className="text-sm bg-blue-600 text-white px-3 py-1.5 rounded-none hover:bg-blue-700 transition-colors"
                 type="button"
               >
                 {t('products.filters.apply')}

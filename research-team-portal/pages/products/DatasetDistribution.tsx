@@ -26,7 +26,7 @@ const DatasetCard: React.FC<{
   return (
     <div
       onClick={onClick}
-      className="group bg-white rounded-xl border border-slate-200 overflow-hidden cursor-pointer hover:shadow-lg hover:border-blue-300 transition-all duration-300"
+      className="group bg-white rounded-none border border-slate-200 overflow-hidden cursor-pointer hover:shadow-lg hover:border-blue-300 transition-all duration-300"
     >
       <div className="relative h-44 overflow-hidden">
         <img
@@ -36,7 +36,7 @@ const DatasetCard: React.FC<{
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
         <div className="absolute top-3 right-3">
-          <span className={`px-2 py-1 rounded text-xs font-medium ${
+          <span className={`px-2 py-1 rounded-none text-xs font-medium ${
             dataset.accessLevel === 'Public'
               ? 'bg-green-500/90 text-white'
               : 'bg-amber-500/90 text-white'
@@ -45,7 +45,7 @@ const DatasetCard: React.FC<{
           </span>
         </div>
         <div className="absolute bottom-3 left-3">
-          <span className="px-2 py-1 rounded text-xs font-medium bg-blue-600/90 text-white">
+          <span className="px-2 py-1 rounded-none text-xs font-medium bg-blue-600/90 text-white">
             v{dataset.version}
           </span>
         </div>
@@ -80,7 +80,7 @@ const DatasetCard: React.FC<{
               {dataset.variables.slice(0, 3).map((v) => (
                 <span
                   key={v.id}
-                  className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-xs"
+                  className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-none text-xs"
                 >
                   {v.name}
                 </span>
@@ -237,7 +237,7 @@ export const DatasetDistribution: React.FC = () => {
             {keywordLoading ? (
               <div className="flex flex-wrap gap-2">
                 {[1, 2, 3, 4, 5, 6].map((item) => (
-                  <div key={item} className="h-9 w-24 rounded-full bg-slate-200 animate-pulse" />
+                  <div key={item} className="h-9 w-24 rounded-none bg-slate-200 animate-pulse" />
                 ))}
               </div>
             ) : visibleKeywords.length > 0 ? (
@@ -249,7 +249,7 @@ export const DatasetDistribution: React.FC = () => {
                       key={keyword.id ?? keyword.name}
                       type="button"
                       onClick={() => handleKeywordSelect(keyword.name)}
-                      className={`px-4 py-2 rounded-full border text-sm transition-colors ${
+                      className={`px-4 py-2 rounded-none border text-sm transition-colors ${
                         isActive
                           ? 'border-blue-600 bg-blue-600 text-white'
                           : 'border-slate-300 bg-white text-slate-700 hover:border-blue-300 hover:text-blue-600'
@@ -287,15 +287,15 @@ export const DatasetDistribution: React.FC = () => {
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="bg-white rounded-xl border border-slate-200 overflow-hidden animate-pulse">
+              <div key={i} className="bg-white rounded-none border border-slate-200 overflow-hidden animate-pulse">
                 <div className="h-44 bg-slate-200" />
                 <div className="p-5 space-y-3">
-                  <div className="h-6 bg-slate-200 rounded w-3/4" />
-                  <div className="h-4 bg-slate-200 rounded w-full" />
-                  <div className="h-4 bg-slate-200 rounded w-2/3" />
+                  <div className="h-6 bg-slate-200 rounded-none w-3/4" />
+                  <div className="h-4 bg-slate-200 rounded-none w-full" />
+                  <div className="h-4 bg-slate-200 rounded-none w-2/3" />
                   <div className="flex gap-2 mt-4">
-                    <div className="h-6 bg-slate-200 rounded w-16" />
-                    <div className="h-6 bg-slate-200 rounded w-16" />
+                    <div className="h-6 bg-slate-200 rounded-none w-16" />
+                    <div className="h-6 bg-slate-200 rounded-none w-16" />
                   </div>
                 </div>
               </div>
@@ -315,7 +315,7 @@ export const DatasetDistribution: React.FC = () => {
             {activeKeyword && (
               <button
                 onClick={clearAllFilters}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="px-4 py-2 bg-blue-600 text-white rounded-none hover:bg-blue-700 transition-colors"
               >
                 {language === 'cn' ? '清除关键词' : 'Clear keyword'}
               </button>

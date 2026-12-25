@@ -51,7 +51,7 @@ export const InfrastructurePageEditor: React.FC<{
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <h3 className="mb-3 text-base font-semibold text-slate-900">
           {activeLang === 'cn' ? '页面简介' : 'Introduction'}
         </h3>
@@ -67,11 +67,11 @@ export const InfrastructurePageEditor: React.FC<{
             })
           }
           rows={4}
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+          className="w-full rounded-none border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
         />
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <h3 className="mb-3 text-base font-semibold text-slate-900">
           {activeLang === 'cn' ? '硬件设施' : 'Hardware'}
         </h3>
@@ -80,7 +80,7 @@ export const InfrastructurePageEditor: React.FC<{
             value={hardware?.title || ''}
             onChange={(e) => updateHardware({ ...hardware, title: e.target.value })}
             placeholder={activeLang === 'cn' ? '模块标题' : 'Section title'}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
           />
           <input
             value={hardware?.hpc?.title || ''}
@@ -91,12 +91,12 @@ export const InfrastructurePageEditor: React.FC<{
               })
             }
             placeholder={activeLang === 'cn' ? '高性能计算标题' : 'HPC title'}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
           />
 
           <div className="space-y-4">
             {(hardware?.hpc?.systems || []).map((system, systemIndex) => (
-              <div key={`${system.name}-${systemIndex}`} className="rounded-xl border border-slate-200 bg-white p-4">
+              <div key={`${system.name}-${systemIndex}`} className="rounded-none border border-slate-200 bg-white p-4">
                 <div className="mb-3 flex items-center justify-between">
                   <div className="text-sm font-medium text-slate-800">
                     {activeLang === 'cn' ? '系统' : 'System'} #{systemIndex + 1}
@@ -112,7 +112,7 @@ export const InfrastructurePageEditor: React.FC<{
                         },
                       })
                     }
-                    className="rounded-lg border border-rose-200 px-3 py-1 text-xs text-rose-600 hover:bg-rose-50"
+                    className="rounded-none border border-rose-200 px-3 py-1 text-xs text-rose-600 hover:bg-rose-50"
                   >
                     {activeLang === 'cn' ? '删除' : 'Delete'}
                   </button>
@@ -127,7 +127,7 @@ export const InfrastructurePageEditor: React.FC<{
                       updateHardware({ ...hardware, hpc: { ...hardware.hpc, systems: nextSystems } });
                     }}
                     placeholder={activeLang === 'cn' ? '系统名称' : 'System name'}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                   />
 
                   {(system.specs || []).map((spec, specIndex) => (
@@ -142,7 +142,7 @@ export const InfrastructurePageEditor: React.FC<{
                           updateHardware({ ...hardware, hpc: { ...hardware.hpc, systems: nextSystems } });
                         }}
                         placeholder={activeLang === 'cn' ? '字段名' : 'Label'}
-                        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                        className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                       />
                       <input
                         value={spec.value || ''}
@@ -154,7 +154,7 @@ export const InfrastructurePageEditor: React.FC<{
                           updateHardware({ ...hardware, hpc: { ...hardware.hpc, systems: nextSystems } });
                         }}
                         placeholder={activeLang === 'cn' ? '字段值' : 'Value'}
-                        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                        className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                       />
                       <button
                         type="button"
@@ -164,7 +164,7 @@ export const InfrastructurePageEditor: React.FC<{
                           nextSystems[systemIndex] = { ...system, specs: nextSpecs };
                           updateHardware({ ...hardware, hpc: { ...hardware.hpc, systems: nextSystems } });
                         }}
-                        className="rounded-lg border border-rose-200 px-3 py-2 text-xs text-rose-600 hover:bg-rose-50"
+                        className="rounded-none border border-rose-200 px-3 py-2 text-xs text-rose-600 hover:bg-rose-50"
                       >
                         {activeLang === 'cn' ? '删' : 'Del'}
                       </button>
@@ -179,7 +179,7 @@ export const InfrastructurePageEditor: React.FC<{
                       nextSystems[systemIndex] = { ...system, specs: nextSpecs };
                       updateHardware({ ...hardware, hpc: { ...hardware.hpc, systems: nextSystems } });
                     }}
-                    className="w-fit rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                    className="w-fit rounded-none border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
                   >
                     {activeLang === 'cn' ? '新增规格' : 'Add Spec'}
                   </button>
@@ -198,7 +198,7 @@ export const InfrastructurePageEditor: React.FC<{
                   },
                 })
               }
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+              className="rounded-none border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
             >
               {activeLang === 'cn' ? '新增系统' : 'Add System'}
             </button>
@@ -206,7 +206,7 @@ export const InfrastructurePageEditor: React.FC<{
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <h3 className="mb-3 text-base font-semibold text-slate-900">
           {activeLang === 'cn' ? '系统软件' : 'Software'}
         </h3>
@@ -215,11 +215,11 @@ export const InfrastructurePageEditor: React.FC<{
             value={software?.title || ''}
             onChange={(e) => updateSoftware({ ...software, title: e.target.value })}
             placeholder={activeLang === 'cn' ? '模块标题' : 'Section title'}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
           />
 
           {(software?.categories || []).map((category, categoryIndex) => (
-            <div key={`${category.name}-${categoryIndex}`} className="rounded-xl border border-slate-200 bg-white p-4">
+            <div key={`${category.name}-${categoryIndex}`} className="rounded-none border border-slate-200 bg-white p-4">
               <div className="mb-3 flex items-center justify-between">
                 <input
                   value={category.name || ''}
@@ -229,7 +229,7 @@ export const InfrastructurePageEditor: React.FC<{
                     updateSoftware({ ...software, categories: nextCategories });
                   }}
                   placeholder={activeLang === 'cn' ? '分类名称' : 'Category name'}
-                  className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="flex-1 rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                 />
                 <button
                   type="button"
@@ -239,7 +239,7 @@ export const InfrastructurePageEditor: React.FC<{
                       categories: (software.categories || []).filter((_, index) => index !== categoryIndex),
                     })
                   }
-                  className="ml-3 rounded-lg border border-rose-200 px-3 py-2 text-xs text-rose-600 hover:bg-rose-50"
+                  className="ml-3 rounded-none border border-rose-200 px-3 py-2 text-xs text-rose-600 hover:bg-rose-50"
                 >
                   {activeLang === 'cn' ? '删除分类' : 'Delete Category'}
                 </button>
@@ -265,14 +265,14 @@ export const InfrastructurePageEditor: React.FC<{
                 categories: [...(software.categories || []), { name: '', items: [''] }],
               })
             }
-            className="w-fit rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+            className="w-fit rounded-none border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
           >
             {activeLang === 'cn' ? '新增分类' : 'Add Category'}
           </button>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <h3 className="mb-3 text-base font-semibold text-slate-900">
           {activeLang === 'cn' ? '用户手册' : 'User Manuals'}
         </h3>
@@ -281,7 +281,7 @@ export const InfrastructurePageEditor: React.FC<{
             value={userManuals?.title || ''}
             onChange={(e) => updateUserManuals({ ...userManuals, title: e.target.value })}
             placeholder={activeLang === 'cn' ? '模块标题' : 'Section title'}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
           />
           <TextListEditor
             title={activeLang === 'cn' ? '手册列表' : 'Manuals'}

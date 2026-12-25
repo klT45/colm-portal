@@ -57,7 +57,7 @@ export const ProductsSystems: React.FC<ProductsSystemsProps> = ({ t }) => {
       {software.map((item) => (
         <div
           key={item.id}
-          className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md hover:border-blue-300 transition-all group p-5"
+          className="bg-white rounded-none shadow-sm border border-slate-200 overflow-hidden hover:shadow-md hover:border-blue-300 transition-all group p-5"
         >
           <h3 className="text-lg font-bold text-slate-900 mb-2 group-hover:text-blue-700 transition-colors">
             {item.softwareName}

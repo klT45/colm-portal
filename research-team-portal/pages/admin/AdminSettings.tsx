@@ -9,7 +9,7 @@ export const AdminSettings: React.FC = () => {
     <div className="max-w-7xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center">
+        <div className="w-12 h-12 rounded-none bg-slate-100 flex items-center justify-center">
           <Settings className="w-6 h-6 text-slate-600" />
         </div>
         <div>
@@ -75,8 +75,8 @@ interface SettingCardProps {
 }
 
 const SettingCard: React.FC<SettingCardProps> = ({ icon, title, description, color }) => (
-  <div className="bg-white border border-slate-200 rounded-xl p-5 hover:shadow-md transition-shadow cursor-pointer">
-    <div className={`w-10 h-10 rounded-lg ${color} flex items-center justify-center mb-3`}>
+  <div className="bg-white border border-slate-200 rounded-none p-5 hover:shadow-md transition-shadow cursor-pointer">
+    <div className={`w-10 h-10 rounded-none ${color} flex items-center justify-center mb-3`}>
       {icon}
     </div>
     <h3 className="font-semibold text-slate-900">{title}</h3>

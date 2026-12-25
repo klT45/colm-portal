@@ -144,7 +144,7 @@ export const DatasetDetailPage: React.FC = () => {
           </h2>
           <button
             onClick={() => navigate(RoutePath.DATASETS)}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-none hover:bg-blue-700"
           >
             {language === 'cn' ? '返回数据集列表' : 'Back to datasets'}
           </button>
@@ -179,14 +179,14 @@ export const DatasetDetailPage: React.FC = () => {
         <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-wrap items-center gap-3 mb-3">
-              <span className={`px-3 py-1 rounded text-sm font-medium ${
+              <span className={`px-3 py-1 rounded-none text-sm font-medium ${
                 dataset.accessLevel === 'Public'
                   ? 'bg-green-500/90 text-white'
                   : 'bg-amber-500/90 text-white'
               }`}>
                 {dataset.accessLevel === 'Public' ? t('dataset.public') : t('dataset.restricted')}
               </span>
-              <span className="px-3 py-1 rounded text-sm font-medium bg-blue-600/90 text-white">
+              <span className="px-3 py-1 rounded-none text-sm font-medium bg-blue-600/90 text-white">
                 v{dataset.version}
               </span>
             </div>
@@ -252,7 +252,7 @@ export const DatasetDetailPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
             {/* Description */}
-            <section className="bg-white rounded-xl border border-slate-200 p-6">
+            <section className="bg-white rounded-none border border-slate-200 p-6">
               <h2 className="text-xl font-semibold text-slate-900 mb-4">
                 {language === 'cn' ? '数据集概述' : 'Dataset Overview'}
               </h2>
@@ -263,7 +263,7 @@ export const DatasetDetailPage: React.FC = () => {
 
             {/* Features */}
             {dataset.features && dataset.features.length > 0 && (
-              <section className="bg-white rounded-xl border border-slate-200 p-6">
+              <section className="bg-white rounded-none border border-slate-200 p-6">
                 <h2 className="text-xl font-semibold text-slate-900 mb-4">
                   {language === 'cn' ? '数据特点' : 'Dataset Features'}
                 </h2>
@@ -325,7 +325,7 @@ export const DatasetDetailPage: React.FC = () => {
 
             {/* Variables - Toggle Table */}
             {dataset.variables && dataset.variables.length > 0 && (
-              <section className="bg-white rounded-xl border border-slate-200 p-6">
+              <section className="bg-white rounded-none border border-slate-200 p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-xl font-semibold text-slate-900">
                     {language === 'cn' ? '数据变量' : 'Data Variables'}
@@ -337,7 +337,7 @@ export const DatasetDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowVariablesTable(prev => !prev)}
-                  className="w-full md:w-auto inline-flex items-center justify-center px-6 py-3 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 transition-colors"
+                  className="w-full md:w-auto inline-flex items-center justify-center px-6 py-3 rounded-none bg-blue-600 text-white font-medium hover:bg-blue-700 transition-colors"
                 >
                   {showVariablesTable
                     ? (language === 'cn' ? '收起变量表格' : 'Hide Variable Table')
@@ -345,7 +345,7 @@ export const DatasetDetailPage: React.FC = () => {
                 </button>
 
                 {showVariablesTable && (
-                  <div className="mt-4 overflow-x-auto border border-slate-200 rounded-lg">
+                  <div className="mt-4 overflow-x-auto border border-slate-200 rounded-none">
                     <table className="min-w-full divide-y divide-slate-200">
                       <thead className="bg-slate-50">
                         <tr>
@@ -383,11 +383,11 @@ export const DatasetDetailPage: React.FC = () => {
 
             {/* Citation */}
             {dataset.citation && (
-              <section className="bg-white rounded-xl border border-slate-200 p-6">
+              <section className="bg-white rounded-none border border-slate-200 p-6">
                 <h2 className="text-xl font-semibold text-slate-900 mb-4">
                   {language === 'cn' ? '引用方式' : 'Citation'}
                 </h2>
-                <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                <div className="bg-slate-50 border border-slate-200 rounded-none p-4">
                   <code className="text-sm text-slate-700 break-all">{dataset.citation}</code>
                 </div>
               </section>
@@ -395,7 +395,7 @@ export const DatasetDetailPage: React.FC = () => {
           </div>
 
           <aside className="space-y-6">
-            <section className="bg-white rounded-xl border border-slate-200 p-6">
+            <section className="bg-white rounded-none border border-slate-200 p-6">
               <h3 className="text-lg font-semibold text-slate-900 mb-3">
                 {language === 'cn' ? '出版信息' : 'Publication Info'}
               </h3>

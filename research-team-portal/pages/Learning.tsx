@@ -7,6 +7,7 @@ import { RoutePath } from '../types';
 import { apiService } from '../services/apiService';
 import { API_BASE_URL } from '../services/httpClient';
 import { MeetingNotice, meetingNoticeService } from '../services/meetingNoticeService';
+import { PageHero } from '../components/ui/PageHero';
 
 interface DocType {
   id: number;
@@ -118,13 +119,14 @@ export const Learning: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-            <div className="rounded-3xl border border-slate-200/80 bg-white px-6 py-8 shadow-sm md:px-8 md:py-10 lg:px-10">
+        <PageHero title={t('learn.title')} subtitle={t('learn.desc')} />
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <div className="rounded-none border border-slate-200/80 bg-white px-5 py-6 shadow-sm md:px-7 md:py-8">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Documentation Column */}
                 <div className="lg:col-span-2 space-y-10">
                     <section>
-                        <div className="mb-5 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-5">
+                        <div className="mb-5 rounded-none border border-slate-200 bg-slate-50 px-5 py-5">
                             <h3 className="flex items-center text-xl font-bold text-slate-900">
                                 <FileText className="mr-2 text-blue-600" /> {t('learn.docs')}
                             </h3>
@@ -132,13 +134,13 @@ export const Learning: React.FC = () => {
 
                         {/* Type Filter Tabs */}
                         {docTypes.length > 0 && (
-                          <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-3">
+                          <div className="mb-4 rounded-none border border-slate-200 bg-white p-3">
                             <div className="flex flex-wrap gap-2">
                             {docTypes.map(type => (
                               <button
                                 key={type.id}
                                 onClick={() => setSelectedTypeId(type.id)}
-                                className={`inline-flex items-center rounded-full px-3 py-2 text-sm font-medium transition-colors ${
+                                className={`inline-flex items-center rounded-none px-3 py-2 text-sm font-medium transition-colors ${
                                   selectedTypeId === type.id
                                     ? 'bg-blue-100 text-blue-700 border border-blue-300'
                                     : 'bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200'
@@ -152,7 +154,7 @@ export const Learning: React.FC = () => {
                           </div>
                         )}
 
-                        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                        <div className="overflow-hidden rounded-none border border-slate-200 bg-white">
                             {loading ? (
                               <div className="flex h-32 items-center justify-center">
                                 <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
@@ -192,17 +194,17 @@ export const Learning: React.FC = () => {
                     </section>
 
                     <section>
-                        <div className="mb-5 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-5">
+                        <div className="mb-5 rounded-none border border-slate-200 bg-slate-50 px-5 py-5">
                             <h3 className="flex items-center text-xl font-bold text-slate-900">
                                 <Video className="mr-2 text-blue-600" /> {t('learn.videos')}
                             </h3>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {[1, 2].map((i) => (
-                                <div key={i} className="aspect-video bg-slate-200 rounded-lg relative group cursor-pointer overflow-hidden">
+                                <div key={i} className="aspect-video bg-slate-200 rounded-none relative group cursor-pointer overflow-hidden">
                                      <img src={`/images/webinar-${i}.jpg`} alt="Webinar thumbnail" className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity" />
                                      <div className="absolute inset-0 flex items-center justify-center">
-                                        <div className="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                                        <div className="w-12 h-12 bg-white/90 rounded-none flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
                                             <div className="w-0 h-0 border-t-[8px] border-t-transparent border-l-[14px] border-l-blue-600 border-b-[8px] border-b-transparent ml-1"></div>
                                         </div>
                                      </div>
@@ -217,12 +219,12 @@ export const Learning: React.FC = () => {
 
                 {/* Meeting Notices Column */}
                 <aside>
-                    <div className="mb-5 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-5">
+                    <div className="mb-5 rounded-none border border-slate-200 bg-slate-50 px-5 py-5">
                         <h3 className="flex items-center text-xl font-bold text-slate-900">
                             <Calendar className="mr-2 text-blue-600" /> {language === 'cn' ? '\u7ec4\u4f1a\u901a\u77e5' : 'Meeting Notices'}
                         </h3>
                     </div>
-                    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm divide-y divide-slate-100">
+                    <div className="overflow-hidden rounded-none border border-slate-200 bg-white shadow-sm divide-y divide-slate-100">
                         {meetingNotices.length === 0 ? (
                           <div className="px-5 py-10 text-center text-sm text-slate-500">
                             {language === 'cn' ? '\u6682\u65e0\u7ec4\u4f1a\u901a\u77e5' : 'No meeting notices yet'}
@@ -261,19 +263,19 @@ export const Learning: React.FC = () => {
 
                 {/* Events Column */}
                 <aside className="hidden" aria-hidden="true">
-                    <div className="mb-5 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-5">
+                    <div className="mb-5 rounded-none border border-slate-200 bg-slate-50 px-5 py-5">
                         <h3 className="flex items-center text-xl font-bold text-slate-900">
                             <Calendar className="mr-2 text-blue-600" /> {t('learn.events')}
                         </h3>
                     </div>
-                    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm divide-y divide-slate-100">
+                    <div className="overflow-hidden rounded-none border border-slate-200 bg-white shadow-sm divide-y divide-slate-100">
                         {[
                             { date: "Oct 25", title: "Quarterly Review", time: "14:00 GMT" },
                             { date: "Nov 02", title: "Guest Lecture: Dr. Smith", time: "10:00 GMT" },
                             { date: "Nov 15", title: "Open Data Workshop", time: "09:00 GMT" },
                         ].map((event, idx) => (
                             <div key={idx} className="p-4 flex items-start space-x-4 hover:bg-slate-50 transition-colors">
-                                <div className="bg-blue-50 text-blue-700 rounded-lg px-3 py-2 text-center min-w-[60px]">
+                                <div className="bg-blue-50 text-blue-700 rounded-none px-3 py-2 text-center min-w-[60px]">
                                     <div className="text-xs font-bold uppercase">{event.date.split(' ')[0]}</div>
                                     <div className="text-lg font-bold">{event.date.split(' ')[1]}</div>
                                 </div>

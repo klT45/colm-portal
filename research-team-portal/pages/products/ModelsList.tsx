@@ -92,7 +92,7 @@ export const ModelsList: React.FC<ModelsListProps> = ({ t }) => {
           <div
             key={model.id}
             onClick={() => navigate(`/models/${model.id}`)}
-            className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden cursor-pointer hover:shadow-md hover:border-blue-300 transition-all group"
+            className="bg-white rounded-none shadow-sm border border-slate-200 overflow-hidden cursor-pointer hover:shadow-md hover:border-blue-300 transition-all group"
           >
             {/* Cover Image */}
             <div className="h-40 bg-gradient-to-br from-slate-700 to-slate-900 relative overflow-hidden">
@@ -110,7 +110,7 @@ export const ModelsList: React.FC<ModelsListProps> = ({ t }) => {
               <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent" />
               {model.version && (
                 <div className="absolute top-3 right-3">
-                  <span className="text-xs font-mono text-white bg-blue-600/80 backdrop-blur-sm px-2 py-0.5 rounded">
+                  <span className="text-xs font-mono text-white bg-blue-600/80 backdrop-blur-sm px-2 py-0.5 rounded-none">
                     v{model.version}
                   </span>
                 </div>

@@ -138,7 +138,7 @@ export const DateTimePicker: React.FC<Props> = ({
       <button
         type="button"
         onClick={openPicker}
-        className="inline-flex w-full items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        className="inline-flex w-full items-center justify-between gap-2 rounded-none border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
       >
         <span className={displayText ? 'text-slate-900' : 'text-slate-400'}>
           {displayText || placeholder || (isCn ? '选择日期时间' : 'Select date & time')}
@@ -147,16 +147,16 @@ export const DateTimePicker: React.FC<Props> = ({
       </button>
 
       {open && (
-        <div className="absolute z-30 mt-2 w-[300px] rounded-xl border border-slate-200 bg-white p-3 shadow-xl">
+        <div className="absolute z-30 mt-2 w-[300px] rounded-none border border-slate-200 bg-white p-3 shadow-xl">
           {/* 年月切换 */}
           <div className="mb-2 flex items-center justify-between">
-            <button type="button" onClick={prevMonth} className="rounded-md p-1 text-slate-500 hover:bg-slate-100">
+            <button type="button" onClick={prevMonth} className="rounded-none p-1 text-slate-500 hover:bg-slate-100">
               <ChevronLeft className="h-4 w-4" />
             </button>
             <span className="text-sm font-semibold text-slate-900">
               {viewYear} {months[viewMonth]}
             </span>
-            <button type="button" onClick={nextMonth} className="rounded-md p-1 text-slate-500 hover:bg-slate-100">
+            <button type="button" onClick={nextMonth} className="rounded-none p-1 text-slate-500 hover:bg-slate-100">
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
@@ -179,7 +179,7 @@ export const DateTimePicker: React.FC<Props> = ({
                   key={i}
                   type="button"
                   onClick={() => setSelectedDate(date)}
-                  className={`flex h-8 items-center justify-center rounded-md text-sm transition ${
+                  className={`flex h-8 items-center justify-center rounded-none text-sm transition ${
                     isSelected
                       ? 'bg-blue-600 text-white'
                       : isToday
@@ -203,7 +203,7 @@ export const DateTimePicker: React.FC<Props> = ({
                 type="time"
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
+                className="w-full rounded-none border border-slate-300 px-2 py-1.5 text-sm"
               />
             </div>
           )}
@@ -214,7 +214,7 @@ export const DateTimePicker: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={handleClear}
-                className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-100"
+                className="inline-flex items-center gap-1 rounded-none px-3 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-100"
               >
                 <X className="h-3 w-3" />
                 {isCn ? '清空' : 'Clear'}
@@ -223,14 +223,14 @@ export const DateTimePicker: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="ml-auto rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              className="ml-auto rounded-none px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
             >
               {isCn ? '取消' : 'Cancel'}
             </button>
             <button
               type="button"
               onClick={handleConfirm}
-              className="rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+              className="rounded-none bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
             >
               {isCn ? '确定' : 'OK'}
             </button>

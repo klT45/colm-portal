@@ -339,7 +339,7 @@ export const AdminDocManagement: React.FC = () => {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+        <div className="flex items-center gap-2 rounded-none border border-red-200 bg-red-50 px-4 py-3 text-red-700">
           <AlertCircle size={18} />
           {error}
           <button onClick={() => setError(null)} className={`ml-auto ${adminIconButtonClass}`}>
@@ -349,7 +349,7 @@ export const AdminDocManagement: React.FC = () => {
       )}
 
       {success && (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-700">
+        <div className="flex items-center gap-2 rounded-none border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-700">
           <CheckCircle size={18} />
           {success}
           <button onClick={() => setSuccess(null)} className={`ml-auto ${adminIconButtonClass}`}>
@@ -359,12 +359,12 @@ export const AdminDocManagement: React.FC = () => {
       )}
 
       {loading ? (
-        <div className="rounded-lg border border-slate-200 bg-white p-12 text-center text-slate-500">
+        <div className="rounded-none border border-slate-200 bg-white p-12 text-center text-slate-500">
           {language === 'cn' ? '加载中...' : 'Loading...'}
         </div>
       ) : activeTab === 'docs' ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <div className="rounded-none border border-slate-200 bg-white p-4">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center gap-2 font-semibold text-slate-900">
                 <Folder size={16} className="text-blue-500" />
@@ -382,7 +382,7 @@ export const AdminDocManagement: React.FC = () => {
               {docTypes.map((type) => (
                 <div
                   key={type.id}
-                  className={`flex cursor-pointer items-center justify-between rounded-md p-2 transition-colors ${
+                  className={`flex cursor-pointer items-center justify-between rounded-none p-2 transition-colors ${
                     selectedDocType?.id === type.id ? 'bg-blue-50 text-blue-700' : 'hover:bg-slate-50'
                   }`}
                   onClick={() => setSelectedDocType(type)}
@@ -404,7 +404,7 @@ export const AdminDocManagement: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-white p-4 lg:col-span-3">
+          <div className="rounded-none border border-slate-200 bg-white p-4 lg:col-span-3">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center gap-2 font-semibold text-slate-900">
                 <FileText size={16} className="text-blue-500" />
@@ -484,7 +484,7 @@ export const AdminDocManagement: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
+        <div className="rounded-none border border-slate-200 bg-white p-4">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="flex items-center gap-2 font-semibold text-slate-900">
               <Monitor size={16} className="text-blue-500" />
@@ -559,7 +559,7 @@ export const AdminDocManagement: React.FC = () => {
 
       {showDocTypeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md rounded-lg bg-white p-6">
+          <div className="w-full max-w-md rounded-none bg-white p-6">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-lg font-semibold text-slate-900">
                 {language === 'cn' ? '添加文档类型' : 'Add Document Type'}
@@ -577,7 +577,7 @@ export const AdminDocManagement: React.FC = () => {
                   type="text"
                   value={newDocTypeName}
                   onChange={(e) => setNewDocTypeName(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder={language === 'cn' ? '例如：AtmosPhy、NCL' : 'e.g. AtmosPhy, NCL'}
                 />
               </div>
@@ -596,7 +596,7 @@ export const AdminDocManagement: React.FC = () => {
 
       {showDocModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-lg rounded-lg bg-white p-6">
+          <div className="w-full max-w-lg rounded-none bg-white p-6">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-lg font-semibold text-slate-900">
                 {selectedDoc
@@ -620,7 +620,7 @@ export const AdminDocManagement: React.FC = () => {
                   type="text"
                   value={editingDoc.docName || ''}
                   onChange={(e) => setEditingDoc({ ...editingDoc, docName: e.target.value })}
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
@@ -641,7 +641,7 @@ export const AdminDocManagement: React.FC = () => {
                 <select
                   value={editingDoc.fileType || ''}
                   onChange={(e) => setEditingDoc({ ...editingDoc, fileType: e.target.value })}
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="">{language === 'cn' ? '请选择' : 'Select'}</option>
                   <option value="pdf">PDF</option>
@@ -662,7 +662,7 @@ export const AdminDocManagement: React.FC = () => {
                 <select
                   value={editingDoc.typeId || ''}
                   onChange={(e) => setEditingDoc({ ...editingDoc, typeId: parseInt(e.target.value, 10) })}
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="">{language === 'cn' ? '请选择' : 'Select'}</option>
                   {docTypes.map((type) => (
@@ -687,7 +687,7 @@ export const AdminDocManagement: React.FC = () => {
 
       {showDocDeleteConfirm !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-sm rounded-lg bg-white p-6">
+          <div className="w-full max-w-sm rounded-none bg-white p-6">
             <h3 className="mb-2 text-lg font-semibold text-slate-900">
               {language === 'cn' ? '确认删除' : 'Confirm Delete'}
             </h3>
@@ -710,7 +710,7 @@ export const AdminDocManagement: React.FC = () => {
 
       {showSoftwareModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-lg rounded-lg bg-white p-6">
+          <div className="w-full max-w-lg rounded-none bg-white p-6">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-lg font-semibold text-slate-900">
                 {selectedSoftware
@@ -734,7 +734,7 @@ export const AdminDocManagement: React.FC = () => {
                   type="text"
                   value={editingSoftware.softwareName || ''}
                   onChange={(e) => setEditingSoftware({ ...editingSoftware, softwareName: e.target.value })}
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
@@ -755,7 +755,7 @@ export const AdminDocManagement: React.FC = () => {
                 <textarea
                   value={editingSoftware.description || ''}
                   onChange={(e) => setEditingSoftware({ ...editingSoftware, description: e.target.value })}
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   rows={3}
                 />
               </div>
@@ -777,7 +777,7 @@ export const AdminDocManagement: React.FC = () => {
 
       {showSoftwareDeleteConfirm !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-sm rounded-lg bg-white p-6">
+          <div className="w-full max-w-sm rounded-none bg-white p-6">
             <h3 className="mb-2 text-lg font-semibold text-slate-900">
               {language === 'cn' ? '确认删除' : 'Confirm Delete'}
             </h3>

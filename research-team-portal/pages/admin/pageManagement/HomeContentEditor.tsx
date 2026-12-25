@@ -36,7 +36,7 @@ export const HomeContentEditor: React.FC<{
 
   return (
     <>
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <h3 className="mb-3 text-base font-semibold text-slate-900">
           {activeLang === 'cn' ? '布局顺序' : 'Layout Order'}
         </h3>
@@ -44,7 +44,7 @@ export const HomeContentEditor: React.FC<{
           {layout.sections.map((section, index) => (
             <div
               key={`${section}-${index}`}
-              className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3"
+              className="flex items-center justify-between rounded-none border border-slate-200 bg-white px-4 py-3"
             >
               <span className="font-medium text-slate-800">{previewSectionMap[section][activeLang]}</span>
               <div className="flex items-center gap-2">
@@ -57,7 +57,7 @@ export const HomeContentEditor: React.FC<{
                     [next[index - 1], next[index]] = [next[index], next[index - 1]];
                     onLayoutChange({ ...layout, sections: next });
                   }}
-                  className="rounded-lg border border-slate-300 px-3 py-1 text-xs text-slate-700 disabled:opacity-40"
+                  className="rounded-none border border-slate-300 px-3 py-1 text-xs text-slate-700 disabled:opacity-40"
                 >
                   Up
                 </button>
@@ -70,7 +70,7 @@ export const HomeContentEditor: React.FC<{
                     [next[index + 1], next[index]] = [next[index], next[index + 1]];
                     onLayoutChange({ ...layout, sections: next });
                   }}
-                  className="rounded-lg border border-slate-300 px-3 py-1 text-xs text-slate-700 disabled:opacity-40"
+                  className="rounded-none border border-slate-300 px-3 py-1 text-xs text-slate-700 disabled:opacity-40"
                 >
                   Down
                 </button>
@@ -80,7 +80,7 @@ export const HomeContentEditor: React.FC<{
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <h3 className="mb-3 text-base font-semibold text-slate-900">
           {activeLang === 'cn' ? '首页介绍' : 'Hero Copy'}
         </h3>
@@ -97,7 +97,7 @@ export const HomeContentEditor: React.FC<{
               })
             }
             placeholder={activeLang === 'cn' ? '标题' : 'Title'}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+            className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
           />
           <textarea
             value={heroContent.description || ''}
@@ -112,13 +112,13 @@ export const HomeContentEditor: React.FC<{
             }
             rows={4}
             placeholder={activeLang === 'cn' ? '描述' : 'Description'}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+            className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
           />
         </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="rounded-none border border-slate-200 bg-slate-50 p-4">
           <h3 className="mb-3 text-base font-semibold text-slate-900">
             {activeLang === 'cn' ? '聚合区标题' : 'Highlight Section'}
           </h3>
@@ -138,7 +138,7 @@ export const HomeContentEditor: React.FC<{
                 })
               }
               placeholder="Eyebrow"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
             />
             <input
               value={highlightSection.title || ''}
@@ -155,7 +155,7 @@ export const HomeContentEditor: React.FC<{
                 })
               }
               placeholder={activeLang === 'cn' ? '标题' : 'Title'}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
             />
             <textarea
               value={highlightSection.description || ''}
@@ -173,12 +173,12 @@ export const HomeContentEditor: React.FC<{
               }
               rows={3}
               placeholder={activeLang === 'cn' ? '描述' : 'Description'}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
             />
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="rounded-none border border-slate-200 bg-slate-50 p-4">
           <h3 className="mb-3 text-base font-semibold text-slate-900">
             {activeLang === 'cn' ? '产品区标题' : 'Product Section'}
           </h3>
@@ -198,7 +198,7 @@ export const HomeContentEditor: React.FC<{
                 })
               }
               placeholder="Eyebrow"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
             />
             <input
               value={productSection.title || ''}
@@ -215,7 +215,7 @@ export const HomeContentEditor: React.FC<{
                 })
               }
               placeholder={activeLang === 'cn' ? '标题' : 'Title'}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
             />
             <textarea
               value={productSection.description || ''}
@@ -233,7 +233,7 @@ export const HomeContentEditor: React.FC<{
               }
               rows={3}
               placeholder={activeLang === 'cn' ? '描述' : 'Description'}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
             />
           </div>
         </div>

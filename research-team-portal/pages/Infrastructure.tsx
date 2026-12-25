@@ -143,16 +143,16 @@ export const Infrastructure: React.FC = () => {
 
       <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
         {isLoading ? (
-          <div className="rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600">
+          <div className="rounded-none border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600">
             {language === 'cn' ? '正在加载基础设施内容...' : 'Loading infrastructure content...'}
           </div>
         ) : loadError ? (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">
+          <div className="rounded-none border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">
             {loadError}
           </div>
         ) : null}
 
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <section className="overflow-hidden rounded-none border border-slate-200 bg-white">
           <div className="flex items-center gap-3 bg-blue-600 px-6 py-4">
             <Server size={20} className="text-white" />
             <h2 className="text-lg font-semibold text-white">{content.hardware.hpc.title}</h2>
@@ -177,14 +177,14 @@ export const Infrastructure: React.FC = () => {
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <section className="overflow-hidden rounded-none border border-slate-200 bg-white">
           <div className="flex items-center gap-3 bg-slate-700 px-6 py-4">
             <Layers size={20} className="text-white" />
             <h2 className="text-lg font-semibold text-white">{content.software.title}</h2>
           </div>
           <div className="grid grid-cols-1 gap-4 p-5 md:grid-cols-2 lg:grid-cols-3">
             {content.software.categories.map((category, idx) => (
-              <div key={idx} className="rounded-lg bg-slate-50 p-4">
+              <div key={idx} className="rounded-none bg-slate-50 p-4">
                 <h3 className="mb-2 text-sm font-medium text-blue-600">{category.name}</h3>
                 <ul className="space-y-1">
                   {category.items.map((item, itemIdx) => (
@@ -199,7 +199,7 @@ export const Infrastructure: React.FC = () => {
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <section className="overflow-hidden rounded-none border border-slate-200 bg-white">
           <div className="flex items-center gap-3 bg-emerald-600 px-6 py-4">
             <BookOpen size={20} className="text-white" />
             <h2 className="text-lg font-semibold text-white">{content.userManuals.title}</h2>
@@ -208,7 +208,7 @@ export const Infrastructure: React.FC = () => {
             {content.userManuals.items.map((item, idx) => (
               <span
                 key={idx}
-                className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-700"
+                className="rounded-none border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-700"
               >
                 {item}
               </span>
