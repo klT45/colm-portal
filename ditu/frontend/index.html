@@ -3,487 +3,474 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Visualization</title>
+    <title>NC 空间可视化</title>
 
     <script src="lib/maplibre-gl.js"></script>
     <link href="lib/maplibre-gl.css" rel="stylesheet" />
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="lib/chart.umd.min.js"></script>
 
     <style>
         :root {
-            --primary-bg: #0d1117;
-            --secondary-bg: #161b22;
-            --sidebar-bg: rgba(22, 33, 62, 0.98);
+            --bg: #0b1422;
+            --panel: rgba(16, 26, 41, 0.92);
+            --panel-solid: #101a29;
+            --card: #142136;
+            --card-hover: #1a2b44;
             --accent: #4a9eff;
-            --text-primary: #e6edf3;
-            --text-secondary: #8b949e;
-            --border: #30363d;
-            --success: #3fb950;
+            --accent-soft: rgba(74, 158, 255, 0.16);
+            --text: #e8eef7;
+            --muted: #8ea3bd;
+            --border: rgba(148, 184, 228, 0.14);
+            --success: #22c55e;
+            --header-h: 52px;
+            --sidebar-w: 290px;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: var(--primary-bg);
-            color: var(--text-primary);
+        html, body {
+            height: 100%;
             overflow: hidden;
-            height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 12px;
         }
+
+        select, input, button { font-family: inherit; }
+        select {
+            background: #0c1626;
+            color: var(--text);
+            border: 1px solid rgba(148, 184, 228, 0.22);
+            border-radius: 6px;
+            padding: 5px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        select:hover, select:focus { border-color: var(--accent); }
+        select option, select optgroup { background: #101a29; color: var(--text); }
+        input[type="range"] { accent-color: var(--accent); cursor: pointer; }
 
         .header {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 56px;
-            background: var(--secondary-bg);
+            top: 0; left: 0; right: 0;
+            height: var(--header-h);
+            background: var(--panel-solid);
             border-bottom: 1px solid var(--border);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 20px;
-            z-index: 1000;
+            padding: 0 16px;
+            z-index: 1100;
         }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .header-left, .header-right { display: flex; align-items: center; gap: 10px; }
+        .logo-badge {
+            width: 28px; height: 28px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #2563eb, #38bdf8);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 13px; color: #fff;
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
         }
-
-        .logo-icon {
-            width: 28px;
-            height: 28px;
-            background: var(--accent);
-            border-radius: 5px;
-        }
-
-        .logo-text {
-            font-size: 15px;
-            font-weight: 600;
+        .header-title { font-size: 14px; font-weight: 600; letter-spacing: 0.2px; }
+        .header-sub {
+            font-size: 10px;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 2px 8px;
+            background: rgba(255,255,255,0.03);
         }
 
         .btn {
-            padding: 6px 14px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+            padding: 6px 11px;
             border-radius: 6px;
             border: 1px solid var(--border);
-            font-size: 12px;
+            background: rgba(255,255,255,0.03);
+            color: var(--text);
+            font-size: 11px;
             cursor: pointer;
-            background: transparent;
-            color: var(--text-primary);
-            transition: all 0.2s;
+            transition: all 0.15s;
+            white-space: nowrap;
         }
+        .btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(148,184,228,0.3); }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn.active { background: var(--accent-soft); border-color: var(--accent); color: #9ccbff; }
+        .btn-download { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+        .btn-download:hover { background: rgba(34, 197, 94, 0.26); }
 
-        .btn:hover { background: rgba(255,255,255,0.05); }
-        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-        .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-        .btn-primary:hover { background: #5aabff; }
-        .btn-download { background: var(--success); border-color: var(--success); color: #fff; }
-        .btn-download:hover { background: #4dc95f; }
+        .icon-btn {
+            width: 30px; height: 30px;
+            padding: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            border-radius: 6px; border: 1px solid transparent;
+            background: transparent; color: var(--text); cursor: pointer; font-size: 15px;
+        }
+        .icon-btn:hover { background: rgba(255,255,255,0.07); border-color: var(--border); }
 
         .sidebar {
             position: fixed;
-            top: 56px;
-            left: 0;
-            bottom: 0;
-            width: 300px;
-            background: var(--sidebar-bg);
+            top: var(--header-h); left: 0; bottom: 0;
+            width: var(--sidebar-w);
+            background: var(--panel-solid);
             border-right: 1px solid var(--border);
-            padding: 14px;
+            padding: 12px;
             overflow-y: auto;
+            z-index: 1000;
+            transition: transform 0.25s ease;
+            scrollbar-width: thin;
+            scrollbar-color: #263955 transparent;
         }
+        body.sidebar-collapsed .sidebar { transform: translateX(-100%); }
 
-        .panel { margin-bottom: 14px; }
-
-        .panel-group {
-            margin-bottom: 14px;
-            padding: 10px;
+        .card {
+            background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 8px;
-            background: rgba(0, 0, 0, 0.18);
+            border-radius: 10px;
+            padding: 11px 12px;
+            margin-bottom: 10px;
         }
-
-        .group-title {
-            font-size: 10px;
-            font-weight: 600;
-            color: #9cc5ff;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            margin-bottom: 8px;
-            padding-bottom: 6px;
-            border-bottom: 1px dashed var(--border);
+        .card-title {
+            font-size: 11px; font-weight: 600; color: #b8cbe6;
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 9px;
         }
+        .field-label { font-size: 10px; color: var(--muted); margin-bottom: 4px; display: block; }
+        .full-select { width: 100%; }
 
-        .panel-hint {
-            margin-top: 8px;
-            padding: 6px 8px;
-            border-radius: 5px;
-            font-size: 10px;
-            line-height: 1.4;
-            color: var(--text-secondary);
-            background: rgba(255,255,255,0.03);
-            border: 1px solid var(--border);
+        .year-range { display: flex; align-items: center; gap: 6px; }
+        .year-range select { flex: 1; min-width: 0; }
+        .hint { font-size: 10px; color: var(--muted); line-height: 1.45; margin-top: 6px; }
+
+        .meta-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+            margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border);
         }
+        .meta-item { background: rgba(0,0,0,0.18); border-radius: 6px; padding: 6px 8px; }
+        .meta-k { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+        .meta-v { font-size: 12px; font-weight: 600; color: #cfe2ff; font-family: Consolas, monospace; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-        .panel-title {
-            font-size: 10px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 8px;
-        }
+        .seg-group { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #0c1626; border-radius: 7px; padding: 3px; border: 1px solid var(--border); }
+        .seg-btn { border: none; background: transparent; color: var(--muted); padding: 5px 0; border-radius: 5px; font-size: 11px; cursor: pointer; }
+        .seg-btn.active { background: var(--accent-soft); color: #9ccbff; font-weight: 600; }
 
-        .file-list {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            max-height: calc(100vh - 360px);
-            overflow-y: auto;
-        }
+        .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 8px; margin-top: 9px; }
+        .check-row { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #cbd8ea; cursor: pointer; user-select: none; }
+        .check-row input { accent-color: var(--accent); cursor: pointer; }
 
-        .file-item {
-            padding: 8px 10px;
-            border-radius: 5px;
-            border: 1px solid transparent;
-            background: rgba(255,255,255,0.02);
-            cursor: pointer;
-            transition: all 0.2s;
-        }
+        .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
+        .switch-row span { font-size: 11px; color: #cbd8ea; }
 
-        .file-item:hover {
-            background: rgba(74, 158, 255, 0.06);
-            border-color: var(--border);
-        }
+        details.card summary { cursor: pointer; font-size: 11px; font-weight: 600; color: #b8cbe6; list-style: none; display: flex; justify-content: space-between; }
+        details.card summary::after { content: '+'; color: var(--muted); }
+        details.card[open] summary::after { content: '−'; }
+        details.card summary::-webkit-details-marker { display: none; }
+        .file-list { margin-top: 8px; max-height: 230px; overflow-y: auto; scrollbar-width: thin; }
+        .file-item { padding: 5px 8px; border-radius: 5px; cursor: pointer; border: 1px solid transparent; margin-bottom: 2px; }
+        .file-item:hover { background: rgba(74, 158, 255, 0.08); }
+        .file-item.active { background: var(--accent-soft); border-color: rgba(74, 158, 255, 0.4); }
+        .file-name { font-size: 11px; color: var(--text); word-break: break-all; }
+        .file-meta { font-size: 10px; color: var(--muted); margin-top: 1px; }
 
-        .file-item.active {
-            background: rgba(74, 158, 255, 0.15);
-            border-color: var(--accent);
-            border-left: 2px solid var(--accent);
-        }
-        .file-item.active .file-name {
-            color: var(--accent);
-        }
-
-        .file-name {
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--text-primary);
-            word-break: break-all;
-            margin-bottom: 2px;
-        }
-
-        .file-meta {
-            font-size: 10px;
-            color: var(--text-secondary);
-            display: flex;
-            gap: 6px;
-        }
-
-        .file-year { color: var(--accent); }
-
-        /* Year Range Selector */
-        .year-range {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .year-select {
-            flex: 1;
-            padding: 6px 8px;
-            border-radius: 5px;
-            border: 1px solid var(--border);
-            background: #ffffff;
-            color: #000000;
-            font-size: 11px;
-            cursor: pointer;
-        }
-
-        .year-select option {
-            color: #000000;
-        }
-
-        .year-select:focus { outline: none; border-color: var(--accent); }
-
-        .year-arrow {
-            color: var(--text-secondary);
-            font-size: 10px;
-        }
-
-        .download-section {
-            display: flex;
-            gap: 6px;
-            margin-top: 10px;
-        }
-
-        .download-section .btn { flex: 1; justify-content: center; }
-
-        .chart-panel {
-            background: rgba(0,0,0,0.25);
-            border-radius: 6px;
-            padding: 10px;
-            margin-top: 10px;
-        }
-
-        .chart-header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-        }
-
-        .chart-title { font-size: 11px; font-weight: 500; }
-        .chart-subtitle { font-size: 10px; color: var(--text-secondary); }
-
-        .chart-container { height: 100px; }
-
-        .chart-empty {
-            height: 80px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-secondary);
-            font-size: 10px;
-            background: rgba(255,255,255,0.02);
-            border-radius: 5px;
-            border: 1px dashed var(--border);
-        }
-
-        .legend {
-            background: rgba(0,0,0,0.25);
-            border-radius: 6px;
-            padding: 10px;
-        }
-
-        .legend-header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-        }
-
-        .legend-title { font-size: 11px; font-weight: 500; }
-        .legend-stats { font-size: 9px; color: var(--text-secondary); font-family: monospace; }
-
-        .legend-gradient {
-            height: 10px;
-            border-radius: 3px;
-            margin-bottom: 4px;
-        }
-
-        .legend-labels {
-            display: flex;
-            justify-content: space-between;
-            font-size: 9px;
-            color: var(--text-secondary);
-            font-family: monospace;
-        }
-
-        .stats {
-            display: flex;
-            gap: 10px;
-            margin-top: 8px;
-            padding-top: 8px;
-            border-top: 1px solid var(--border);
-        }
-
-        .stat-item { text-align: center; flex: 1; }
-        .stat-value { font-size: 12px; font-weight: 600; color: var(--accent); font-family: monospace; }
-        .stat-label { font-size: 8px; color: var(--text-secondary); margin-top: 1px; }
-
-        #map {
+        #mapWrap {
             position: fixed;
-            top: 56px;
-            left: 300px;
-            right: 0;
-            bottom: 0;
+            top: var(--header-h); left: var(--sidebar-w); right: 0; bottom: 0;
+            transition: left 0.25s ease;
+            background: #0c1d33;
+        }
+        body.sidebar-collapsed #mapWrap { left: 0; }
+        #map { position: absolute; inset: 0; }
+
+        .glass {
+            background: var(--panel);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 184, 228, 0.18);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+            border-radius: 10px;
         }
 
-        .loading-overlay {
-            position: fixed;
-            top: 56px;
-            left: 300px;
-            right: 0;
-            bottom: 0;
-            background: rgba(13, 17, 23, 0.85);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 800;
-            opacity: 0;
+        .context-chip {
+            position: absolute; top: 14px; left: 14px; z-index: 20;
+            display: flex; align-items: center; gap: 8px;
+            padding: 7px 12px;
+            font-size: 12px; font-weight: 600;
             pointer-events: none;
+            max-width: calc(100% - 120px);
+        }
+        .context-chip .sub { color: var(--muted); font-weight: 400; font-size: 11px; }
+        .badge-pill {
+            font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 999px;
+            background: rgba(74, 158, 255, 0.16); color: #93c5fd; border: 1px solid rgba(74, 158, 255, 0.3);
+        }
+        .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
+        .status-dot.busy { background: #fbbf24; box-shadow: 0 0 8px rgba(251,191,36,0.7); animation: pulse 0.9s infinite alternate; }
+        @keyframes pulse { from { opacity: 0.45; } to { opacity: 1; } }
+
+        .legend-card {
+            position: absolute; left: 14px; bottom: 72px; width: 236px; z-index: 20;
+            padding: 11px 12px;
+            display: none;
+        }
+        .legend-title { font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.35; }
+        .legend-sub { font-size: 10px; color: var(--muted); margin-top: 2px; display: flex; justify-content: space-between; gap: 6px; }
+        .legend-bar { height: 11px; border-radius: 4px; margin-top: 10px; border: 1px solid rgba(255,255,255,0.15); }
+        .legend-ticks { display: flex; justify-content: space-between; margin-top: 5px; font-size: 10px; color: #b6c7de; font-family: Consolas, monospace; }
+        .legend-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin-top: 9px; max-height: 150px; overflow-y: auto; }
+        .legend-cat { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #cbd8ea; font-family: Consolas, monospace; }
+        .swatch { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.15); }
+        .legend-foot { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--border); font-size: 10px; color: var(--muted); display: flex; justify-content: space-between; }
+
+        .timeline-bar {
+            position: absolute; left: 14px; right: 14px; bottom: 12px; height: 50px; z-index: 25;
+            display: flex; align-items: center; gap: 10px; padding: 0 12px;
+        }
+        .play-btn {
+            width: 34px; height: 34px; border-radius: 50%; border: none;
+            background: linear-gradient(135deg, #2563eb, #38bdf8); color: #fff;
+            font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.35); flex-shrink: 0;
+        }
+        .play-btn:hover { filter: brightness(1.1); }
+        .play-btn:disabled { background: #2a3a52; box-shadow: none; cursor: not-allowed; }
+        .nav-step-btn { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--text); cursor: pointer; flex-shrink: 0; }
+        .nav-step-btn:hover { background: rgba(255,255,255,0.1); }
+        .year-display { font-size: 16px; font-weight: 700; color: #fff; font-family: Consolas, monospace; min-width: 48px; text-align: center; }
+        .slider-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; min-width: 60px; }
+        .slider-wrap input { width: 100%; margin: 0; }
+        .slider-labels { display: flex; justify-content: space-between; font-size: 9px; color: var(--muted); font-family: Consolas, monospace; margin-top: 1px; }
+        .timeline-select { max-width: 96px; }
+
+        .analysis-card {
+            position: absolute; right: 14px; bottom: 72px; width: 336px; z-index: 20;
+            padding: 10px 12px 8px;
             transition: opacity 0.2s;
         }
+        .analysis-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .tabs { display: flex; gap: 4px; background: rgba(0,0,0,0.25); padding: 2px; border-radius: 7px; }
+        .tab-btn { border: none; background: transparent; color: var(--muted); font-size: 11px; padding: 4px 10px; border-radius: 5px; cursor: pointer; }
+        .tab-btn.active { background: var(--accent-soft); color: #a8d0ff; font-weight: 600; }
+        .analysis-sub { font-size: 10px; color: var(--muted); margin-top: 7px; display: flex; justify-content: space-between; gap: 8px; }
+        .analysis-sub span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .chart-box { height: 136px; position: relative; margin-top: 4px; }
+        .analysis-card.collapsed .chart-box, .analysis-card.collapsed .analysis-sub { display: none; }
+        .analysis-card.collapsed { width: auto; }
 
-        .loading-overlay.active { opacity: 1; pointer-events: all; }
-
-        .loading-spinner {
-            width: 28px;
-            height: 28px;
-            border: 2px solid var(--border);
-            border-top-color: var(--accent);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
+        .hover-tip {
+            position: absolute; z-index: 40; pointer-events: none; display: none;
+            background: rgba(11, 20, 34, 0.92); border: 1px solid rgba(148,184,228,0.25);
+            border-radius: 6px; padding: 4px 8px; font-size: 11px; font-family: Consolas, monospace;
+            color: #e8eef7; box-shadow: 0 4px 12px rgba(0,0,0,0.35); white-space: nowrap;
         }
 
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .loading-text { margin-top: 10px; font-size: 12px; color: var(--text-secondary); }
-
-        .maplibregl-popup { z-index: 100; }
         .maplibregl-popup-content {
-            background: rgba(22, 33, 62, 0.95);
-            border: 1px solid var(--border);
-            border-radius: 5px;
-            padding: 8px 12px;
-            font-size: 11px;
+            background: rgba(14, 24, 40, 0.96) !important;
+            color: var(--text) !important;
+            border: 1px solid rgba(148, 184, 228, 0.28);
+            border-radius: 9px !important;
+            padding: 10px 12px !important;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.45) !important;
         }
-        .maplibregl-popup-tip { border-top-color: rgba(22, 33, 62, 0.95); }
-        .popup-label { color: var(--text-secondary); font-size: 9px; }
-        .popup-value { font-size: 13px; font-weight: 600; color: var(--accent); font-family: monospace; margin-top: 2px; }
+        .maplibregl-popup-close-button { color: var(--muted) !important; font-size: 16px !important; right: 6px !important; top: 2px !important; }
+        .maplibregl-popup-tip { border-top-color: rgba(14, 24, 40, 0.96) !important; }
+        .maplibregl-ctrl-group { background: rgba(16, 26, 41, 0.92) !important; border: 1px solid rgba(148,184,228,0.2) !important; }
+        .maplibregl-ctrl-group button { background: transparent !important; }
+        .maplibregl-ctrl-group button + button { border-top-color: rgba(148,184,228,0.15) !important; }
+        .maplibregl-ctrl-icon { filter: invert(0.85); }
+        .maplibregl-ctrl-scale { background: rgba(16,26,41,0.75) !important; color: #cbd8ea !important; border-color: rgba(203,216,234,0.5) !important; font-size: 10px !important; }
+        .maplibregl-ctrl-attrib { background: rgba(11,20,34,0.6) !important; color: #6f86a3 !important; font-size: 9px !important; }
+        .maplibregl-ctrl-attrib a { color: #8ea3bd !important; }
 
-        .info-panel {
-            position: fixed;
-            bottom: 16px;
-            left: 324px;
-            right: 16px;
-            background: rgba(22, 33, 62, 0.95);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 10px 16px;
-            display: none;
-            align-items: center;
-            gap: 16px;
-            z-index: 500;
+        .popup-head { font-size: 10px; color: var(--muted); margin-bottom: 4px; padding-right: 14px; }
+        .popup-val { font-size: 18px; font-weight: 700; color: #60a5fa; font-family: Consolas, monospace; }
+        .popup-val small { font-size: 11px; color: #b6c7de; font-weight: 400; margin-left: 4px; }
+        .popup-meta { font-size: 10px; color: var(--muted); margin-top: 5px; font-family: Consolas, monospace; }
+
+        .error-banner {
+            position: absolute; top: 64px; left: 50%; transform: translateX(-50%); z-index: 50;
+            background: rgba(127, 29, 29, 0.92); border: 1px solid rgba(248,113,113,0.4);
+            color: #fecaca; padding: 8px 14px; border-radius: 8px; font-size: 12px; display: none;
         }
 
-        .info-panel.visible { display: flex; }
-        .info-label { font-size: 9px; color: var(--text-secondary); text-transform: uppercase; }
-        .info-value { font-size: 12px; font-weight: 500; font-family: monospace; }
-        .info-divider { width: 1px; height: 24px; background: var(--border); }
+        body.presentation-mode .header, body.presentation-mode .sidebar { display: none; }
+        body.presentation-mode #mapWrap { top: 0; left: 0; }
+        #exitPresentationBtn { display: none; position: absolute; top: 14px; right: 14px; z-index: 30; }
+        body.presentation-mode #exitPresentationBtn { display: inline-flex; }
+
+        @media (max-width: 1100px) {
+            .analysis-card { width: 310px; }
+            .legend-card { width: 200px; }
+        }
+        @media (max-width: 820px) {
+            .sidebar { width: 260px; }
+            #mapWrap { left: 0; }
+            .analysis-card { display: none; }
+            .legend-card { bottom: 70px; width: 190px; padding: 8px 10px; }
+            .timeline-bar { gap: 6px; padding: 0 8px; }
+            .header-sub, #resetViewBtn { display: none; }
+        }
     </style>
 </head>
 <body>
     <header class="header">
-        <div class="logo">
-            <div class="logo-icon"></div>
-            <span class="logo-text" id="headerTitle">Data Visualization</span>
+        <div class="header-left">
+            <button class="icon-btn" id="sidebarToggle" title="收起 / 展开侧栏">☰</button>
+            <div class="logo-badge">C</div>
+            <span class="header-title" id="headerTitle">NC 空间可视化</span>
+            <span class="header-sub" id="headerSub">CoLM 数据演示</span>
         </div>
-        <button class="btn btn-download" id="downloadBtn" disabled>Download</button>
+        <div class="header-right">
+            <button class="btn" id="resetViewBtn" title="回到数据全图范围">复位视野</button>
+            <button class="btn" id="presentationBtn" title="隐藏所有面板专注地图展示">演示模式</button>
+            <button class="btn btn-download" id="downloadBtn" disabled>下载 NC</button>
+        </div>
     </header>
 
     <aside class="sidebar">
-        <div class="panel">
-            <div class="panel-title">数据文件</div>
-            <div class="file-list" id="fileList"></div>
-        </div>
+        <div class="card">
+            <div class="card-title"><span>数据选择</span><span id="fileCountBadge" style="font-weight:400;color:var(--muted);font-size:10px;"></span></div>
+            <label class="field-label" for="variableSelect">变量</label>
+            <select id="variableSelect" class="full-select"></select>
 
-        <div class="panel-group" id="analysisGroup">
-            <div class="group-title">趋势分析</div>
-
-            <div class="panel" id="yearPanel" style="display: none; margin-bottom: 10px;">
-                <div class="panel-title">年份范围（图表）</div>
+            <div id="yearRangeBlock" style="margin-top:10px;">
+                <label class="field-label">年份范围（时间轴与统计）</label>
                 <div class="year-range">
-                    <select class="year-select" id="yearStart">
-                        <option value="">Start Year</option>
-                    </select>
-                    <span class="year-arrow">-</span>
-                    <select class="year-select" id="yearEnd">
-                        <option value="">End Year</option>
-                    </select>
+                    <select id="yearStart"></select>
+                    <span style="color:var(--muted);">–</span>
+                    <select id="yearEnd"></select>
                 </div>
-                <div class="panel-hint">所选年份用于下方折线图计算；右侧地图默认展示起始年份数据。</div>
             </div>
 
-            <div class="panel" style="margin-bottom: 0;">
-                <div class="panel-title">Time Series</div>
-                <div class="chart-panel">
-                    <div class="chart-header">
-                        <span class="chart-title">Change Trend</span>
-                        <span class="chart-subtitle" id="chartSubtitle">--</span>
-                    </div>
-                    <div id="chartContainer">
-                        <div class="chart-empty" id="chartEmpty">
-                            <span>No data</span>
-                            <span style="color: var(--accent); font-size: 9px; margin-top: 4px;">Select years to view</span>
-                        </div>
-                        <canvas id="timeSeriesChart" style="display: none;"></canvas>
-                    </div>
-                </div>
+            <div class="meta-grid">
+                <div class="meta-item"><div class="meta-k">空间网格</div><div class="meta-v" id="metaGrid">-</div></div>
+                <div class="meta-item"><div class="meta-k">单位</div><div class="meta-v" id="metaUnits">-</div></div>
+                <div class="meta-item"><div class="meta-k">时间维</div><div class="meta-v" id="metaTimeDim">-</div></div>
+                <div class="meta-item"><div class="meta-k">当前均值</div><div class="meta-v" id="metaMean">-</div></div>
             </div>
         </div>
 
-        <div class="panel" id="downloadPanel" style="display: none;">
-            <div class="panel-title">Download</div>
-            <div class="download-section">
-                <button class="btn" id="viewMapBtn" disabled>Map</button>
-                <button class="btn btn-download" id="directDownloadBtn" disabled>NC File</button>
+        <div class="card">
+            <div class="card-title"><span>渲染样式</span></div>
+            <label class="field-label">采样方式</label>
+            <div class="seg-group">
+                <button class="seg-btn active" id="smoothBtn" type="button">平滑插值</button>
+                <button class="seg-btn" id="nearestBtn" type="button">原始格点</button>
+            </div>
+
+            <div style="margin-top:10px;">
+                <label class="field-label" for="paletteSelect">配色方案</label>
+                <select id="paletteSelect" class="full-select">
+                    <option value="auto">自动（按变量物理含义）</option>
+                    <option value="thermal">温度 Thermal（蓝→红）</option>
+                    <option value="vegetation">植被 Vegetation（绿）</option>
+                    <option value="blues">水系降水 Blues</option>
+                    <option value="viridis">经典 Viridis</option>
+                    <option value="terrain">地形 Terrain</option>
+                    <option value="diverging">蓝白红 Diverging</option>
+                </select>
+            </div>
+
+            <div style="margin-top:10px;">
+                <label class="field-label" style="display:flex;justify-content:space-between;">
+                    <span>图层不透明度</span><span id="opacityLabel" style="font-family:Consolas,monospace;">100%</span>
+                </label>
+                <input type="range" id="opacitySlider" min="20" max="100" value="100" style="width:100%;">
+            </div>
+
+            <div class="toggle-grid">
+                <label class="check-row"><input type="checkbox" id="gridLinesToggle">格网线</label>
+                <label class="check-row"><input type="checkbox" id="landToggle" checked>陆地底色</label>
+                <label class="check-row"><input type="checkbox" id="borderToggle" checked>国界线</label>
+                <label class="check-row"><input type="checkbox" id="graticuleToggle">经纬网</label>
             </div>
         </div>
 
-        <div class="panel">
-            <div class="panel-title">Legend</div>
-            <div class="legend" id="legend" style="display: none;">
-                <div class="legend-header">
-                    <span class="legend-title" id="legendVariable">Value</span>
-                    <span class="legend-stats" id="legendStats"></span>
-                </div>
-                <div class="legend-gradient" id="legendGradient"></div>
-                <div class="legend-labels">
-                    <span id="legendMin">0</span>
-                    <span id="legendMax">100</span>
-                </div>
-                <div class="stats">
-                    <div class="stat-item">
-                        <div class="stat-value" id="statPoints">-</div>
-                        <div class="stat-label">Points</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="statLat">-</div>
-                        <div class="stat-label">Lat</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="statLon">-</div>
-                        <div class="stat-label">Lon</div>
-                    </div>
-                </div>
+        <div class="card">
+            <div class="card-title"><span>时序对比</span></div>
+            <label class="check-row switch-row">
+                <span>统一年代色标范围</span>
+                <input type="checkbox" id="unifiedScaleToggle" checked>
+            </label>
+            <div class="hint">同一月份/时间步内所有年份共用色标上下限，避免每年自动拉伸造成“伪变化”。</div>
+
+            <div style="margin-top:9px;">
+                <label class="field-label" for="diffYearSelect">差值对比（当前 − 基准）</label>
+                <select id="diffYearSelect" class="full-select">
+                    <option value="">无对比（显示原始值）</option>
+                </select>
             </div>
         </div>
+
+        <details class="card" id="fileBrowser">
+            <summary><span>按年份浏览文件</span><span id="dirCountLabel" style="color:var(--muted);font-weight:400;"></span></summary>
+            <div class="file-list" id="fileList"></div>
+        </details>
+
+
     </aside>
 
-    <div id="map"></div>
+    <div id="mapWrap">
+        <div id="map"></div>
 
-    <div class="loading-overlay" id="loadingOverlay">
-        <div class="loading-spinner"></div>
-        <div class="loading-text" id="loadingText">Loading...</div>
-    </div>
+        <div class="glass context-chip" id="contextChip">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="contextMain">加载中...</span>
+            <span class="sub" id="contextSub"></span>
+            <span class="badge-pill" id="contextBadge" style="display:none;"></span>
+        </div>
 
-    <div class="info-panel" id="infoPanel">
-        <div>
-            <div class="info-label">File</div>
-            <div class="info-value" id="infoFilename">-</div>
+        <div class="glass legend-card" id="legendCard">
+            <div class="legend-title" id="legendTitle">-</div>
+            <div class="legend-sub"><span id="legendYear">-</span><span id="legendMode">-</span></div>
+            <div id="legendContinuous">
+                <div class="legend-bar" id="legendBar"></div>
+                <div class="legend-ticks" id="legendTicks"></div>
+            </div>
+            <div class="legend-cats" id="legendCats" style="display:none;"></div>
+            <div class="legend-foot"><span id="legendFootLeft">-</span><span id="legendFootRight">-</span></div>
         </div>
-        <div class="info-divider"></div>
-        <div>
-            <div class="info-label">Lon</div>
-            <div class="info-value" id="infoLon">-</div>
+
+        <div class="glass analysis-card" id="analysisCard">
+            <div class="analysis-head">
+                <div class="tabs">
+                    <button class="tab-btn active" id="tabGlobal" type="button">全球均值</button>
+                    <button class="tab-btn" id="tabPoint" type="button">点位序列</button>
+                </div>
+                <button class="icon-btn" id="collapseChartBtn" title="折叠 / 展开图表" style="width:24px;height:24px;font-size:13px;">−</button>
+            </div>
+            <div class="analysis-sub">
+                <span id="chartSubtitle">平均序列</span>
+                <span id="chartHint" style="color:#6f86a3;">点击数据点跳转年份</span>
+            </div>
+            <div class="chart-box"><canvas id="timeSeriesChart"></canvas><div id="chartEmptyOverlay" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#8ea3bd;font-size:11px;line-height:1.5;padding:0 18px;pointer-events:none;"></div></div>
         </div>
-        <div class="info-divider"></div>
-        <div>
-            <div class="info-label">Lat</div>
-            <div class="info-value" id="infoLat">-</div>
+
+        <div class="glass timeline-bar" id="timelineBar">
+            <button class="play-btn" id="playBtn" title="播放 / 暂停年份变化" disabled>▶</button>
+            <button class="nav-step-btn" id="prevBtn" title="上一年" disabled>‹</button>
+            <button class="nav-step-btn" id="nextBtn" title="下一年" disabled>›</button>
+            <span class="year-display" id="yearDisplay">--</span>
+            <span id="staticLabel" style="display:none;flex:1;color:#b8cbe6;font-size:12px;">静态空间分布（无时间维）</span>
+            <div class="slider-wrap" id="sliderWrap">
+                <input type="range" id="yearSlider" min="0" max="0" value="0" disabled>
+                <div class="slider-labels"><span id="sliderMinLabel">-</span><span id="sliderMaxLabel">-</span></div>
+            </div>
+            <select id="yearJumpSelect" class="timeline-select" title="跳转到指定年份" disabled></select>
+            <select id="timeStepSelect" class="timeline-select" title="年内时间步（月 / 日）" style="display:none;"></select>
+            <select id="speedSelect" class="timeline-select" title="播放速度" style="max-width:64px;">
+                <option value="1600">0.5x</option>
+                <option value="950" selected>1x</option>
+                <option value="500">2x</option>
+                <option value="280">4x</option>
+            </select>
         </div>
-        <div class="info-divider"></div>
-        <div>
-            <div class="info-label">Value</div>
-            <div class="info-value" id="infoValue">-</div>
-        </div>
-        <div class="info-divider"></div>
-        <div>
-            <div class="info-label">Unit</div>
-            <div class="info-value" id="infoUnits">-</div>
-        </div>
+
+        <div class="hover-tip" id="hoverTip"></div>
+        <div class="error-banner" id="errorBanner"></div>
+        <button class="btn glass" id="exitPresentationBtn">退出演示模式</button>
     </div>
 
     <script>
@@ -491,9 +478,7 @@
             if (!datasetId) return '';
             let value = String(datasetId).trim();
             const embeddedDataset = value.match(/dataset=([^&]+)/i);
-            if (embeddedDataset?.[1]) {
-                value = decodeURIComponent(embeddedDataset[1]);
-            }
+            if (embeddedDataset?.[1]) value = decodeURIComponent(embeddedDataset[1]);
             const httpIndex = value.indexOf('http://');
             const httpsIndex = value.indexOf('https://');
             const cutIndex = httpIndex >= 0 && httpsIndex >= 0 ? Math.min(httpIndex, httpsIndex) : Math.max(httpIndex, httpsIndex);
@@ -506,7 +491,6 @@
         const urlParams = new URLSearchParams(location.search);
         const RAW_DATASET_ID = urlParams.get('dataset') || '';
         const DATASET_ID = sanitizeDatasetId(RAW_DATASET_ID);
-
         if (RAW_DATASET_ID && DATASET_ID && RAW_DATASET_ID !== DATASET_ID) {
             const cleanUrl = new URL(window.location.href);
             cleanUrl.searchParams.set('dataset', DATASET_ID);
@@ -514,116 +498,177 @@
         }
 
         const APP_BASE = location.pathname.startsWith('/visualization') ? '/visualization' : '';
-
         const CONFIG = {
             apiBase: `${APP_BASE}/api`,
-            gridLayerId: 'data-grid-layer',
-            gridSourceId: 'data-grid-source',
             dataset: DATASET_ID
         };
 
-        const DEFAULT_COLORS = [
-            '#440154', '#482878', '#3e4a89', '#31688e', '#26828e',
-            '#1f9e89', '#35b779', '#6dcd59', '#b4de2c', '#fde725'
-        ];
-        const WEB_MERCATOR_MAX_LAT = 85.05112878;
-        const WORLD_LON_EPSILON = 1e-4;
+        const CATEGORY_LABELS = {
+            temperature: '温度', soil_temperature: '土壤温度', wind: '风场', precipitation: '降水',
+            humidity: '湿度', pressure: '气压', radiation: '辐射', heat_flux: '热通量', flux: '通量',
+            lai: '叶面积指数', vegetation: '植被', snow: '雪', albedo: '反照率', evaporation: '蒸发',
+            runoff: '径流', soil_water: '土壤水', water_capacity: '土壤持水量', clay: '土壤黏粒',
+            sand: '土壤砂粒', silt: '土壤粉粒', elevation: '地形高程', landtype: '土地覆盖',
+            climate_class: '气候分类', unknown: '其他'
+        };
 
-        let map, currentFiles = [], selectedFilePath = null;
-        let currentData = null, timeSeriesChart = null, yearAverages = {};
-        let availableYears = [], selectedVariable = null;
+        const state = {
+            files: [],
+            variables: [],
+            variableKey: null,
+            allVariableFiles: [],     // all files of current variable sorted by year (or [staticFile])
+            seriesFiles: [],          // filtered by yearStart/yearEnd
+            seriesIndex: 0,
+            timeIndex: 0,
+            timeSteps: 0,
+            timeLabels: [],
+            smooth: true,
+            palette: 'auto',
+            opacity: 1,
+            gridLines: false,
+            land: true,
+            borders: true,
+            graticule: false,
+            unifiedScale: true,
+            diffBaseYear: '',
+            unifiedRange: null,
+            yearAverages: {},         // year -> mean
+            yearRanges: {},           // year -> {displayMin, displayMax}
+            pointSeries: [],          // [{year, value, path}]
+            chartMode: 'global',      // 'point' | 'global'
+            autoCollapsedChart: false,
+            playing: false,
+            playTimer: null,
+            selectedFile: null,
+            currentData: null,
+            dataBounds: null,
+            pointMarker: null,
+            pointLngLat: null,
+            activeSlot: 'b',          // currently visible raster slot
+            renderSeq: 0,
+            timeseriesSeq: 0,
+            pointSeriesSeq: 0,
+            mapReady: false,
+            pendingInitialFit: true,
+            lastRenderBounds: null
+        };
+
+        const SLOTS = {
+            a: { source: 'data-grid-source-a', layer: 'data-grid-layer-a' },
+            b: { source: 'data-grid-source-b', layer: 'data-grid-layer-b' }
+        };
+
+        let map = null;
         let rasterPopup = null;
-        let interactionBound = false;
+        let chart = null;
+        let playIntervalMs = 950;
 
-        function sanitizeFilename(filename) {
-            if (!filename) return '';
-            let value = String(filename).trim();
-            const embeddedMatch = value.match(/filename=([^&]+\.nc)/i);
-            if (embeddedMatch?.[1]) {
-                value = decodeURIComponent(embeddedMatch[1]);
-            }
-            const httpIndex = value.indexOf('http://');
-            const httpsIndex = value.indexOf('https://');
-            const cutIndex = httpIndex >= 0 && httpsIndex >= 0 ? Math.min(httpIndex, httpsIndex) : Math.max(httpIndex, httpsIndex);
-            if (cutIndex > 0) value = value.slice(0, cutIndex);
-            const queryIndex = value.indexOf('?');
-            if (queryIndex >= 0) value = value.slice(0, queryIndex);
-            return value.replace(/^\/+/, '');
+        function escapeHtml(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function shortTimeLabel(label, year) {
+            if (!label) return '';
+            if (year != null && String(label).startsWith(String(year) + '-')) return String(label).slice(5);
+            return String(label);
+        }
+
+        function formatVal(v, digits) {
+            if (v == null || !Number.isFinite(Number(v))) return 'NaN';
+            const n = Number(v);
+            if (digits != null) return n.toFixed(digits);
+            const abs = Math.abs(n);
+            if (abs !== 0 && (abs < 0.01 || abs >= 10000)) return n.toExponential(2);
+            if (abs >= 100) return n.toFixed(1);
+            if (abs >= 10) return n.toFixed(2);
+            return n.toFixed(2);
         }
 
         function apiUrl(path, params) {
             const url = new URL(`${CONFIG.apiBase}${path}`, window.location.origin);
-            const allParams = new URLSearchParams();
-            Object.entries(params || {}).forEach(([key, value]) => {
-                if (value == null || value === '') return;
-                if (key === 'filename') {
-                    allParams.set(key, sanitizeFilename(value));
-                } else if (key === 'dataset') {
-                    allParams.set(key, sanitizeDatasetId(value));
-                } else {
-                    allParams.set(key, String(value));
-                }
+            const qs = new URLSearchParams();
+            Object.entries(params || {}).forEach(([k, v]) => {
+                if (v == null || v === '') return;
+                qs.set(k, String(v));
             });
-            if (CONFIG.dataset) allParams.set('dataset', sanitizeDatasetId(CONFIG.dataset));
-            const qs = allParams.toString();
-            url.search = qs;
+            if (CONFIG.dataset) qs.set('dataset', sanitizeDatasetId(CONFIG.dataset));
+            url.search = qs.toString();
             return url.toString();
         }
 
-        async function fetchFiles() {
-            const res = await fetch(apiUrl('/files'));
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return await res.json();
-        }
-
-        async function fetchGridData(filename) {
-            const safeFilename = sanitizeFilename(filename);
-            const url = apiUrl(`/data/${encodeURIComponent(safeFilename)}`, { max_points: 20000 });
-            const res = await fetch(url);
+        async function fetchJson(path, params) {
+            const res = await fetch(apiUrl(path, params));
             if (!res.ok) {
-                const text = await res.text();
-                console.error('fetchGridData error:', res.status, text);
-                throw new Error(`HTTP ${res.status}: ${text.substring(0, 100)}`);
+                const txt = await res.text();
+                throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
             }
-            return await res.json();
+            return res.json();
         }
 
-        async function fetchStats(filename) {
-            const safeFilename = sanitizeFilename(filename);
-            const url = apiUrl(`/stats/${encodeURIComponent(safeFilename)}`);
-            const res = await fetch(url);
-            if (!res.ok) {
-                const text = await res.text();
-                console.error('fetchStats error:', res.status, text);
-                throw new Error(`HTTP ${res.status}: ${text.substring(0, 100)}`);
+        function showError(msg) {
+            const el = document.getElementById('errorBanner');
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('errorBanner').style.display = 'none';
+        }
+
+        function isCategoricalVar(vk) {
+            const k = String(vk || '').toLowerCase();
+            return k.includes('landtype') || k.includes('k-g') || k.includes('climate_class') || k.includes('land_cover') || k.includes('soil_type');
+        }
+
+        function setBusy(busy) {
+            document.getElementById('statusDot').classList.toggle('busy', busy);
+        }
+
+        function downloadFile(path) {
+            window.location.href = apiUrl(`/download/${encodeURIComponent(path)}`);
+        }
+
+        function buildGraticuleGeoJSON() {
+            const features = [];
+            for (let lon = -180; lon <= 180; lon += 30) {
+                features.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[lon, -85], [lon, 85]] } });
             }
-            return await res.json();
+            for (let lat = -60; lat <= 60; lat += 30) {
+                features.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[-180, lat], [180, lat]] } });
+            }
+            return { type: 'FeatureCollection', features };
         }
 
-        function downloadFile(filename) {
-            window.location.href = apiUrl(`/download/${encodeURIComponent(sanitizeFilename(filename))}`);
+        function ringSignedArea(ring) {
+            let a = 0;
+            for (let i = 0; i < ring.length - 1; i++) {
+                a += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+            }
+            return a / 2;
         }
 
-        function hexToRgb(hex) {
-            return {
-                r: parseInt(hex.slice(1, 3), 16),
-                g: parseInt(hex.slice(3, 5), 16),
-                b: parseInt(hex.slice(5, 7), 16)
-            };
+        function orientRing(ring, wantCCW) {
+            const r = ring.map(p => [p[0], p[1]]);
+            const first = r[0], last = r[r.length - 1];
+            if (first[0] === last[0] && first[1] === last[1]) r.pop();
+            if (!r.length) return ring;
+            const isCCW = ringSignedArea(r.concat([r[0]])) > 0;
+            if (isCCW !== wantCCW) r.reverse();
+            r.push([r[0][0], r[0][1]]);
+            return r;
         }
 
-        function getColorForValue(value, min, max) {
-            const normalized = Math.max(0, Math.min(1, (value - min) / (max - min)));
-            const index = normalized * (DEFAULT_COLORS.length - 1);
-            const i = Math.floor(index);
-            const t = index - i;
-            const c1 = hexToRgb(DEFAULT_COLORS[i]);
-            const c2 = hexToRgb(DEFAULT_COLORS[Math.min(i + 1, DEFAULT_COLORS.length - 1)]);
-            return {
-                r: Math.round(c1.r + t * (c2.r - c1.r)),
-                g: Math.round(c1.g + t * (c2.g - c1.g)),
-                b: Math.round(c1.b + t * (c2.b - c1.b))
-            };
+        function buildOceanCoverGeoJSON(landGj) {
+            const outer = orientRing([[-180, -85.05], [180, -85.05], [180, 85.05], [-180, 85.05], [-180, -85.05]], true);
+            const holes = [];
+            (landGj.features || []).forEach(f => {
+                const geom = f.geometry || {};
+                const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.type === 'MultiPolygon' ? geom.coordinates : [];
+                polys.forEach(p => {
+                    if (p && p[0] && p[0].length >= 3) holes.push(orientRing(p[0], false));
+                });
+            });
+            return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [outer, ...holes] } };
         }
 
         function initMap() {
@@ -632,615 +677,1009 @@
                 style: {
                     version: 8,
                     sources: {},
-                    layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#0d1117' } }]
+                    layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#0c1d33' } }]
                 },
-                center: [-95, 35],
-                zoom: 3.5,
+                center: [0, 20],
+                zoom: 2.1,
+                minZoom: 0.5,
+                maxZoom: 14,
                 projection: 'mercator',
-                renderWorldCopies: false,
-                attributionControl: false
+                renderWorldCopies: true,
+                attributionControl: { compact: true }
             });
 
+            map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
+            map.addControl(new maplibregl.FullscreenControl(), 'top-right');
+            map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
+
             map.on('load', () => {
-                for (let lon = -180; lon <= 180; lon += 30) {
-                    map.addSource(`lon-${lon}`, {
-                        type: 'geojson',
-                        data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [[lon, -90], [lon, 90]] } }
-                    });
-                    map.addLayer({ id: `lon-${lon}`, type: 'line', source: `lon-${lon}`, paint: { 'line-color': 'rgba(74, 158, 255, 0.12)', 'line-width': 1 } });
-                }
-                for (let lat = -90; lat <= 90; lat += 30) {
-                    map.addSource(`lat-${lat}`, {
-                        type: 'geojson',
-                        data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [[-180, lat], [180, lat]] } }
-                    });
-                    map.addLayer({ id: `lat-${lat}`, type: 'line', source: `lat-${lat}`, paint: { 'line-color': 'rgba(74, 158, 255, 0.12)', 'line-width': 1 } });
-                }
-                // Signal map ready for rendering
+                map.addSource('land', { type: 'geojson', data: `${APP_BASE}/lib/ne_110m_land.geojson` });
+                map.addSource('coastline', { type: 'geojson', data: `${APP_BASE}/lib/ne_110m_coastline.geojson` });
+                map.addSource('borders', { type: 'geojson', data: `${APP_BASE}/lib/ne_110m_admin_0_boundary_lines_land.geojson` });
+                map.addSource('graticule', { type: 'geojson', data: buildGraticuleGeoJSON() });
+
+                map.addLayer({
+                    id: 'land-fill', type: 'fill', source: 'land',
+                    paint: { 'fill-color': '#1b2e45', 'fill-opacity': 0.85 }
+                });
+                map.addLayer({
+                    id: 'graticule-line', type: 'line', source: 'graticule',
+                    layout: { visibility: state.graticule ? 'visible' : 'none' },
+                    paint: { 'line-color': 'rgba(148, 184, 228, 0.12)', 'line-width': 0.7 }
+                });
+
+                // Raster data sources/layers are created lazily per slot between graticule and coastline
+                map.addSource('ocean-cover', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [] } } });
+                map.addLayer({
+                    id: 'ocean-cover', type: 'fill', source: 'ocean-cover',
+                    paint: { 'fill-color': '#0c1d33', 'fill-opacity': 1 }
+                });
+                fetch(`${APP_BASE}/lib/ne_110m_land.geojson`)
+                    .then(r => r.json())
+                    .then(landGj => { if (map.getSource('ocean-cover')) map.getSource('ocean-cover').setData(buildOceanCoverGeoJSON(landGj)); })
+                    .catch(() => {});
+
+                map.addLayer({
+                    id: 'coastline-line', type: 'line', source: 'coastline',
+                    paint: { 'line-color': 'rgba(20, 34, 52, 0.55)', 'line-width': 0.9 }
+                });
+                map.addLayer({
+                    id: 'borders-line', type: 'line', source: 'borders',
+                    paint: { 'line-color': 'rgba(20, 34, 52, 0.26)', 'line-width': 0.65 }
+                });
+
+                map.on('click', onMapClick);
+                map.on('mousemove', onMapHover);
+                map.on('mouseleave', () => { document.getElementById('hoverTip').style.display = 'none'; map.getCanvas().style.cursor = ''; });
+                map.on('movestart', () => { document.getElementById('hoverTip').style.display = 'none'; });
+
+                state.mapReady = true;
                 map._mapReady = true;
                 if (typeof map._onReady === 'function') map._onReady();
             });
         }
 
-        function removeDataLayers() {
-            for (let i = 0; i < 4; i++) {
-                const layerId = `${CONFIG.gridLayerId}-${i}`;
-                const sourceId = `${CONFIG.gridSourceId}-${i}`;
-                if (map.getLayer(layerId)) map.removeLayer(layerId);
-                if (map.getSource(sourceId)) map.removeSource(sourceId);
-            }
-            if (map.getLayer(CONFIG.gridLayerId)) map.removeLayer(CONFIG.gridLayerId);
-            if (map.getSource(CONFIG.gridSourceId)) map.removeSource(CONFIG.gridSourceId);
-        }
-
-        function createRasterImage(dataValues, min, max, flipY = false) {
-            const rowCount = dataValues.length;
-            const colCount = rowCount ? dataValues[0].length : 0;
-            const canvas = document.createElement('canvas');
-            canvas.width = colCount;
-            canvas.height = rowCount;
-            const ctx = canvas.getContext('2d');
-            const image = ctx.createImageData(colCount, rowCount);
-
-            for (let y = 0; y < rowCount; y++) {
-                for (let x = 0; x < colCount; x++) {
-                    const sourceY = flipY ? (rowCount - 1 - y) : y;
-                    const value = dataValues[sourceY][x];
-                    const idx = (y * colCount + x) * 4;
-                    if (value == null || Number.isNaN(value)) {
-                        image.data[idx + 3] = 0;
-                        continue;
-                    }
-                    const rgb = getColorForValue(value, min, max);
-                    image.data[idx] = rgb.r;
-                    image.data[idx + 1] = rgb.g;
-                    image.data[idx + 2] = rgb.b;
-                    image.data[idx + 3] = 220;
-                }
-            }
-
-            ctx.putImageData(image, 0, 0);
-            return canvas.toDataURL('image/png');
-        }
-
-        function getBoundsFromRaster(data) {
-            const serverBounds = data?.bounds;
-            if (serverBounds?.lat?.min != null && serverBounds?.lon?.min != null) {
-                return {
-                    minLat: Math.max(serverBounds.lat.min, -WEB_MERCATOR_MAX_LAT),
-                    maxLat: Math.min(serverBounds.lat.max, WEB_MERCATOR_MAX_LAT),
-                    minLon: Math.max(serverBounds.lon.min, -180 + WORLD_LON_EPSILON),
-                    maxLon: Math.min(serverBounds.lon.max, 180 - WORLD_LON_EPSILON)
-                };
-            }
-            const latValues = data?.lat?.values || [];
-            const lonValues = data?.lon?.values || [];
-            const latStep = latValues.length > 1 ? Math.abs(latValues[1] - latValues[0]) : 0;
-            const lonStep = lonValues.length > 1 ? Math.abs(lonValues[1] - lonValues[0]) : 0;
-            const unclampedMinLat = Math.min(...latValues) - latStep / 2;
-            const unclampedMaxLat = Math.max(...latValues) + latStep / 2;
-            const unclampedMinLon = Math.min(...lonValues) - lonStep / 2;
-            const unclampedMaxLon = Math.max(...lonValues) + lonStep / 2;
-            return {
-                minLat: Math.max(unclampedMinLat, -WEB_MERCATOR_MAX_LAT),
-                maxLat: Math.min(unclampedMaxLat, WEB_MERCATOR_MAX_LAT),
-                minLon: Math.max(unclampedMinLon, -180 + WORLD_LON_EPSILON),
-                maxLon: Math.min(unclampedMaxLon, 180 - WORLD_LON_EPSILON)
-            };
-        }
-
-        function getNearestIndex(values, target) {
-            if (!values || values.length === 0) return -1;
-            let nearestIndex = 0;
-            let nearestDistance = Math.abs(values[0] - target);
-            for (let i = 1; i < values.length; i++) {
-                const distance = Math.abs(values[i] - target);
-                if (distance < nearestDistance) {
-                    nearestDistance = distance;
-                    nearestIndex = i;
-                }
-            }
-            return nearestIndex;
-        }
-
-        function averageRasterValues(dataValues) {
-            let sum = 0;
-            let count = 0;
-            for (const row of dataValues || []) {
-                for (const value of row || []) {
-                    if (value != null && !Number.isNaN(value)) {
-                        sum += value;
-                        count += 1;
-                    }
-                }
-            }
-            return count ? sum / count : null;
-        }
-
-        function sliceRasterColumns(dataValues, startCol, endCol) {
-            return (dataValues || []).map(row => (row || []).slice(startCol, endCol));
-        }
-
-        function buildRasterSegments(data) {
-            const latValues = data.lat?.values || [];
-            const lonValues = data.lon?.values || [];
-            const dataValues = data.data?.values || [];
-            const lonSpan = lonValues.length ? (Math.max(...lonValues) - Math.min(...lonValues)) : 0;
-            const splitIndex = lonValues.findIndex(v => v >= 0);
-
-            if (lonSpan > 300 && splitIndex > 0 && splitIndex < lonValues.length) {
+        function getDataBounds(data) {
+            const b = data?.bounds;
+            if (b?.lat && b?.lon) {
+                const lonSpan = b.lon.max - b.lon.min;
+                const latMin = lonSpan > 300 ? Math.max(b.lat.min, -56) : Math.max(b.lat.min, -80);
+                const latMax = lonSpan > 300 ? Math.min(b.lat.max, 76) : Math.min(b.lat.max, 84);
                 return [
-                    {
-                        lonValues: lonValues.slice(0, splitIndex),
-                        latValues,
-                        dataValues: sliceRasterColumns(dataValues, 0, splitIndex)
-                    },
-                    {
-                        lonValues: lonValues.slice(splitIndex),
-                        latValues,
-                        dataValues: sliceRasterColumns(dataValues, splitIndex, lonValues.length)
-                    }
-                ].filter(segment => segment.lonValues.length > 1);
+                    [Math.max(b.lon.min, -179.9), latMin],
+                    [Math.min(b.lon.max, 179.9), latMax]
+                ];
             }
-
-            return [{ lonValues, latValues, dataValues }];
+            return [[-170, -52], [175, 72]];
         }
 
-        function isLngLatInCurrentBounds(lngLat) {
-            if (!currentData?.lat?.values?.length || !currentData?.lon?.values?.length) return false;
-            const { minLat, maxLat, minLon, maxLon } = getBoundsFromRaster(currentData);
-            return !(lngLat.lat < minLat || lngLat.lat > maxLat || lngLat.lng < minLon || lngLat.lng > maxLon);
-        }
-
-        function sampleCurrentDataAtLngLat(lngLat) {
-            const latValues = currentData?.lat?.values || [];
-            const lonValues = currentData?.lon?.values || [];
-            const dataValues = currentData?.data?.values || [];
-            if (!latValues.length || !lonValues.length || !dataValues.length) return null;
-
-            const latIndex = getNearestIndex(latValues, lngLat.lat);
-            const lonIndex = getNearestIndex(lonValues, lngLat.lng);
-            if (latIndex < 0 || lonIndex < 0) return null;
-
-            const row = dataValues[latIndex];
-            const value = row ? row[lonIndex] : null;
-
-            return {
-                nearest: {
-                    lat: latValues[latIndex],
-                    lon: lonValues[lonIndex],
-                    latIndex,
-                    lonIndex
-                },
-                value,
-                metadata: currentData?.metadata || {}
-            };
-        }
-
-        function showPointInfo(sample) {
-            if (!sample) return;
-            const nearest = sample.nearest || {};
-            const value = sample.value;
-            document.getElementById('infoPanel').classList.add('visible');
-            document.getElementById('infoLon').textContent = nearest.lon != null ? Number(nearest.lon).toFixed(4) : '-';
-            document.getElementById('infoLat').textContent = nearest.lat != null ? Number(nearest.lat).toFixed(4) : '-';
-            document.getElementById('infoValue').textContent = value != null ? Number(value).toFixed(2) : '-';
-            document.getElementById('infoUnits').textContent = sample.metadata?.units || currentData?.metadata?.units || '-';
-
-            if (rasterPopup) rasterPopup.remove();
-            if (value == null || nearest.lon == null || nearest.lat == null) {
-                rasterPopup = null;
-                return;
-            }
-
-            rasterPopup = new maplibregl.Popup()
-                .setLngLat([nearest.lon, nearest.lat])
-                .setHTML(`<div class="popup-label">Value</div><div class="popup-value">${Number(value).toFixed(2)}</div>`)
-                .addTo(map);
-        }
-
-        function setupInteraction() {
-            if (interactionBound) return;
-            interactionBound = true;
-
-            map.on('click', async (e) => {
-                if (!selectedFilePath || !isLngLatInCurrentBounds(e.lngLat)) return;
-                showPointInfo(sampleCurrentDataAtLngLat(e.lngLat));
-            });
-
-            map.on('mousemove', (e) => {
-                const inBounds = isLngLatInCurrentBounds(e.lngLat);
-                map.getCanvas().style.cursor = inBounds ? 'crosshair' : '';
-                if (!inBounds) {
-                    if (rasterPopup) rasterPopup.remove();
-                    rasterPopup = null;
-                    return;
-                }
-
-                const sample = sampleCurrentDataAtLngLat(e.lngLat);
-                if (sample?.value == null || sample.nearest?.lon == null || sample.nearest?.lat == null) {
-                    if (rasterPopup) rasterPopup.remove();
-                    rasterPopup = null;
-                    return;
-                }
-
-                if (!rasterPopup) rasterPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false });
-                rasterPopup
-                    .setLngLat([sample.nearest.lon, sample.nearest.lat])
-                    .setHTML(`<div class="popup-label">Value</div><div class="popup-value">${Number(sample.value).toFixed(2)}</div>`)
-                    .addTo(map);
-            });
-
-            map.on('mouseleave', () => {
-                map.getCanvas().style.cursor = '';
-                if (rasterPopup) rasterPopup.remove();
-                rasterPopup = null;
+        function fitToDataBounds(duration = 600) {
+            if (!map || !state.dataBounds) return;
+            map.fitBounds(state.dataBounds, {
+                padding: { top: 54, bottom: 84, left: 20, right: 20 },
+                duration,
+                maxZoom: 4.5
             });
         }
 
-        function tileUrl() {
+        function tileTemplateForFile(path, opts) {
             const params = new URLSearchParams();
-            if (CONFIG.dataset) params.set('dataset', sanitizeDatasetId(CONFIG.dataset));
-            if (selectedFilePath) params.set('filename', sanitizeFilename(selectedFilePath));
-            const qs = params.toString();
-            return `${APP_BASE}/api/tiles/{z}/{x}/{y}.png${qs ? '?' + qs : ''}`;
+            if (CONFIG.dataset) params.set('dataset', CONFIG.dataset);
+            params.set('filename', path);
+            params.set('time_index', opts.timeIndex);
+            params.set('smooth', opts.smooth ? '1' : '0');
+            params.set('palette', opts.palette || 'auto');
+            if (opts.gridLines) params.set('grid', '1');
+            if (opts.diffFile) params.set('diff_file', opts.diffFile);
+            else if (opts.vmin != null && opts.vmax != null) {
+                params.set('vmin', opts.vmin);
+                params.set('vmax', opts.vmax);
+            }
+            return `${APP_BASE}/api/tiles/{z}/{x}/{y}.png?${params.toString()}`;
         }
 
-        function renderDataGrid(data) {
-            if (!map._mapReady) return;
-            if (!data || !data.data || !data.data.values || data.data.values.length === 0) return;
+        function getEffectiveVminVmax() {
+            if (state.diffBaseYear) return { vmin: null, vmax: null };
+            if (state.unifiedScale && state.unifiedRange) {
+                return { vmin: state.unifiedRange.displayMin, vmax: state.unifiedRange.displayMax };
+            }
+            return { vmin: null, vmax: null };
+        }
 
-            removeDataLayers();
+        function getDiffFilePath() {
+            if (!state.diffBaseYear) return '';
+            const f = state.allVariableFiles.find(f => String(f.year) === String(state.diffBaseYear));
+            return f ? f.path : '';
+        }
 
-            const latValues = data.lat?.values || [];
-            const { minLat, maxLat, minLon, maxLon } = getBoundsFromRaster(data);
-            const tilesUrl = tileUrl();
+        function currentSeriesFile() {
+            return state.seriesFiles[state.seriesIndex] || state.selectedFile || null;
+        }
 
-            map.addSource(CONFIG.gridSourceId, {
+        function ensureRasterLayer(slot, url, opacity) {
+            const { source, layer } = SLOTS[slot];
+            if (map.getLayer(layer)) map.removeLayer(layer);
+            if (map.getSource(source)) map.removeSource(source);
+            map.addSource(source, {
                 type: 'raster',
-                tiles: [tilesUrl],
-                tileSize: 256,
-                bounds: [minLon, minLat, maxLon, maxLat]
+                tiles: [url],
+                tileSize: 256
             });
-
-            // 连续型数据用双线性重采样（平滑过渡）；分类型数据保持最近邻（避免伪造类别）
-            const smoothRendering = data?.rendering?.smooth !== false;
-
             map.addLayer({
-                id: CONFIG.gridLayerId,
+                id: layer,
                 type: 'raster',
-                source: CONFIG.gridSourceId,
+                source: source,
                 paint: {
-                    'raster-opacity': 0.95,
-                    'raster-resampling': smoothRendering ? 'bilinear' : 'nearest'
+                    'raster-opacity': opacity,
+                    'raster-resampling': state.smooth ? 'linear' : 'nearest',
+                    'raster-fade-duration': 0,
+                    'raster-opacity-transition': { duration: 360, delay: 0 }
                 }
             });
-
-            map.fitBounds([[minLon, minLat], [maxLon, maxLat]], { padding: 50 });
-            setupInteraction();
         }
 
-        function buildFileList() {
-            const container = document.getElementById('fileList');
-            container.innerHTML = '';
+        function removeSlot(slot) {
+            const { source, layer } = SLOTS[slot];
+            if (map.getLayer(layer)) map.removeLayer(layer);
+            if (map.getSource(source)) map.removeSource(source);
+        }
 
-            if (currentFiles.length === 0) {
-                container.innerHTML = '<div style="color:var(--text-secondary);font-size:10px;padding:8px;">No data</div>';
-                return;
+        function renderRasterFrame() {
+            if (!state.mapReady || !state.selectedFile) return;
+            const seq = ++state.renderSeq;
+            const prevSlot = state.activeSlot;
+            const otherSlot = prevSlot === 'a' ? 'b' : 'a';
+            // Remove any stale leftover on the non-active slot from an interrupted transition.
+            removeSlot(otherSlot);
+
+            const nextSlot = otherSlot;
+            const { vmin, vmax } = getEffectiveVminVmax();
+            const diffFile = getDiffFilePath();
+            const url = tileTemplateForFile(state.selectedFile.path, {
+                timeIndex: state.timeIndex,
+                smooth: state.smooth,
+                palette: state.diffBaseYear ? 'diverging' : state.palette,
+                gridLines: state.gridLines,
+                diffFile,
+                vmin, vmax
+            });
+
+            document.getElementById('hoverTip').style.display = 'none';
+            setBusy(true);
+            ensureRasterLayer(nextSlot, url, 0);
+            // Keep ocean cover and coastline reference lines above raster layers
+            ['ocean-cover', 'coastline-line', 'borders-line'].forEach(id => { if (map.getLayer(id)) map.moveLayer(id); });
+            setTimeout(() => {
+                if (seq !== state.renderSeq) return;
+                if (map.getLayer(SLOTS[nextSlot].layer)) {
+                    map.setPaintProperty(SLOTS[nextSlot].layer, 'raster-opacity', state.opacity);
+                }
+            }, 20);
+
+            setTimeout(() => {
+                if (seq !== state.renderSeq) return;
+                removeSlot(prevSlot);
+                state.activeSlot = nextSlot;
+                setBusy(false);
+            }, 390);
+
+            updateContextChip();
+        }
+
+        function syncSmoothButtons() {
+            const cat = isCategoricalVar(state.variableKey);
+            const smoothEffective = state.smooth && !cat;
+            document.getElementById('smoothBtn').classList.toggle('active', smoothEffective);
+            document.getElementById('nearestBtn').classList.toggle('active', !smoothEffective);
+            document.getElementById('smoothBtn').disabled = cat;
+            document.getElementById('smoothBtn').title = cat ? '分类数据保持离散格点，不做插值' : '连续场平滑插值';
+        }
+
+        function updateRasterStyleOnly() {
+            const { source, layer } = SLOTS[state.activeSlot];
+            if (map.getLayer(layer)) {
+                map.setPaintProperty(layer, 'raster-opacity', state.opacity);
+                map.setPaintProperty(layer, 'raster-resampling', state.smooth ? 'linear' : 'nearest');
+            }
+        }
+
+        function updateContextChip() {
+            const f = currentSeriesFile();
+            if (!f) return;
+            const rawLabel = state.timeLabels[state.timeIndex] || (state.timeSteps > 1 ? `Step ${state.timeIndex + 1}` : '');
+            const label = shortTimeLabel(rawLabel, f.year);
+            document.getElementById('contextMain').textContent = state.diffBaseYear
+                ? `${f.year || '静态'} − ${state.diffBaseYear} 差值`
+                : `${f.year || '静态'}${label ? ' · ' + label : ''}`;
+            document.getElementById('contextSub').textContent = f.variable || state.variableKey || '';
+            const badges = [];
+            if (state.diffBaseYear) badges.push('差值模式');
+            else if (state.unifiedScale && state.unifiedRange) badges.push('统一色标');
+            badges.push(isCategoricalVar(state.variableKey) ? '离散分类' : (state.smooth ? '平滑' : '格点'));
+            const badgeEl = document.getElementById('contextBadge');
+            badgeEl.textContent = badges.join(' · ');
+            badgeEl.style.display = 'inline-block';
+        }
+
+        function syncTimeStepSelect() {
+            const sel = document.getElementById('timeStepSelect');
+            if (state.timeSteps > 1) {
+                sel.style.display = '';
+                const labels = state.timeLabels.length === state.timeSteps
+                    ? state.timeLabels
+                    : Array.from({ length: state.timeSteps }, (_, i) => `Step ${i + 1}`);
+                sel.innerHTML = labels.map((l, i) => `<option value="${i}">${escapeHtml(l)}</option>`).join('');
+                sel.value = String(Math.min(state.timeIndex, state.timeSteps - 1));
+            } else {
+                sel.style.display = 'none';
+                sel.innerHTML = '';
+            }
+        }
+
+        function syncTimelineUI() {
+            const n = state.seriesFiles.length;
+            const slider = document.getElementById('yearSlider');
+            const jump = document.getElementById('yearJumpSelect');
+            const f = currentSeriesFile();
+
+            const isStatic = !!f && f.year == null;
+            slider.style.display = isStatic ? 'none' : '';
+            document.getElementById('sliderWrap').style.display = isStatic ? 'none' : '';
+            document.getElementById('staticLabel').style.display = isStatic ? 'block' : 'none';
+            document.getElementById('yearRangeBlock').style.display = isStatic ? 'none' : 'block';
+            document.getElementById('yearJumpSelect').style.display = isStatic ? 'none' : '';
+            document.getElementById('speedSelect').style.display = isStatic ? 'none' : '';
+            document.getElementById('prevBtn').style.display = isStatic ? 'none' : '';
+            document.getElementById('nextBtn').style.display = isStatic ? 'none' : '';
+            document.getElementById('playBtn').style.display = isStatic ? 'none' : '';
+            document.getElementById('yearDisplay').style.display = isStatic ? 'none' : '';
+
+            slider.disabled = isStatic || n < 2;
+            document.getElementById('playBtn').disabled = isStatic || n < 2;
+            document.getElementById('prevBtn').disabled = isStatic || n < 2;
+            document.getElementById('nextBtn').disabled = isStatic || n < 2;
+            slider.max = String(Math.max(0, n - 1));
+            slider.value = String(state.seriesIndex);
+
+            const curYear = f?.year ?? null;
+            document.getElementById('yearDisplay').textContent = curYear != null ? curYear : (f ? '静态' : '--');
+            document.getElementById('sliderMinLabel').textContent = n ? (state.seriesFiles[0].year ?? '静态') : '-';
+            document.getElementById('sliderMaxLabel').textContent = n ? (state.seriesFiles[n - 1].year ?? '') : '-';
+
+            jump.disabled = n < 2;
+            jump.innerHTML = state.seriesFiles.map((sf, i) => `<option value="${i}">${sf.year != null ? sf.year + ' 年' : sf.name}</option>`).join('');
+            if (state.seriesIndex < n) jump.value = String(state.seriesIndex);
+
+            if (state.timeSteps > 0 && state.timeIndex >= state.timeSteps) state.timeIndex = 0;
+            syncTimeStepSelect();
+            updateContextChip();
+        }
+
+        function updateDiffYearOptions() {
+            const sel = document.getElementById('diffYearSelect');
+            const curYear = currentSeriesFile()?.year;
+            const years = state.allVariableFiles.filter(f => f.year != null && String(f.year) !== String(curYear)).map(f => f.year);
+            const prev = state.diffBaseYear;
+            sel.innerHTML = '<option value="">无对比（显示原始值）</option>' +
+                years.map(y => `<option value="${y}">基准 ${y} 年</option>`).join('');
+            if (prev && years.some(y => String(y) === String(prev))) {
+                sel.value = String(prev);
+            } else {
+                state.diffBaseYear = '';
+                sel.value = '';
+            }
+            sel.disabled = state.allVariableFiles.length < 2 || state.allVariableFiles[0].year == null;
+        }
+
+        function updateLegendFromData(data) {
+            if (!data?.data) return;
+            document.getElementById('legendCard').style.display = 'block';
+            const meta = data.metadata || {};
+            const d = data.data;
+            const units = meta.units && meta.units !== 'unknown' ? meta.units : '';
+            document.getElementById('legendTitle').textContent = `${meta.variable || state.variableKey || 'Value'}${units ? ' (' + units + ')' : ''}`;
+
+            const f = currentSeriesFile();
+            const timeLabel = shortTimeLabel(state.timeLabels[state.timeIndex] || '', f?.year);
+            document.getElementById('legendYear').textContent = state.diffBaseYear
+                ? `${f?.year} 减 ${state.diffBaseYear}`
+                : `${f?.year ?? '静态'}${timeLabel ? ' · ' + timeLabel : ''}`;
+            document.getElementById('legendMode').textContent = d.isCategorical ? '离散分类' : (state.unifiedScale && state.unifiedRange && !state.diffBaseYear ? '统一色标' : '自适应色标');
+
+            const contBox = document.getElementById('legendContinuous');
+            const catsBox = document.getElementById('legendCats');
+            if (d.isCategorical && Array.isArray(d.categories) && d.categories.length) {
+                contBox.style.display = 'none';
+                catsBox.style.display = 'grid';
+                catsBox.innerHTML = d.categories.slice(0, 24).map(c =>
+                    `<div class="legend-cat"><span class="swatch" style="background:${c.color}"></span><span>${formatVal(c.value, Number.isInteger(c.value) ? 0 : 1)}</span></div>`
+                ).join('');
+            } else {
+                catsBox.style.display = 'none';
+                contBox.style.display = 'block';
+                const stops = d.colorStops || ['#440154', '#fde725'];
+                document.getElementById('legendBar').style.background = `linear-gradient(90deg, ${stops.join(', ')})`;
+                const lo = Number(d.displayMin);
+                const hi = Number(d.displayMax);
+                const ticks = [];
+                for (let i = 0; i <= 4; i++) ticks.push(lo + (hi - lo) * i / 4);
+                const digits = Math.abs(hi - lo) < 2 ? 2 : (Math.abs(hi - lo) < 20 ? 1 : 0);
+                document.getElementById('legendTicks').innerHTML = ticks.map((v, i) =>
+                    i === 2 && state.diffBaseYear ? '<span style="font-weight:700;color:#fff;">0</span>' : `<span>${formatVal(v, digits)}</span>`
+                ).join('');
             }
 
-            // Group by directory (year)
-            const groups = {};
-            currentFiles.forEach(file => {
-                const dir = file.directory || 'unknown';
-                if (!groups[dir]) groups[dir] = [];
-                groups[dir].push(file);
-            });
+            const latStep = data.lat?.count > 1 ? Math.abs(data.lat.max - data.lat.min) / (data.lat.count - 1) : 0;
+            document.getElementById('legendFootLeft').textContent = `${data.lat?.count || '?'} × ${data.lon?.count || '?'}${latStep ? ' (' + latStep.toFixed(2) + '°)' : ''}`;
+            document.getElementById('legendFootRight').textContent = `均值 ${formatVal(d.mean)}`;
 
-            // Sort: year directories first (numeric), then others
-            const sortedDirs = Object.keys(groups).sort((a, b) => {
-                const aNum = parseInt(a), bNum = parseInt(b);
-                if (!isNaN(aNum) && !isNaN(bNum)) return aNum - bNum;
-                if (!isNaN(aNum)) return -1;
-                if (!isNaN(bNum)) return 1;
-                return a.localeCompare(b);
-            });
-
-            sortedDirs.forEach(dir => {
-                const dirFiles = groups[dir];
-                const fileCount = dirFiles.length;
-
-                // Directory group header
-                const groupDiv = document.createElement('div');
-                groupDiv.style.cssText = 'margin-bottom:4px;';
-
-                const header = document.createElement('div');
-                header.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:4px;background:rgba(74,158,255,0.06);cursor:pointer;margin-bottom:2px;';
-                header.innerHTML = `
-                    <span style="font-size:11px;font-weight:600;color:#9cc5ff;">${dir}/</span>
-                    <span style="font-size:9px;color:var(--text-secondary);">${fileCount} files</span>`;
-
-                const fileList = document.createElement('div');
-                fileList.style.cssText = 'padding-left:6px;display:none;';
-
-                header.addEventListener('click', () => {
-                    fileList.style.display = fileList.style.display === 'none' ? 'block' : 'none';
-                });
-
-                // Sort files by name
-                dirFiles.sort((a, b) => a.name.localeCompare(b.name)).forEach(file => {
-                    const item = document.createElement('div');
-                    item.className = 'file-item';
-                    item.dataset.filename = file.path;
-                    item.innerHTML = `
-                        <div class="file-name">${file.name.replace('.nc', '')}</div>
-                        <div class="file-meta"><span>${file.units}</span></div>`;
-                    item.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        selectedVariable = file.variableKey || file.variable || file.name.replace('.nc', '');
-                        selectFile(file);
-                    });
-                    fileList.appendChild(item);
-                });
-
-                groupDiv.appendChild(header);
-                groupDiv.appendChild(fileList);
-                container.appendChild(groupDiv);
-            });
+            document.getElementById('metaGrid').textContent = `${data.lat?.count || '?'} × ${data.lon?.count || '?'}`;
+            document.getElementById('metaUnits').textContent = units || '-';
+            document.getElementById('metaTimeDim').textContent = state.timeSteps > 1 ? `${state.timeSteps} 步` : '静态';
+            document.getElementById('metaMean').textContent = formatVal(d.mean);
         }
 
-        function updateYearSelector() {
-            const yearPanel = document.getElementById('yearPanel');
-            const yearStart = document.getElementById('yearStart');
-            const yearEnd = document.getElementById('yearEnd');
+        function sampleHoverBilinear(data, lat, lon) {
+            const lats = data?.lat?.values, lons = data?.lon?.values, vals = data?.data?.values;
+            if (!lats?.length || !lons?.length || !vals?.length) return null;
+            if (data.data?.isCategorical) {
+                let bestLat = 0, bestLon = 0;
+                for (let i = 0; i < lats.length; i++) if (Math.abs(lats[i] - lat) < Math.abs(lats[bestLat] - lat)) bestLat = i;
+                for (let j = 0; j < lons.length; j++) if (Math.abs(lons[j] - lon) < Math.abs(lons[bestLon] - lon)) bestLon = j;
+                return vals[bestLat]?.[bestLon] ?? null;
+            }
+            let j0 = 0;
+            while (j0 < lons.length - 1 && lons[j0 + 1] < lon) j0++;
+            if (lon < lons[0] || lon > lons[lons.length - 1]) return null;
+            const j1 = Math.min(j0 + 1, lons.length - 1);
+            const tx = lons[j1] === lons[j0] ? 0 : (lon - lons[j0]) / (lons[j1] - lons[j0]);
 
-            availableYears = currentFiles
-                .filter(f => f.year)
-                .map(f => f.year)
-                .sort((a, b) => a - b);
+            const latAsc = lats[0] <= lats[lats.length - 1];
+            if ((latAsc && (lat < lats[0] || lat > lats[lats.length - 1])) || (!latAsc && (lat > lats[0] || lat < lats[lats.length - 1]))) return null;
+            let i0 = 0;
+            while (i0 < lats.length - 1 && (latAsc ? lats[i0 + 1] < lat : lats[i0 + 1] > lat)) i0++;
+            const i1 = Math.min(i0 + 1, lats.length - 1);
+            const ty = lats[i1] === lats[i0] ? 0 : (lat - lats[i0]) / (lats[i1] - lats[i0]);
 
-            // 去重
-            availableYears = [...new Set(availableYears)];
+            const v00 = vals[i0]?.[j0], v01 = vals[i0]?.[j1], v10 = vals[i1]?.[j0], v11 = vals[i1]?.[j1];
+            const pts = [[v00, (1 - tx) * (1 - ty)], [v01, tx * (1 - ty)], [v10, (1 - tx) * ty], [v11, tx * ty]].filter(p => p[0] != null && Number.isFinite(p[0]));
+            if (!pts.length) return null;
+            const wsum = pts.reduce((s, p) => s + p[1], 0);
+            return wsum > 1e-9 ? pts.reduce((s, p) => s + p[0] * p[1], 0) / wsum : null;
+        }
 
-            if (availableYears.length === 0) {
-                yearPanel.style.display = 'none';
+        function isInDataBounds(lngLat) {
+            const b = state.currentData?.bounds;
+            if (b?.lat && b?.lon) return lngLat.lng >= b.lon.min && lngLat.lng <= b.lon.max && lngLat.lat >= b.lat.min && lngLat.lat <= b.lat.max;
+            if (!state.dataBounds) return false;
+            const [[minLon, minLat], [maxLon, maxLat]] = state.dataBounds;
+            return lngLat.lng >= minLon && lngLat.lng <= maxLon && lngLat.lat >= minLat && lngLat.lat <= maxLat;
+        }
+
+        function onMapHover(e) {
+            map.getCanvas().style.cursor = state.selectedFile ? 'crosshair' : '';
+            const tip = document.getElementById('hoverTip');
+            if (!state.currentData || !isInDataBounds(e.lngLat)) {
+                tip.style.display = 'none';
                 return;
             }
-
-            yearPanel.style.display = 'block';
-            yearStart.innerHTML = '<option value="">Start Year</option>';
-            yearEnd.innerHTML = '<option value="">End Year</option>';
-
-            availableYears.forEach(year => {
-                yearStart.innerHTML += `<option value="${year}">${year}</option>`;
-                yearEnd.innerHTML += `<option value="${year}">${year}</option>`;
-            });
-
-            yearStart.value = availableYears[0];
-            yearEnd.value = availableYears[availableYears.length - 1];
+            const v = sampleHoverBilinear(state.currentData, e.lngLat.lat, e.lngLat.lng);
+            if (v == null) {
+                tip.style.display = 'none';
+                return;
+            }
+            const units = state.currentData.metadata?.units || '';
+            tip.textContent = `${formatVal(v)}${units && units !== 'unknown' ? ' ' + units : ''}`;
+            const wrap = document.getElementById('mapWrap').getBoundingClientRect();
+            let x = e.point.x + 14, y = e.point.y + 14;
+            if (x + 130 > wrap.width) x = e.point.x - 135;
+            if (y + 34 > wrap.height) y = e.point.y - 34;
+            tip.style.left = `${x}px`;
+            tip.style.top = `${y}px`;
+            tip.style.display = 'block';
         }
 
-        async function loadDataForYearRange() {
-            const yearStartVal = parseInt(document.getElementById('yearStart').value);
-            const yearEndVal = parseInt(document.getElementById('yearEnd').value);
+        async function onMapClick(e) {
+            document.getElementById('hoverTip').style.display = 'none';
+            if (!state.selectedFile || !isInDataBounds(e.lngLat)) return;
+            placeMarkerAt(e.lngLat.lng, e.lngLat.lat);
+            if (!state.diffBaseYear) {
+                state.chartMode = 'point';
+                syncChartTabs();
+            }
+        }
 
-            if (!yearStartVal || !yearEndVal || !selectedFilePath) return;
+        async function placeMarkerAt(lng, lat, reuseExisting = false) {
+            const f = currentSeriesFile();
+            if (!f) return;
+            if (!state.pointMarker || !reuseExisting) {
+                if (state.pointMarker) state.pointMarker.remove();
+                state.pointMarker = new maplibregl.Marker({ color: '#38bdf8', draggable: true })
+                    .setLngLat([lng, lat])
+                    .addTo(map);
+                state.pointMarker.on('dragend', () => {
+                    const pos = state.pointMarker.getLngLat();
+                    state.pointLngLat = { lng: pos.lng, lat: pos.lat };
+                    onMarkerMovedOrClicked();
+                });
+            } else {
+                state.pointMarker.setLngLat([lng, lat]);
+            }
+            state.pointLngLat = { lng, lat };
+            await onMarkerMovedOrClicked();
+        }
 
-            const startYear = Math.min(yearStartVal, yearEndVal);
-            const endYear = Math.max(yearStartVal, yearEndVal);
-            const yearsToLoad = availableYears.filter(y => y >= startYear && y <= endYear);
-
-            if (yearsToLoad.length === 0) return;
-
-            yearAverages = {};
-
-            const selectedFile = currentFiles.find(f => f.path === selectedFilePath);
-            const variableKey = selectedFile?.variableKey || selectedFile?.name;
-            const matchingFiles = yearsToLoad
-                .map(y => currentFiles.find(f => f.year === y && (f.variableKey || f.name) === variableKey))
-                .filter(Boolean);
-
-            if (matchingFiles.length === 0) return;
-
-            const firstFile = matchingFiles[0];
-            showLoading(true, `Loading ${firstFile.name}...`);
+        async function refreshPointPopup() {
+            if (!state.pointLngLat) return;
+            const f = currentSeriesFile();
+            if (!f) return;
+            const { lng, lat } = state.pointLngLat;
+            const timeLabel = state.timeLabels[state.timeIndex] || '';
             try {
-                const data = await fetchGridData(firstFile.path);
-                currentData = data;
-                yearAverages[firstFile.year] = data.data?.mean ?? averageRasterValues(data.data?.values);
-                renderDataGrid(data);
-                updateLegend(data);
-                document.getElementById('infoPanel').classList.add('visible');
-            } catch (e) {
-                console.error('Error:', e);
-                alert('Failed to load data');
+                const pt = await fetchJson('/point', { filename: f.path, lat, lon: lng, time_index: state.timeIndex });
+                const units = pt.metadata?.units || '';
+                const html = `<div class="popup-head">${escapeHtml(pt.metadata?.variable || state.variableKey)}${timeLabel ? ' · ' + escapeHtml(timeLabel) : ''}</div>
+                    <div class="popup-val">${pt.value != null ? formatVal(pt.value, Math.abs(pt.value) >= 100 ? 1 : 2) : '无数据'}<small>${escapeHtml(units)}</small></div>
+                    <div class="popup-meta">网格 ${pt.nearest.lat.toFixed(2)}°, ${pt.nearest.lon.toFixed(2)}°</div>`;
+                if (!rasterPopup) rasterPopup = new maplibregl.Popup({ closeButton: true, closeOnClick: false, offset: 28 });
+                rasterPopup.setLngLat([lng, lat]).setHTML(html).addTo(map);
+            } catch (err) {
+                console.warn('point query failed', err);
             }
-            showLoading(false);
+        }
 
-            for (const f of matchingFiles.slice(1)) {
-                try {
-                    const stats = await fetchStats(f.path);
-                    yearAverages[f.year] = stats.stats?.mean ?? null;
-                } catch (e) {
-                    console.error('Error loading year', f.year, e);
-                }
+        async function onMarkerMovedOrClicked() {
+            await refreshPointPopup();
+            loadPointSeries();
+        }
+
+        async function loadFrameMeta({ fit = false } = {}) {
+            const f = currentSeriesFile();
+            if (!f) return;
+            state.frameMetaSeq = (state.frameMetaSeq || 0) + 1;
+            const mySeq = state.frameMetaSeq;
+            const { vmin, vmax } = getEffectiveVminVmax();
+            const params = {
+                time_index: state.timeIndex,
+                palette: state.diffBaseYear ? 'diverging' : state.palette,
+                max_points: 60000,
+                diff_file: getDiffFilePath() || undefined
+            };
+            if (vmin != null && vmax != null && !state.diffBaseYear) { params.vmin = vmin; params.vmax = vmax; }
+            try {
+                const data = await fetchJson(`/data/${encodeURIComponent(f.path)}`, params);
+                if (mySeq !== state.frameMetaSeq) return;
+                state.currentData = data;
+                state.timeSteps = data.metadata?.timeSteps || f.timeSteps || 0;
+                state.timeLabels = data.metadata?.timeLabels || f.timeLabels || [];
+                if (state.timeSteps > 0 && state.timeIndex >= state.timeSteps) state.timeIndex = 0;
+                state.dataBounds = getDataBounds(data);
+                if (fit) fitToDataBounds(650);
+                updateLegendFromData(data);
+                updateContextChip();
+                syncTimeStepSelect();
+                syncSmoothButtons();
+            } catch (err) {
+                console.error('loadFrameMeta failed', err);
             }
+        }
 
+        async function showFrame({ fit = false } = {}) {
+            const f = currentSeriesFile();
+            if (!f) return;
+            state.selectedFile = f;
+            document.getElementById('downloadBtn').disabled = false;
+            
+            
+            document.querySelectorAll('.file-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.filename === f.path);
+            });
+
+            syncTimelineUI();
+            updateDiffYearOptions();
+            renderRasterFrame();
+            loadFrameMeta({ fit });
+            if (state.pointMarker) refreshPointPopup();
             updateChart();
         }
 
-        function updateLegend(data) {
-            const legend = document.getElementById('legend');
-            legend.style.display = 'block';
-            const displayMin = data.data?.displayMin ?? data.data?.min ?? 0;
-            const displayMax = data.data?.displayMax ?? data.data?.max ?? 100;
-            const legendColors = data.data?.colorStops || DEFAULT_COLORS;
-            document.getElementById('legendGradient').style.background = `linear-gradient(90deg, ${legendColors.join(', ')})`;
-            const { metadata } = data;
-            document.getElementById('legendMin').textContent = displayMin.toFixed(1);
-            document.getElementById('legendMax').textContent = displayMax.toFixed(1);
-            document.getElementById('statPoints').textContent = (data.data.shape?.[0] || 0) * (data.data.shape?.[1] || 0);
-            document.getElementById('statLat').textContent = `${(data.lat?.min || 0).toFixed(0)}~${(data.lat?.max || 0).toFixed(0)}`;
-            document.getElementById('statLon').textContent = `${(data.lon?.min || 0).toFixed(0)}~${(data.lon?.max || 0).toFixed(0)}`;
-            document.getElementById('legendVariable').textContent = metadata?.variable || selectedVariable || 'Value';
-            document.getElementById('infoFilename').textContent = selectedFilePath || '-';
-            document.getElementById('infoUnits').textContent = metadata?.units || '-';
+        function selectYearIndex(index, { autoplayStep = false } = {}) {
+            if (!state.seriesFiles.length) return;
+            const n = state.seriesFiles.length;
+            state.seriesIndex = Math.max(0, Math.min(n - 1, index));
+            showFrame({ fit: false });
+            if (!autoplayStep && state.playing) stopPlayback();
         }
 
-        function updateChart() {
-            const chartEmpty = document.getElementById('chartEmpty');
-            const chartCanvas = document.getElementById('timeSeriesChart');
-            const chartSubtitle = document.getElementById('chartSubtitle');
+        function togglePlayback() {
+            if (state.playing) stopPlayback();
+            else startPlayback();
+        }
 
-            const years = Object.keys(yearAverages).sort((a, b) => a - b);
+        function startPlayback() {
+            if (state.seriesFiles.length < 2) return;
+            state.playing = true;
+            document.getElementById('playBtn').textContent = '❚❚';
+            const tick = () => {
+                if (!state.playing) return;
+                const next = (state.seriesIndex + 1) % state.seriesFiles.length;
+                state.seriesIndex = next;
+                showFrame({ fit: false });
+                state.playTimer = setTimeout(tick, playIntervalMs);
+            };
+            state.playTimer = setTimeout(tick, playIntervalMs);
+        }
 
-            if (years.length < 2) {
-                chartEmpty.style.display = 'flex';
-                chartCanvas.style.display = 'none';
-                chartSubtitle.textContent = '--';
+        function stopPlayback() {
+            state.playing = false;
+            if (state.playTimer) { clearTimeout(state.playTimer); state.playTimer = null; }
+            document.getElementById('playBtn').textContent = '▶';
+        }
+
+        async function loadTimeseriesStats() {
+            const seq = ++state.timeseriesSeq;
+            const vk = state.variableKey;
+            state.yearAverages = {};
+            state.unifiedRange = null;
+            if (!vk) return;
+
+            const startVal = document.getElementById('yearStart').value;
+            const endVal = document.getElementById('yearEnd').value;
+            const isStatic = state.allVariableFiles[0]?.year == null;
+            if (isStatic) {
+                updateChart();
                 return;
             }
 
-            chartEmpty.style.display = 'none';
-            chartCanvas.style.display = 'block';
-            chartSubtitle.textContent = `${selectedVariable || 'Data'} Change`;
+            try {
+                const ts = await fetchJson('/timeseries', {
+                    variable_key: vk,
+                    time_index: state.timeIndex,
+                    start_year: startVal || undefined,
+                    end_year: endVal || undefined
+                });
+                if (seq !== state.timeseriesSeq) return;
+                state.unifiedRange = ts.unified;
+                ts.points.forEach(p => {
+                    state.yearAverages[p.year] = p.mean;
+                    state.yearRanges[p.year] = { displayMin: p.displayMin, displayMax: p.displayMax };
+                });
+                if (state.unifiedScale && !state.diffBaseYear) {
+                    renderRasterFrame();
+                    loadFrameMeta();
+                }
+                updateChart();
+            } catch (err) {
+                console.warn('timeseries failed', err);
+            }
+        }
 
-            const values = years.map(y => yearAverages[y]);
+        async function loadPointSeries() {
+            const seq = ++state.pointSeriesSeq;
+            if (!state.pointLngLat || !state.variableKey) return;
+            try {
+                const res = await fetchJson('/point_series', {
+                    variable_key: state.variableKey,
+                    lat: state.pointLngLat.lat,
+                    lon: state.pointLngLat.lng,
+                    time_index: state.timeIndex
+                });
+                if (seq !== state.pointSeriesSeq) return;
+                state.pointSeries = res.points || [];
+                updateChart();
+            } catch (err) {
+                console.warn('point_series failed', err);
+            }
+        }
 
-            if (timeSeriesChart) timeSeriesChart.destroy();
-            timeSeriesChart = new Chart(chartCanvas, {
+        function syncChartTabs() {
+            document.getElementById('tabPoint').classList.toggle('active', state.chartMode === 'point');
+            document.getElementById('tabGlobal').classList.toggle('active', state.chartMode === 'global');
+            updateChart();
+        }
+
+        function updateChart() {
+            if (typeof Chart === 'undefined') return;
+            const canvas = document.getElementById('timeSeriesChart');
+            const subtitle = document.getElementById('chartSubtitle');
+            const curUnits = state.currentData?.metadata?.variableKey === state.variableKey ? state.currentData?.metadata?.units : null;
+            const units = curUnits || state.selectedFile?.units || '';
+            const timeLabel = state.timeLabels[state.timeIndex] || '';
+
+            let labels = [], values = [], colors = [], radii = [], yearKeys = [];
+            let emptyMsg = '';
+            const isStaticVar = state.selectedFile != null && state.selectedFile.year == null;
+            document.getElementById('chartHint').style.display = isStaticVar ? 'none' : '';
+            if (isStaticVar) {
+                emptyMsg = '静态变量（无年份维）<br>点击地图弹窗可直接查看精确格点值';
+                subtitle.textContent = `静态图层${units ? ' · ' + units : ''}`;
+            } else if (state.chartMode === 'point') {
+                const pts = state.pointSeries;
+                if (!pts.length) {
+                    emptyMsg = state.pointLngLat ? '正在加载点位序列…' : '点击地图放置图钉<br>查看该位置的逐年变化曲线';
+                    subtitle.textContent = `点位时间序列${units ? ' · ' + units : ''}`;
+                } else {
+                    const stLabel = shortTimeLabel(timeLabel, state.pointSeries[0]?.year);
+                    subtitle.textContent = `点位 (${state.pointLngLat.lat.toFixed(2)}°, ${state.pointLngLat.lng.toFixed(2)}°)${stLabel ? ' · ' + stLabel : ''}${units ? ' · ' + units : ''}`;
+                }
+                pts.forEach(p => {
+                    labels.push(String(p.year));
+                    values.push(p.value);
+                    yearKeys.push(p.year);
+                });
+            } else {
+                const years = Object.keys(state.yearAverages).map(Number).sort((a, b) => a - b);
+                const meanLabel = isCategoricalVar(state.variableKey) ? '全球平均' : (/lai/i.test(state.variableKey || '') ? '陆面平均' : '全球平均');
+                if (!years.length) emptyMsg = '正在计算平均序列…';
+                subtitle.textContent = years.length
+                    ? `${meanLabel}${shortTimeLabel(timeLabel, years[0]) ? ' · ' + shortTimeLabel(timeLabel, years[0]) : ''}${units ? ' · ' + units : ''}`
+                    : '平均序列';
+                years.forEach(y => {
+                    labels.push(String(y));
+                    values.push(state.yearAverages[y]);
+                    yearKeys.push(y);
+                });
+            }
+            const overlay = document.getElementById('chartEmptyOverlay');
+            overlay.style.display = emptyMsg ? 'flex' : 'none';
+            canvas.style.visibility = emptyMsg ? 'hidden' : 'visible';
+            overlay.innerHTML = emptyMsg;
+
+            const activeYear = currentSeriesFile()?.year;
+            colors = yearKeys.map(y => y === activeYear ? '#fbbf24' : '#4a9eff');
+            radii = yearKeys.map(y => y === activeYear ? 5 : 2.2);
+
+            if (chart) chart.destroy();
+            chart = new Chart(canvas, {
                 type: 'line',
                 data: {
-                    labels: years,
+                    labels,
                     datasets: [{
+                        label: state.variableKey || '',
                         data: values,
                         borderColor: '#4a9eff',
-                        backgroundColor: 'rgba(74, 158, 255, 0.1)',
+                        backgroundColor: 'rgba(74, 158, 255, 0.12)',
                         fill: true,
-                        tension: 0.3,
-                        pointRadius: 3,
-                        pointBackgroundColor: '#4a9eff'
+                        tension: 0.28,
+                        borderWidth: 1.8,
+                        pointRadius: radii,
+                        pointBackgroundColor: colors,
+                        pointBorderColor: colors,
+                        pointHoverRadius: 6
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
+                    animation: false,
+                    layout: { padding: { top: 6, right: 4 } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(11,20,34,0.95)',
+                            borderColor: 'rgba(148,184,228,0.3)',
+                            borderWidth: 1,
+                            titleFont: { size: 11 },
+                            bodyFont: { size: 11 },
+                            callbacks: {
+                                label: (ctx) => `${formatVal(ctx.parsed.y)} ${units}（点击跳转）`
+                            }
+                        }
+                    },
                     scales: {
-                        x: { grid: { color: 'rgba(48, 54, 61, 0.5)' }, ticks: { color: '#8b949e', font: { size: 9 } } },
-                        y: { grid: { color: 'rgba(48, 54, 61, 0.5)' }, ticks: { color: '#8b949e', font: { size: 9 } } }
+                        x: { grid: { color: 'rgba(148,184,228,0.06)' }, ticks: { color: '#8ea3bd', font: { size: 9 }, maxTicksLimit: 8, maxRotation: 0 } },
+                        y: { grid: { color: 'rgba(148,184,228,0.08)' }, ticks: { color: '#8ea3bd', font: { size: 9 }, maxTicksLimit: 5 } }
+                    },
+                    onClick: (evt, elements) => {
+                        if (!elements.length || !yearKeys.length) return;
+                        const idx = elements[0].index;
+                        const targetYear = yearKeys[idx];
+                        const sIdx = state.seriesFiles.findIndex(sf => sf.year === targetYear);
+                        if (sIdx >= 0) setTimeout(() => selectYearIndex(sIdx), 0);
                     }
                 }
             });
         }
 
-        function showLoading(show, text = 'Loading...') {
-            document.getElementById('loadingText').textContent = text;
-            document.getElementById('loadingOverlay').classList.toggle('active', show);
-        }
-
-        async function selectFile(file) {
-            selectedFilePath = file.path;
-            document.querySelectorAll('.file-item').forEach(item => {
-                item.classList.toggle('active', item.dataset.filename === file.path);
+        function buildVariableOptions() {
+            const mapByKey = new Map();
+            state.files.forEach(f => {
+                const vk = f.variableKey || f.name;
+                if (!mapByKey.has(vk)) mapByKey.set(vk, []);
+                mapByKey.get(vk).push(f);
             });
-            // Auto-expand parent directory group
-            const activeItem = document.querySelector(`.file-item[data-filename="${file.path}"]`);
-            if (activeItem) {
-                const parentList = activeItem.closest('div');
-                if (parentList && parentList.style.display === 'none') {
-                    parentList.style.display = 'block';
-                }
-                activeItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-            document.getElementById('downloadPanel').style.display = 'block';
-            document.getElementById('viewMapBtn').disabled = false;
-            document.getElementById('directDownloadBtn').disabled = false;
-            document.getElementById('downloadBtn').disabled = false;
+            state.variables = Array.from(mapByKey.entries()).map(([vk, list]) => ({
+                key: vk,
+                category: list[0].category || 'unknown',
+                units: list[0].units || '',
+                count: list.length
+            }));
 
-            document.getElementById('infoFilename').textContent = file.name;
-            document.getElementById('infoUnits').textContent = file.units || '-';
+            const select = document.getElementById('variableSelect');
+            const byCat = {};
+            state.variables.forEach(v => {
+                const label = CATEGORY_LABELS[v.category] || v.category || '其他';
+                (byCat[label] = byCat[label] || []).push(v);
+            });
+            let html = '';
+            Object.keys(byCat).sort().forEach(catLabel => {
+                html += `<optgroup label="${escapeHtml(catLabel)}">`;
+                byCat[catLabel].forEach(v => {
+                    const pretty = v.key.replace(/_/g, ' ');
+                    const unitTxt = v.units && v.units !== 'unknown' ? ` (${v.units})` : '';
+                    html += `<option value="${escapeHtml(v.key)}">${escapeHtml(pretty)}${escapeHtml(unitTxt)} · ${v.count}文件</option>`;
+                });
+                html += '</optgroup>';
+            });
+            select.innerHTML = html;
+            document.getElementById('fileCountBadge').textContent = `${state.files.length} 文件 / ${state.variables.length} 变量`;
+        }
 
-            if (file.year) {
-                await loadDataForYearRange();
-            } else {
-                // 无年份的静态文件直接加载渲染
-                showLoading(true, 'Loading ' + file.name + '...');
-                try {
-                    const data = await fetchGridData(file.path);
-                    currentData = data;
-                    renderDataGrid(data);
-                    updateLegend(data);
-                    document.getElementById('infoPanel').classList.add('visible');
-                } catch (e) {
-                    console.error('Error:', e);
-                    alert('Failed to load data');
-                }
-                showLoading(false);
-                yearAverages = {};
-                updateChart();
+        function buildFileBrowser() {
+            const container = document.getElementById('fileList');
+            container.innerHTML = '';
+            const groups = {};
+            state.files.forEach(f => {
+                const d = f.directory || 'other';
+                (groups[d] = groups[d] || []).push(f);
+            });
+            const dirs = Object.keys(groups).sort((a, b) => (parseInt(a) || 0) - (parseInt(b) || 0));
+            document.getElementById('dirCountLabel').textContent = `${dirs.length} 个目录`;
+
+            dirs.forEach(dir => {
+                const wrap = document.createElement('div');
+                wrap.style.marginBottom = '4px';
+                const head = document.createElement('div');
+                head.style.cssText = 'display:flex;justify-content:space-between;padding:5px 7px;border-radius:5px;background:rgba(74,158,255,0.07);cursor:pointer;font-size:11px;color:#9cc5ff;';
+                head.innerHTML = `<span>${escapeHtml(dir)}/</span><span style="color:var(--muted);font-size:10px;">${groups[dir].length} 个</span>`;
+                const list = document.createElement('div');
+                list.style.cssText = 'padding-left:6px;display:none;margin-top:2px;';
+                groups[dir].forEach(f => {
+                    const item = document.createElement('div');
+                    item.className = 'file-item';
+                    item.dataset.filename = f.path;
+                    item.innerHTML = `<div class="file-name">${escapeHtml(f.name.replace('.nc', ''))}</div><div class="file-meta">${escapeHtml(f.units || '')}</div>`;
+                    item.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        selectVariable(f.variableKey || f.name, { preferYear: f.year });
+                    });
+                    list.appendChild(item);
+                });
+                head.addEventListener('click', () => { list.style.display = list.style.display === 'none' ? 'block' : 'none'; });
+                wrap.appendChild(head);
+                wrap.appendChild(list);
+                container.appendChild(wrap);
+            });
+        }
+
+        function populateYearRangeOptions(allYears, preferredStart, preferredEnd) {
+            const ys = document.getElementById('yearStart');
+            const ye = document.getElementById('yearEnd');
+            ys.innerHTML = allYears.map(y => `<option value="${y}">${y}</option>`).join('');
+            ye.innerHTML = allYears.map(y => `<option value="${y}">${y}</option>`).join('');
+            if (allYears.length) {
+                ys.value = String(preferredStart ?? allYears[0]);
+                ye.value = String(preferredEnd ?? allYears[allYears.length - 1]);
             }
         }
 
-        function showError(msg) {
-            document.getElementById('fileList').innerHTML =
-                `<div style="color: var(--accent); font-size: 11px; padding: 8px;">${msg}</div>`;
+        async function selectVariable(vk, { preferYear = null } = {}) {
+            stopPlayback();
+            state.variableKey = vk;
+            state.currentData = null;
+            document.getElementById('hoverTip').style.display = 'none';
+            document.getElementById('variableSelect').value = vk;
+            syncSmoothButtons();
+            const isStaticTarget = state.files.find(f => (f.variableKey || f.name) === vk && f.year == null) != null
+                && state.files.filter(f => (f.variableKey || f.name) === vk).every(f => f.year == null);
+            const card = document.getElementById('analysisCard');
+            if (isStaticTarget) {
+                if (!card.classList.contains('collapsed')) {
+                    card.classList.add('collapsed');
+                    document.getElementById('collapseChartBtn').textContent = '+';
+                    state.autoCollapsedChart = true;
+                }
+            } else if (state.autoCollapsedChart) {
+                card.classList.remove('collapsed');
+                document.getElementById('collapseChartBtn').textContent = '−';
+                state.autoCollapsedChart = false;
+            }
+            state.allVariableFiles = state.files
+                .filter(f => (f.variableKey || f.name) === vk)
+                .sort((a, b) => (a.year || 0) - (b.year || 0));
+
+            const allYears = [...new Set(state.allVariableFiles.map(f => f.year).filter(Boolean))].sort((a, b) => a - b);
+            const startSelect = document.getElementById('yearStart');
+            const endSelect = document.getElementById('yearEnd');
+            const prevStart = Number(startSelect.value), prevEnd = Number(endSelect.value);
+            const keepRange = allYears.some(y => y === prevStart) && allYears.some(y => y === prevEnd);
+            populateYearRangeOptions(allYears, keepRange ? prevStart : allYears[0], keepRange ? prevEnd : allYears[allYears.length - 1]);
+
+            rebuildSeriesFiles(preferYear);
+            state.timeSteps = state.allVariableFiles[0]?.timeSteps || 0;
+            state.timeLabels = state.allVariableFiles[0]?.timeLabels || [];
+            const monthLabels = state.timeLabels;
+            const julIndex = monthLabels.indexOf('Jul');
+            state.timeIndex = julIndex >= 0 ? julIndex : 0;
+            state.pointSeries = [];
+            state.pointLngLat = null;
+            if (state.pointMarker) { state.pointMarker.remove(); state.pointMarker = null; }
+            if (rasterPopup) { rasterPopup.remove(); rasterPopup = null; }
+
+            await showFrame({ fit: true });
+            loadTimeseriesStats();
+            if (state.pointLngLat) loadPointSeries();
+        }
+
+        function rebuildSeriesFiles(preferYear = null) {
+            const sVal = Number(document.getElementById('yearStart').value);
+            const eVal = Number(document.getElementById('yearEnd').value);
+            const minY = Math.min(sVal, eVal), maxY = Math.max(sVal, eVal);
+            state.seriesFiles = state.allVariableFiles.filter(f => f.year == null || (f.year >= minY && f.year <= maxY));
+            if (!state.seriesFiles.length) state.seriesFiles = state.allVariableFiles.slice();
+
+            let idx = 0;
+            if (preferYear != null) {
+                const found = state.seriesFiles.findIndex(f => f.year === preferYear);
+                if (found >= 0) idx = found;
+            }
+            state.seriesIndex = idx;
+        }
+
+        function setupUIEvents() {
+            document.getElementById('sidebarToggle').addEventListener('click', () => {
+                document.body.classList.toggle('sidebar-collapsed');
+                setTimeout(() => map?.resize(), 270);
+            });
+            document.getElementById('presentationBtn').addEventListener('click', () => {
+                document.body.classList.add('presentation-mode');
+                setTimeout(() => map?.resize(), 60);
+            });
+            document.getElementById('exitPresentationBtn').addEventListener('click', () => {
+                document.body.classList.remove('presentation-mode');
+                setTimeout(() => map?.resize(), 60);
+            });
+            document.getElementById('resetViewBtn').addEventListener('click', () => {
+                fitToDataBounds(500);
+            });
+
+            document.getElementById('variableSelect').addEventListener('change', (e) => selectVariable(e.target.value));
+
+            const onYearRangeChange = () => {
+                const curYear = currentSeriesFile()?.year;
+                rebuildSeriesFiles(curYear);
+                state.diffBaseYear = '';
+                document.getElementById('diffYearSelect').value = '';
+                showFrame({ fit: false });
+                loadTimeseriesStats();
+                if (state.pointLngLat) loadPointSeries();
+            };
+            document.getElementById('yearStart').addEventListener('change', onYearRangeChange);
+            document.getElementById('yearEnd').addEventListener('change', onYearRangeChange);
+
+            document.getElementById('smoothBtn').addEventListener('click', () => {
+                state.smooth = true;
+                document.getElementById('smoothBtn').classList.add('active');
+                document.getElementById('nearestBtn').classList.remove('active');
+                renderRasterFrame();
+            });
+            document.getElementById('nearestBtn').addEventListener('click', () => {
+                state.smooth = false;
+                document.getElementById('nearestBtn').classList.add('active');
+                document.getElementById('smoothBtn').classList.remove('active');
+                renderRasterFrame();
+            });
+
+            document.getElementById('paletteSelect').addEventListener('change', (e) => {
+                state.palette = e.target.value;
+                renderRasterFrame();
+                loadFrameMeta();
+            });
+
+            document.getElementById('opacitySlider').addEventListener('input', (e) => {
+                state.opacity = Number(e.target.value) / 100;
+                document.getElementById('opacityLabel').textContent = `${e.target.value}%`;
+                updateRasterStyleOnly();
+            });
+
+            document.getElementById('gridLinesToggle').addEventListener('change', (e) => { state.gridLines = e.target.checked; renderRasterFrame(); });
+            document.getElementById('landToggle').addEventListener('change', (e) => {
+                state.land = e.target.checked;
+                if (map.getLayer('land-fill')) map.setLayoutProperty('land-fill', 'visibility', state.land ? 'visible' : 'none');
+            });
+            document.getElementById('borderToggle').addEventListener('change', (e) => {
+                state.borders = e.target.checked;
+                if (map.getLayer('borders-line')) map.setLayoutProperty('borders-line', 'visibility', state.borders ? 'visible' : 'none');
+            });
+            document.getElementById('graticuleToggle').addEventListener('change', (e) => {
+                state.graticule = e.target.checked;
+                if (map.getLayer('graticule-line')) map.setLayoutProperty('graticule-line', 'visibility', state.graticule ? 'visible' : 'none');
+            });
+
+            document.getElementById('unifiedScaleToggle').addEventListener('change', (e) => {
+                state.unifiedScale = e.target.checked;
+                renderRasterFrame();
+                loadFrameMeta();
+            });
+
+            document.getElementById('diffYearSelect').addEventListener('change', (e) => {
+                state.diffBaseYear = e.target.value;
+                document.getElementById('paletteSelect').disabled = !!state.diffBaseYear;
+                renderRasterFrame();
+                loadFrameMeta();
+                updateContextChip();
+            });
+
+            document.getElementById('playBtn').addEventListener('click', togglePlayback);
+            document.getElementById('prevBtn').addEventListener('click', () => selectYearIndex(state.seriesIndex - 1));
+            document.getElementById('nextBtn').addEventListener('click', () => selectYearIndex(state.seriesIndex + 1));
+            document.getElementById('yearSlider').addEventListener('input', (e) => selectYearIndex(Number(e.target.value)));
+            document.getElementById('yearJumpSelect').addEventListener('change', (e) => selectYearIndex(Number(e.target.value)));
+
+            document.getElementById('timeStepSelect').addEventListener('change', (e) => {
+                state.timeIndex = Number(e.target.value);
+                showFrame({ fit: false });
+                loadTimeseriesStats();
+                if (state.pointLngLat) loadPointSeries();
+            });
+
+            document.getElementById('speedSelect').addEventListener('change', (e) => {
+                playIntervalMs = Number(e.target.value);
+                if (state.playing) { stopPlayback(); startPlayback(); }
+            });
+
+            document.getElementById('tabPoint').addEventListener('click', () => { state.chartMode = 'point'; syncChartTabs(); if (state.pointLngLat) loadPointSeries(); });
+            document.getElementById('tabGlobal').addEventListener('click', () => { state.chartMode = 'global'; syncChartTabs(); });
+            document.getElementById('collapseChartBtn').addEventListener('click', () => {
+                state.autoCollapsedChart = false;
+                const card = document.getElementById('analysisCard');
+                card.classList.toggle('collapsed');
+                document.getElementById('collapseChartBtn').textContent = card.classList.contains('collapsed') ? '+' : '−';
+            });
+
+            document.getElementById('downloadBtn').addEventListener('click', () => { if (state.selectedFile) downloadFile(state.selectedFile.path); });
+            
+
+            if (window.innerWidth < 1100) {
+                document.getElementById('analysisCard').classList.add('collapsed');
+                document.getElementById('collapseChartBtn').textContent = '+';
+            }
         }
 
         async function init() {
             initMap();
+            setupUIEvents();
 
             if (!CONFIG.dataset) {
-                showError('No dataset specified. Add ?dataset=ID to the URL.');
+                document.getElementById('fileList').innerHTML = '<div style="padding:8px;color:#fca5a5;">请在 URL 中添加 ?dataset=ID</div>';
+                document.getElementById('contextMain').textContent = '未指定数据集';
                 return;
             }
 
-            // Load file list first (can happen in parallel with map init)
             try {
-                const result = await fetchFiles();
-                currentFiles = result.files || [];
-                if (currentFiles.length === 0) {
-                    showError(`Dataset "${CONFIG.dataset}" has no NC files.`);
+                const result = await fetchJson('/files');
+                state.files = result.files || [];
+                if (!state.files.length) {
+                    showError(`数据集 "${CONFIG.dataset}" 下没有可读取的 NC 文件`);
                     return;
                 }
                 const resolvedName = result.resolved || CONFIG.dataset;
-                document.getElementById('headerTitle').textContent =
-                    resolvedName.replace(/-/g, ' ').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-                buildFileList();
-                updateYearSelector();
-            } catch (e) {
-                console.error('Error:', e);
-                showError('Cannot connect to backend. Ensure it is running on http://localhost:5000');
-                return;
+                document.getElementById('headerTitle').textContent = resolvedName.split(/[-_\s]+/).map(w => w ? w[0].toUpperCase() + w.slice(1) : w).join(' ');
+                buildVariableOptions();
+                buildFileBrowser();
+
+                const doInitialSelect = async () => {
+                    const preferred = state.variables.find(v => v.key === '2m_temperature')
+                        || state.variables.find(v => state.files.some(f => f.variableKey === v.key && f.year))
+                        || state.variables[0];
+                    if (preferred) await selectVariable(preferred.key);
+                };
+                if (state.mapReady) doInitialSelect();
+                else map._onReady = doInitialSelect;
+            } catch (err) {
+                console.error(err);
+                showError('无法连接地图后端服务：' + err.message);
             }
-
-            // Defer rendering until map surface is fully loaded
-            const doRender = async () => {
-                const firstFile = currentFiles.find(f => f.year) || currentFiles[0];
-                if (firstFile) {
-                    selectedVariable = firstFile.variableKey || firstFile.variable || firstFile.name.replace('.nc', '');
-                    await selectFile(firstFile);
-                }
-            };
-
-            if (map._mapReady) {
-                doRender();
-            } else {
-                map._onReady = doRender;
-            }
-
-            document.getElementById('yearStart').addEventListener('change', loadDataForYearRange);
-            document.getElementById('yearEnd').addEventListener('change', loadDataForYearRange);
-
-            document.getElementById('downloadBtn').addEventListener('click', () => {
-                if (selectedFilePath) downloadFile(selectedFilePath);
-            });
-            document.getElementById('viewMapBtn').addEventListener('click', () => {
-                document.getElementById('map').scrollIntoView({ behavior: 'smooth' });
-            });
-            document.getElementById('directDownloadBtn').addEventListener('click', () => {
-                if (selectedFilePath) downloadFile(selectedFilePath);
-            });
         }
 
         init();

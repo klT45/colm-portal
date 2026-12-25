@@ -9,17 +9,17 @@ stored under: data/dataset/<dataset_id>/<year>/<file>.nc
 
 import contextlib
 import functools
-import hashlib
 import io
 import os
 import re
 import threading
+import time
 from collections import OrderedDict
 from urllib.parse import unquote, urlsplit
 
 import netCDF4 as nc4
 import numpy as np
-from flask import Flask, jsonify, make_response, request, send_file, send_from_directory
+from flask import Flask, jsonify, request, send_file, send_from_directory
 from flask_cors import CORS
 from PIL import Image
 
@@ -34,46 +34,17 @@ app = Flask(__name__, static_folder=FRONTEND_DIR, static_url_path="")
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
 CORS(app)
 
-# ---------------------------------------------------------------------------
-# Caching infrastructure (multi-user scalability)
-#
-# - `_nc_lock` serializes netCDF4/HDF5 I/O only; it is hit exclusively on
-#   cache misses because parsed grids live in `_grid_cache`.
-# - `_grid_cache` is a memory-budgeted LRU of fully prepared "grid bundles"
-#   (coordinates + values + color mapping), so tile rendering never touches
-#   the NC file after the first request for a file.
-# - Rendered tiles are additionally cached on disk (`tile_cache/`) and served
-#   with Cache-Control/ETag headers, so repeat requests (same or different
-#   users) are answered with near-zero cost.
-# ---------------------------------------------------------------------------
-RENDER_VERSION = "v2-smooth-1"
-
 _nc_lock = threading.Lock()
-
-_grid_cache = OrderedDict()  # (dataset, filename, time_index) -> bundle dict
-_grid_cache_lock = threading.Lock()
-_grid_cache_bytes = 0
-GRID_CACHE_MAX_BYTES = max(32, int(os.environ.get("GRID_CACHE_MAX_MB", "512"))) * 1024 * 1024
-
-_tile_cache_dir = os.path.join(BACKEND_DIR, "tile_cache")
-TILE_CACHE_MAX_BYTES = max(32, int(os.environ.get("TILE_CACHE_MAX_MB", "1024"))) * 1024 * 1024
-_tile_cache_lock = threading.Lock()
-_tile_cache_writes = 0
-
-_file_locks = {}
-_file_locks_guard = threading.Lock()
+_data_cache = OrderedDict()
 _metadata_cache = {}
-
-
-def _get_file_lock(filepath):
-    """One lock per file so concurrent users of different files don't serialize."""
-    key = os.path.abspath(filepath)
-    with _file_locks_guard:
-        lock = _file_locks.get(key)
-        if lock is None:
-            lock = threading.Lock()
-            _file_locks[key] = lock
-        return lock
+_tile_cache = OrderedDict()
+_file_list_cache = {}
+_land_rings_cache = None
+_land_mask_cache = {}
+MAX_CACHE_SIZE = 24
+MAX_TILE_CACHE_SIZE = 1024
+MAX_TILE_CACHE_BYTES = 48 * 1024 * 1024
+_tile_cache_bytes = 0
 
 
 @contextlib.contextmanager
@@ -480,21 +451,20 @@ def array_to_jsonable(data):
 
 
 def _cached_metadata(filepath, fallback_filename=None):
-    """Return cached metadata for an NC file (per-file lock) to avoid repeated HDF5 opens."""
+    """Return cached metadata for an NC file (with lock) to avoid repeated HDF5 opens."""
     import copy
     abs_path = os.path.abspath(filepath)
-    with _get_file_lock(abs_path):
-        with _nc_lock:
-            cached = _metadata_cache.get(abs_path)
-            if cached is not None:
-                return copy.deepcopy(cached)
-            ds = nc4.Dataset(filepath, "r")
-            try:
-                result = _read_metadata_from_ds(ds, fallback_filename)
-            finally:
-                ds.close()
-            _metadata_cache[abs_path] = copy.deepcopy(result)
-            return result
+    with _nc_lock:
+        cached = _metadata_cache.get(abs_path)
+        if cached is not None:
+            return copy.deepcopy(cached)
+        ds = nc4.Dataset(filepath, "r")
+        try:
+            result = _read_metadata_from_ds(ds, fallback_filename)
+        finally:
+            ds.close()
+        _metadata_cache[abs_path] = copy.deepcopy(result)
+        return result
 
 
 def _read_metadata_from_ds(ds, fallback_filename=None):
@@ -523,6 +493,23 @@ def _read_metadata_from_ds(ds, fallback_filename=None):
             time_steps = int(ds.variables[data_var_name].shape[0])
 
     category = "lai" if "lai" in variable_key else fallback_category
+    time_labels = []
+    if time_steps > 0 and "time" in ds.variables:
+        t_var = ds.variables["time"]
+        try:
+            t_vals = t_var[:]
+            units_str = str(getattr(t_var, "units", ""))
+            if units_str.lower() in ("month", "months"):
+                month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                               "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+                for v in t_vals[:time_steps]:
+                    idx = int(v) - 1
+                    time_labels.append(month_names[idx % 12] if 0 <= idx < 12 else f"M{int(v)}")
+            else:
+                dates = nc4.num2date(t_vals[:time_steps], units_str)
+                time_labels = [str(d)[:10] for d in dates]
+        except Exception:
+            time_labels = [f"Step {i + 1}" for i in range(time_steps)]
 
     return {
         "latVar": lat_var_name,
@@ -535,6 +522,7 @@ def _read_metadata_from_ds(ds, fallback_filename=None):
         "units": units,
         "description": description,
         "timeSteps": time_steps,
+        "timeLabels": time_labels,
     }
 
 
@@ -544,7 +532,18 @@ def inspect_nc_metadata(filepath, fallback_filename=None):
 
 
 def scan_dataset_files(dataset_id):
-    """Scan a dataset directory and return NC file metadata."""
+    """Scan a dataset directory and return NC file metadata (cached for 30s)."""
+    cache_key = str(dataset_id)
+    now = time.time()
+    cached_entry = _file_list_cache.get(cache_key)
+    if cached_entry and now - cached_entry[0] < 30:
+        return cached_entry[1], cached_entry[2]
+    result = _scan_dataset_files_uncached(dataset_id)
+    _file_list_cache[cache_key] = (now, result[0], result[1])
+    return result
+
+
+def _scan_dataset_files_uncached(dataset_id):
     dataset_dir = get_dataset_dir(dataset_id)
     files = []
     errors = []
@@ -589,6 +588,7 @@ def scan_dataset_files(dataset_id):
                 "units": metadata["units"],
                 "description": f"{metadata['description']} ({entry})",
                 "timeSteps": metadata["timeSteps"],
+                "timeLabels": metadata.get("timeLabels", []),
                 "hasTime": metadata["timeSteps"] > 0,
             }
             if year is not None:
@@ -642,8 +642,34 @@ def hex_to_rgb(hex_color):
     return tuple(int(hex_color[i : i + 2], 16) for i in (1, 3, 5))
 
 
-COLOR_STOPS = np.array([hex_to_rgb(color) for color in DEFAULT_COLORS], dtype=np.float32)
-DIVERGING_STOPS = np.array([hex_to_rgb(color) for color in DIVERGING_COLORS], dtype=np.float32)
+PALETTES = {
+    "viridis": DEFAULT_COLORS,
+    "diverging": DIVERGING_COLORS,
+    "thermal": [
+        "#313695", "#4575b4", "#74add1", "#abd9e9", "#e0f3f8", "#ffffbf",
+        "#fee090", "#fdae61", "#f46d43", "#d73027", "#a50026",
+    ],
+    "vegetation": [
+        "#dccba7", "#ccc790", "#b2c475", "#97b85e", "#7eab4f", "#639c44",
+        "#4b8b3a", "#387a31", "#286728", "#1c5422", "#13421b",
+    ],
+    "blues": [
+        "#f7fbff", "#deebf7", "#c6dbef", "#9ecae1", "#6baed6",
+        "#4292c6", "#2171b5", "#08519c", "#08306b",
+    ],
+    "terrain": [
+        "#2b83ba", "#abdda4", "#e6f598", "#ffffbf", "#fee08b",
+        "#dfc27d", "#c58545", "#a6611a", "#543005",
+    ],
+}
+
+PALETTE_STOPS = {
+    name: np.array([hex_to_rgb(c) for c in colors], dtype=np.float32)
+    for name, colors in PALETTES.items()
+}
+
+COLOR_STOPS = PALETTE_STOPS["viridis"]
+DIVERGING_STOPS = PALETTE_STOPS["diverging"]
 
 
 def robust_range(data, low_pct=2, high_pct=98):
@@ -659,6 +685,146 @@ def robust_range(data, low_pct=2, high_pct=98):
     if hi <= lo:
         hi = lo + 1.0
     return lo, hi
+
+
+def guess_color_stops(data, metadata=None, palette=None):
+    """Choose colormap stops; categorical data returns None."""
+    style = resolve_color_style(data, metadata, palette=palette or "auto")
+    return None if style["isCategorical"] else style["stops"]
+
+
+def auto_palette_key(data, metadata, diff_mode=False):
+    if diff_mode:
+        return "diverging"
+    metadata = metadata or {}
+    cat = str(metadata.get("category", "")).lower()
+    vk = str(metadata.get("variableKey", "")).lower()
+    if "temperature" in cat or "temperature" in vk:
+        return "thermal"
+    if "lai" in vk or cat in ("lai", "vegetation"):
+        return "vegetation"
+    if cat in ("precipitation", "humidity", "soil_water", "water_capacity", "snow", "runoff"):
+        return "blues"
+    if cat == "elevation" or vk == "dem":
+        return "terrain"
+    vmin = float(np.nanmin(data))
+    vmax = float(np.nanmax(data))
+    if vmin < 0 < vmax:
+        return "diverging"
+    return "viridis"
+
+
+def resolve_color_style(data, metadata, palette="auto", vmin=None, vmax=None, diff_mode=False, range_data=None):
+    """Return unified color style for both tiles and /api/data legend."""
+    metadata = metadata or {}
+    is_cat = (not diff_mode) and is_categorical_data(data, metadata)
+
+    if is_cat:
+        finite = data[np.isfinite(data)]
+        unique_vals = np.unique(finite)
+        n_cats = min(len(unique_vals), len(CATEGORICAL_COLORS))
+        level_idx = np.linspace(0, len(unique_vals) - 1, n_cats, dtype=int)
+        levels = unique_vals[level_idx]
+        stops = np.array(
+            [hex_to_rgb(CATEGORICAL_COLORS[i]) for i in range(n_cats)], dtype=np.float32
+        )
+        lo, hi = robust_range(data)
+        categories = [
+            {"value": float(levels[i]), "color": CATEGORICAL_COLORS[i]}
+            for i in range(n_cats)
+        ]
+        return {
+            "vmin": float(levels.min()) if len(levels) else lo,
+            "vmax": float(levels.max()) if len(levels) else hi,
+            "rangeMin": lo,
+            "rangeMax": hi,
+            "stops": stops,
+            "discrete": True,
+            "levels": levels,
+            "isCategorical": True,
+            "palette": "categorical",
+            "colorStopsHex": [CATEGORICAL_COLORS[i] for i in range(n_cats)],
+            "categories": categories,
+        }
+
+    palette_key = palette if palette and palette in PALETTE_STOPS else auto_palette_key(data, metadata, diff_mode)
+    stops = PALETTE_STOPS[palette_key]
+    lo, hi = robust_range(range_data if range_data is not None else data)
+    if vmin is not None and np.isfinite(vmin):
+        lo = float(vmin)
+    if vmax is not None and np.isfinite(vmax):
+        hi = float(vmax)
+    if palette_key == "diverging" and lo < 0 < hi and vmin is None and vmax is None:
+        m = max(abs(lo), abs(hi))
+        lo, hi = -m, m
+    if hi <= lo:
+        hi = lo + 1.0
+    return {
+        "vmin": lo,
+        "vmax": hi,
+        "rangeMin": float(np.nanmin(data)),
+        "rangeMax": float(np.nanmax(data)),
+        "stops": stops,
+        "discrete": False,
+        "levels": None,
+        "isCategorical": False,
+        "palette": palette_key,
+        "colorStopsHex": list(PALETTES[palette_key]),
+        "categories": None,
+    }
+
+
+def style_public_dict(style):
+    return {
+        "displayMin": style["vmin"],
+        "displayMax": style["vmax"],
+        "colorStops": style["colorStopsHex"],
+        "palette": style["palette"],
+        "isCategorical": style["isCategorical"],
+        "discreteLevels": style["levels"].tolist() if style["levels"] is not None else None,
+        "categories": style["categories"],
+    }
+
+
+_frame_style_cache = OrderedDict()
+_FRAME_STYLE_CACHE_MAX = 32
+
+
+def get_frame_render_data(dataset_id, filename, time_index=0, palette="auto",
+                          vmin=None, vmax=None, diff_file=""):
+    """Load slice (+ optional diff baseline) and resolve color style, cached per frame."""
+    cache_key = (dataset_id, filename, int(time_index), palette, vmin, vmax, diff_file or "")
+    if cache_key in _frame_style_cache:
+        _frame_style_cache.move_to_end(cache_key)
+        return _frame_style_cache[cache_key]
+
+    lat_data, lon_data, data, metadata = load_full_resolution_data(dataset_id, filename, time_index)
+    if diff_file:
+        b_lat, b_lon, base_data, base_meta = load_full_resolution_data(dataset_id, diff_file, time_index)
+        diff_metadata = dict(metadata)
+        diff_metadata["displayName"] = f"{metadata['displayName']} - {base_meta['displayName']}"
+        if data.shape == base_data.shape and np.allclose(lat_data, b_lat) and np.allclose(lon_data, b_lon):
+            data_for_range = np.where(np.isfinite(data) & np.isfinite(base_data), data - base_data, np.nan)
+        else:
+            lon_mesh, lat_mesh = np.meshgrid(lon_data, lat_data)
+            base_resampled = bilinear_sample_regular_grid(
+                base_data, b_lat, b_lon, lat_mesh, lon_mesh, nan_tolerant=True
+            )
+            data_for_range = np.where(np.isfinite(data) & np.isfinite(base_resampled), data - base_resampled, np.nan)
+        style = resolve_color_style(data_for_range, diff_metadata, palette="diverging", vmin=vmin, vmax=vmax, diff_mode=True)
+        entry = (lat_data, lon_data, data, (b_lat, b_lon, base_data), metadata, style)
+    else:
+        style = resolve_color_style(
+            data, metadata, palette=palette, vmin=vmin, vmax=vmax,
+            range_data=range_data_for_style(data, lat_data, lon_data, metadata),
+        )
+        entry = (lat_data, lon_data, data, None, metadata, style)
+
+    _frame_style_cache[cache_key] = entry
+    _frame_style_cache.move_to_end(cache_key)
+    while len(_frame_style_cache) > _FRAME_STYLE_CACHE_MAX:
+        _frame_style_cache.popitem(last=False)
+    return entry
 
 
 # Distinct qualitative colors for categorical data (up to 30 categories)
@@ -741,9 +907,6 @@ def colorize_values(values, vmin, vmax, transparent_below=None, color_stops=None
     finite_mask = np.isfinite(values)
     if not finite_mask.any():
         return rgba
-    # Keep NaN/Inf out of the index arithmetic below (they are masked to
-    # transparent at the end via finite_mask).
-    values = np.where(finite_mask, values, 0.0)
 
     if discrete and discrete_levels is not None:
         # Categorical mode: assign each pixel to the nearest discrete level
@@ -756,7 +919,7 @@ def colorize_values(values, vmin, vmax, transparent_below=None, color_stops=None
             indices[i, finite_mask[i]] = np.argmin(diffs, axis=1)
         indices = np.clip(indices, 0, len(color_stops) - 1)
         rgba[finite_mask, :3] = color_stops[indices[finite_mask]].astype(np.uint8)
-        rgba[finite_mask, 3] = 235
+        rgba[finite_mask, 3] = 255
         if transparent_below is not None:
             rgba[..., 3] = np.where(
                 finite_mask & (values > transparent_below),
@@ -779,7 +942,7 @@ def colorize_values(values, vmin, vmax, transparent_below=None, color_stops=None
     high_colors = color_stops[high_idx]
     rgb = low_colors + (high_colors - low_colors) * frac
     rgba[..., :3] = rgb.astype(np.uint8)
-    rgba[..., 3] = np.where(finite_mask, 235, 0).astype(np.uint8)
+    rgba[..., 3] = np.where(finite_mask, 255, 0).astype(np.uint8)
     if transparent_below is not None:
         rgba[..., 3] = np.where(
             finite_mask & (values > transparent_below),
@@ -790,13 +953,7 @@ def colorize_values(values, vmin, vmax, transparent_below=None, color_stops=None
 
 
 def get_transparent_threshold(metadata, data):
-    """Return a value threshold that should render as transparent for known sparse layers."""
-    variable_key = (metadata or {}).get("variableKey", "").lower()
-    category = (metadata or {}).get("category", "").lower()
-
-    if "lai" in variable_key or category == "lai":
-        return 0.0
-
+    """Only NaN/masked pixels are transparent; zero-valued physical cells stay visible."""
     return None
 
 
@@ -828,32 +985,45 @@ def sample_tile_latlon(z, x, y, tile_size=256):
     return lat_grid, lon_grid
 
 
-def bilinear_sample_regular_grid(data, lat_values, lon_values, sample_lat, sample_lon):
-    """Sample a regular lat/lon grid onto arbitrary lat/lon coordinates."""
+def bilinear_sample_regular_grid(data, lat_values, lon_values, sample_lat, sample_lon,
+                                 nan_tolerant=False):
+    """Sample a regular lat/lon grid with bilinear weights.
+
+    With nan_tolerant=True, weights are renormalized over finite neighbors so
+    coastlines keep crisp extent instead of eroding by one full grid cell.
+    """
     lat_values = np.asarray(lat_values, dtype=np.float64)
     lon_values = np.asarray(lon_values, dtype=np.float64)
     data = np.asarray(data, dtype=np.float64)
 
-    lon_step = abs(lon_values[1] - lon_values[0]) if len(lon_values) > 1 else 1.0
-    lat_desc = lat_values[0] > lat_values[-1]
-    lat_step = abs(lat_values[1] - lat_values[0]) if len(lat_values) > 1 else 1.0
+    lon_step = (lon_values[1] - lon_values[0]) if len(lon_values) > 1 else 1.0
+    lat_step_signed = (lat_values[1] - lat_values[0]) if len(lat_values) > 1 else 1.0
+    lon_step = abs(lon_step) if lon_step != 0 else 1.0
+    lat_step = abs(lat_step_signed)
 
-    lon_pos = (sample_lon - lon_values[0]) / lon_step
-    if lat_desc:
-        lat_pos = (lat_values[0] - sample_lat) / lat_step
+    raw_lon_pos = (sample_lon - lon_values[0]) / lon_step
+    if lat_values[0] > lat_values[-1]:
+        raw_lat_pos = (lat_values[0] - sample_lat) / lat_step
     else:
-        lat_pos = (sample_lat - lat_values[0]) / lat_step
+        raw_lat_pos = (sample_lat - lat_values[0]) / lat_step
 
-    lon0 = np.floor(lon_pos).astype(np.int32)
-    lat0 = np.floor(lat_pos).astype(np.int32)
-    lon1 = lon0 + 1
-    lat1 = lat0 + 1
+    max_lon_idx = len(lon_values) - 1
+    max_lat_idx = len(lat_values) - 1
+    lon_pos = np.clip(raw_lon_pos, 0.0, max_lon_idx)
+    lat_pos = np.clip(raw_lat_pos, 0.0, max_lat_idx)
 
+    lon0 = np.clip(np.floor(lon_pos).astype(np.int32), 0, max(0, max_lon_idx - 1)) if max_lon_idx > 0 else np.zeros_like(lon_pos, dtype=np.int32)
+    lat0 = np.clip(np.floor(lat_pos).astype(np.int32), 0, max(0, max_lat_idx - 1)) if max_lat_idx > 0 else np.zeros_like(lat_pos, dtype=np.int32)
+    lon1 = np.minimum(lon0 + 1, max_lon_idx)
+    lat1 = np.minimum(lat0 + 1, max_lat_idx)
+
+    half_lon = 0.5 if len(lon_values) > 1 else 0.0
+    half_lat = 0.5 if len(lat_values) > 1 else 0.0
     valid = (
-        (lon0 >= 0)
-        & (lon1 < len(lon_values))
-        & (lat0 >= 0)
-        & (lat1 < len(lat_values))
+        (raw_lon_pos >= -half_lon)
+        & (raw_lon_pos <= max_lon_idx + half_lon)
+        & (raw_lat_pos >= -half_lat)
+        & (raw_lat_pos <= max_lat_idx + half_lat)
     )
 
     lon_frac = lon_pos - lon0
@@ -868,15 +1038,33 @@ def bilinear_sample_regular_grid(data, lat_values, lon_values, sample_lat, sampl
     v10 = data[lat1[valid], lon0[valid]]
     v11 = data[lat1[valid], lon1[valid]]
 
-    local_lon_frac = lon_frac[valid]
-    local_lat_frac = lat_frac[valid]
+    fx = lon_frac[valid]
+    fy = lat_frac[valid]
 
-    top = v00 * (1.0 - local_lon_frac) + v01 * local_lon_frac
-    bottom = v10 * (1.0 - local_lon_frac) + v11 * local_lon_frac
-    sampled_valid = top * (1.0 - local_lat_frac) + bottom * local_lat_frac
+    if not nan_tolerant:
+        top = v00 * (1.0 - fx) + v01 * fx
+        bottom = v10 * (1.0 - fx) + v11 * fx
+        sampled_valid = top * (1.0 - fy) + bottom * fy
+        nan_mask = np.isnan(v00) | np.isnan(v01) | np.isnan(v10) | np.isnan(v11)
+        sampled_valid[nan_mask] = np.nan
+    else:
+        w00 = (1.0 - fx) * (1.0 - fy)
+        w01 = fx * (1.0 - fy)
+        w10 = (1.0 - fx) * fy
+        w11 = fx * fy
+        m00 = np.isfinite(v00)
+        m01 = np.isfinite(v01)
+        m10 = np.isfinite(v10)
+        m11 = np.isfinite(v11)
+        wsum = w00 * m00 + w01 * m01 + w10 * m10 + w11 * m11
+        vsum = (
+            w00 * np.where(m00, v00, 0.0)
+            + w01 * np.where(m01, v01, 0.0)
+            + w10 * np.where(m10, v10, 0.0)
+            + w11 * np.where(m11, v11, 0.0)
+        )
+        sampled_valid = np.where(wsum > 1e-6, vsum / np.maximum(wsum, 1e-12), np.nan)
 
-    nan_mask = np.isnan(v00) | np.isnan(v01) | np.isnan(v10) | np.isnan(v11)
-    sampled_valid[nan_mask] = np.nan
     sampled[valid] = sampled_valid
     return sampled
 
@@ -919,6 +1107,11 @@ def nearest_sample_regular_grid(data, lat_values, lon_values, sample_lat, sample
 
     sampled[valid] = data[lat_idx[valid], lon_idx[valid]]
     return sampled
+
+
+def should_use_nearest(lat_data, lon_data, threshold=200):
+    """Use nearest-neighbor sampling when data grid is coarse (< threshold cells per axis)."""
+    return len(lat_data) < threshold or len(lon_data) < threshold
 
 
 def is_regular_grid(lat_data, lon_data):
@@ -1002,363 +1195,146 @@ def nearest_sample_generic(data, lat_grid, lon_grid, sample_lat, sample_lon):
     return sampled
 
 
-# ---------------------------------------------------------------------------
-# Grid bundle: parse an NC file once into a fully prepared render-ready bundle
-# (coordinates + values + color mapping). Tile requests afterwards are pure
-# numpy work with no file I/O, so many users can be served concurrently.
-# ---------------------------------------------------------------------------
+def _cache_key(dataset_id, filename, time_index):
+    return (str(dataset_id), str(filename), int(time_index))
 
 
-def _fill_nearest(values, valid):
-    """Fill NaN cells with the mean of their nearest valid neighbors (dilation).
+def _read_2d_data_slice(ds, metadata, time_index=0):
+    """Read only the needed 2D slice from an ND variable (avoids full 365-step reads)."""
+    var = ds.variables[metadata["dataVar"]]
+    if len(var.dimensions) <= 2:
+        return to_float_array_with_nan(var[:])
 
-    Produces a NaN-free support grid so smooth (bicubic) interpolation works
-    across coastlines without smearing NaN into the interior.
-    """
-    filled = np.array(values, dtype=np.float64, copy=True)
-    known = np.array(valid, dtype=bool, copy=True)
-    h, w = filled.shape
-    for _ in range(max(h, w)):
-        unknown = ~known
-        if not unknown.any():
-            break
-        acc = np.zeros((h, w), dtype=np.float64)
-        cnt = np.zeros((h, w), dtype=np.int32)
-        for sl_dst, sl_src in (
-            ((slice(0, h - 1), slice(0, w)), (slice(1, h), slice(0, w))),  # from below
-            ((slice(1, h), slice(0, w)), (slice(0, h - 1), slice(0, w))),  # from above
-            ((slice(0, h), slice(0, w - 1)), (slice(0, h), slice(1, w))),  # from right
-            ((slice(0, h), slice(1, w)), (slice(0, h), slice(0, w - 1))),  # from left
-        ):
-            src_known = known[sl_src]
-            dst_unknown = unknown[sl_dst] & src_known
-            acc[sl_dst][dst_unknown] += filled[sl_src][dst_unknown]
-            cnt[sl_dst][dst_unknown] += 1
-        has = cnt > 0
-        apply_mask = unknown & has
-        filled[apply_mask] = acc[apply_mask] / cnt[apply_mask]
-        known |= has
-    return filled
+    spatial_dims = set()
+    for coord_name in (metadata["latVar"], metadata["lonVar"]):
+        if coord_name in ds.variables:
+            spatial_dims.update(ds.variables[coord_name].dimensions)
+    if not spatial_dims:
+        spatial_dims.update(var.dimensions[-2:])
 
-
-def _box_mean(arr, ky, kx):
-    """NaN-aware centered box mean (anti-aliasing prefilter for zoomed-out views).
-
-    Returns a grid coarsened by integer factors ky/kx where each output cell is
-    the mean of all valid input cells inside the kernel window.
-    """
-    arr = np.asarray(arr, dtype=np.float64)
-    if ky <= 1 and kx <= 1:
-        return arr
-    h, w = arr.shape
-    valid = np.isfinite(arr)
-    v = np.where(valid, arr, 0.0)
-
-    pady, padx = ky, kx
-    vp = np.pad(v, ((pady, pady), (padx, padx)), mode="edge")
-    kp = np.pad(valid.astype(np.float64), ((pady, pady), (padx, padx)), mode="edge")
-
-    def _cumsum2d(a):
-        c = np.zeros((a.shape[0] + 1, a.shape[1] + 1), dtype=np.float64)
-        c[1:, 1:] = a.cumsum(axis=0).cumsum(axis=1)
-        return c
-
-    cy = _cumsum2d(vp)
-    ck = _cumsum2d(kp)
-
-    y0 = np.arange(h)[:, None] + pady - (ky - 1) // 2
-    x0 = np.arange(w)[None, :] + padx - (kx - 1) // 2
-    y1 = y0 + ky
-    x1 = x0 + kx
-
-    def _window_sum(c):
-        return c[y1, x1] - c[y0, x1] - c[y1, x0] + c[y0, x0]
-
-    s = _window_sum(cy)
-    n = _window_sum(ck)
-    out = np.full((h, w), np.nan)
-    nz = n > 0
-    out[nz] = s[nz] / n[nz]
-    return out
-
-
-def _catmull_rom_weights(t):
-    """Bicubic (Catmull-Rom) kernel weights for fractional offsets t in [0,1)."""
-    t = np.asarray(t, dtype=np.float64)
-    t2 = t * t
-    t3 = t2 * t
-    w0 = -0.5 * t3 + t2 - 0.5 * t
-    w1 = 1.5 * t3 - 2.5 * t2 + 1.0
-    w2 = -1.5 * t3 + 2.0 * t2 + 0.5 * t
-    w3 = 0.5 * t3 - 0.5 * t2
-    return np.stack([w0, w1, w2, w3], axis=-1)
-
-
-def _bicubic_sample_regular_grid(data, lat_values, lon_values, sample_lat, sample_lon):
-    """Sample a regular lat/lon grid with bicubic (Catmull-Rom) interpolation.
-
-    Gives smooth, publication-quality gradients for coarse grids. Grid indices
-    are edge-clamped; NaN handling is delegated to a pre-filled support grid.
-    """
-    lat_values = np.asarray(lat_values, dtype=np.float64)
-    lon_values = np.asarray(lon_values, dtype=np.float64)
-    data = np.asarray(data, dtype=np.float64)
-    nlat, nlon = data.shape
-
-    lon_step = abs(lon_values[1] - lon_values[0]) if len(lon_values) > 1 else 1.0
-    lat_desc = lat_values[0] > lat_values[-1]
-    lat_step = abs(lat_values[1] - lat_values[0]) if len(lat_values) > 1 else 1.0
-
-    lon_pos = (sample_lon - lon_values[0]) / lon_step
-    if lat_desc:
-        lat_pos = (lat_values[0] - sample_lat) / lat_step
-    else:
-        lat_pos = (sample_lat - lat_values[0]) / lat_step
-
-    lon_i0 = np.floor(lon_pos)
-    lat_i0 = np.floor(lat_pos)
-    wx = _catmull_rom_weights(lon_pos - lon_i0)
-    wy = _catmull_rom_weights(lat_pos - lat_i0)
-
-    offsets = np.array([-1, 0, 1, 2], dtype=np.int64)
-    lon_idx = np.clip(lon_i0.astype(np.int64)[..., None] + offsets, 0, nlon - 1)
-    lat_idx = np.clip(lat_i0.astype(np.int64)[..., None] + offsets, 0, nlat - 1)
-
-    flat = data.reshape(-1)
-    n_samples = lon_idx.size // 4
-    lon_flat = lon_idx.reshape(n_samples, 4)
-    lat_flat = lat_idx.reshape(n_samples, 4)
-    wx_flat = wx.reshape(n_samples, 4)
-    wy_flat = wy.reshape(n_samples, 4)
-
-    acc = np.empty((n_samples, 4), dtype=np.float64)
-    for k in range(4):
-        gather_idx = lat_flat[:, k, None] * nlon + lon_flat
-        acc[:, k] = np.sum(flat[gather_idx] * wx_flat, axis=1)
-    sampled = np.sum(acc * wy_flat, axis=1)
-    return sampled.reshape(sample_lon.shape)
-
-
-def _smooth_sample(bundle, z, x, y, sample_lat, sample_lon, tile_size=256):
-    """Smooth rendering path for continuous data.
-
-    - Zoomed in (>=1 cell per pixel): bicubic interpolation of the coarse grid.
-    - Zoomed out (cells finer than pixels): NaN-aware box mean first (proper
-      area averaging / anti-aliasing), then bicubic.
-    Pixels whose neighborhood is fully invalid stay transparent.
-    """
-    west, south, east, north = latlon_to_tile_bounds(z, x, y)
-    lat_center = min(max(0.5 * (south + north), -89.0), 89.0)
-    pix_lon = 360.0 / (tile_size * (2 ** max(z, 0)))
-    pix_lat = max(pix_lon * np.cos(np.radians(lat_center)), 1e-9)
-
-    ratio_lon = bundle["lonStep"] / pix_lon
-    ratio_lat = bundle["latStep"] / pix_lat
-    kx = min(int(np.ceil(1.0 / max(ratio_lon, 1e-6))), 64) if ratio_lon < 1.0 else 1
-    ky = min(int(np.ceil(1.0 / max(ratio_lat, 1e-6))), 64) if ratio_lat < 1.0 else 1
-
-    box_cache = bundle.setdefault("_boxCache", {})
-    cache_key = (ky, kx)
-    if cache_key in box_cache:
-        grid, vmask = box_cache[cache_key]
-    else:
-        if kx > 1 or ky > 1:
-            grid = _box_mean(bundle["filled"], ky, kx)
-            vmask = _box_mean(bundle["valid"].astype(np.float64), ky, kx)
+    indexers = []
+    non_spatial_used = False
+    for dim_name in var.dimensions:
+        if dim_name in spatial_dims:
+            indexers.append(slice(None))
+        elif not non_spatial_used:
+            dim_size = var.shape[len(indexers)]
+            indexers.append(min(max(int(time_index), 0), dim_size - 1))
+            non_spatial_used = True
         else:
-            grid = bundle["filled"]
-            vmask = bundle["valid"].astype(np.float64)
-        if len(box_cache) >= 8:
-            box_cache.pop(next(iter(box_cache)))
-        box_cache[cache_key] = (grid, vmask)
-
-    sampled = _bicubic_sample_regular_grid(
-        grid, bundle["lat"], bundle["lon"], sample_lat, sample_lon
-    )
-    cover = bilinear_sample_regular_grid(
-        vmask, bundle["lat"], bundle["lon"], sample_lat, sample_lon
-    )
-    sampled[~np.isfinite(cover) | (cover < 0.5)] = np.nan
-    return sampled
+            indexers.append(0)
+    data = to_float_array_with_nan(var[tuple(indexers)]).squeeze()
+    if data.ndim != 2:
+        data = extract_2d_slice(to_float_array_with_nan(var[:]), time_index=time_index)
+    return data
 
 
-def _grid_bundle_nbytes(bundle):
-    n = bundle["values"].nbytes + bundle["filled"].nbytes + bundle["valid"].nbytes
-    n += bundle["lat"].nbytes + bundle["lon"].nbytes
-    return int(n)
+def _get_land_rings():
+    global _land_rings_cache
+    if _land_rings_cache is not None:
+        return _land_rings_cache
+    import json
+    geo_path = os.path.join(FRONTEND_DIR, "lib", "ne_110m_land.geojson")
+    rings = []
+    try:
+        with open(geo_path, encoding="utf-8") as f:
+            gj = json.load(f)
+        for feat in gj.get("features", []):
+            geom = feat.get("geometry") or {}
+            coords = geom.get("coordinates") or []
+            polys = [coords] if geom.get("type") == "Polygon" else coords
+            for poly in polys:
+                if poly and len(poly[0]) >= 3:
+                    ring = np.asarray(poly[0], dtype=np.float64)
+                    if ring[:, 0].max() - ring[:, 0].min() > 300:
+                        ring = np.column_stack([np.where(ring[:, 0] < 0, ring[:, 0] + 360.0, ring[:, 0]), ring[:, 1]])
+                        rings.append((ring, True, float(ring[:, 0].min()), float(ring[:, 0].max()),
+                                      float(ring[:, 1].min()), float(ring[:, 1].max())))
+                    else:
+                        rings.append((ring, False, float(ring[:, 0].min()), float(ring[:, 0].max()),
+                                      float(ring[:, 1].min()), float(ring[:, 1].max())))
+    except Exception as exc:
+        print(f"[LAND MASK WARN] {exc}")
+    _land_rings_cache = rings
+    return rings
 
 
-def _build_grid_bundle(filepath, fallback_filename, time_index=0):
-    """Open and fully prepare a grid bundle (caller must hold the file lock)."""
-    stat = os.stat(filepath)
+def _get_land_mask(lat_data, lon_data):
+    lat = np.asarray(lat_data, dtype=np.float64)
+    lon = np.asarray(lon_data, dtype=np.float64)
+    cache_key = (len(lat), float(lat[0]), float(lat[-1]), len(lon), float(lon[0]), float(lon[-1]))
+    cached = _land_mask_cache.get(cache_key)
+    if cached is not None:
+        return cached
+
+    lon_grid, lat_grid = np.meshgrid(lon, lat)
+    pts_lon = lon_grid.ravel()
+    pts_lat = lat_grid.ravel()
+    inside = np.zeros(pts_lon.shape, dtype=bool)
+    for ring, shifted, minx, maxx, miny, maxy in _get_land_rings():
+        query_lon = np.mod(pts_lon, 360.0) if shifted else pts_lon
+        cand = np.where((query_lon >= minx) & (query_lon <= maxx) & (pts_lat >= miny) & (pts_lat <= maxy))[0]
+        if not len(cand):
+            continue
+        x = query_lon[cand]
+        y = pts_lat[cand]
+        odd = np.zeros(len(cand), dtype=bool)
+        n = len(ring)
+        for i in range(n):
+            x1, y1 = ring[i]
+            x2, y2 = ring[(i + 1) % n]
+            denom = (y2 - y1) if (y2 - y1) != 0 else 1e-30
+            odd ^= ((y1 > y) != (y2 > y)) & (x < (x2 - x1) * (y - y1) / denom + x1)
+        inside[cand] ^= odd
+    mask = inside.reshape(len(lat), len(lon))
+    if len(_land_mask_cache) >= 8:
+        _land_mask_cache.clear()
+    _land_mask_cache[cache_key] = mask
+    return mask
+
+
+def is_ocean_zero_lai(metadata, data):
+    """LAI products encode ocean cells as 0 without NaN; mask those cells for stats only (tiles stay smooth)."""
+    vk = str((metadata or {}).get("variableKey", "")).lower()
+    cat = str((metadata or {}).get("category", "")).lower()
+    return (cat == "lai" or "lai" in vk) and np.ndim(data) == 2 and float(np.isnan(data).mean()) <= 0.2
+
+
+def range_data_for_style(data, lat_data, lon_data, metadata):
+    if not is_ocean_zero_lai(metadata, data) or data.shape != (len(lat_data), len(lon_data)):
+        return None
+    return np.where(_get_land_mask(lat_data, lon_data), data, np.nan)
+
+
+def finite_stat_values(data, lat_data, lon_data, metadata):
+    masked = range_data_for_style(data, lat_data, lon_data, metadata)
+    target = masked if masked is not None else data
+    return target[np.isfinite(target)]
+
+
+def load_full_resolution_data(dataset_id, filename, time_index=0):
+    key = _cache_key(dataset_id, filename, time_index)
     with _nc_lock:
-        ds = nc4.Dataset(filepath, "r")
-        try:
-            metadata = _read_metadata_from_ds(ds, fallback_filename)
-            lat_data = np.asarray(ds.variables[metadata["latVar"]][:], dtype=np.float64)
-            lon_data = np.asarray(ds.variables[metadata["lonVar"]][:], dtype=np.float64)
-            raw = ds.variables[metadata["dataVar"]][:]
-        finally:
-            ds.close()
-
-    data = extract_2d_slice(raw, time_index=time_index)
-    data = to_float_array_with_nan(data)
-    data, lon_data = normalize_longitude(data, lon_data)
-
-    regular = is_regular_grid(lat_data, lon_data)
-    categorical = is_categorical_data(data, metadata)
-    if categorical:
-        stops, discrete_levels = build_categorical_stops(data)
-        discrete_levels = [float(v) for v in discrete_levels]
-    else:
-        vmin_raw = float(np.nanmin(data))
-        vmax_raw = float(np.nanmax(data))
-        stops = DIVERGING_STOPS if (vmin_raw < 0 < vmax_raw) else COLOR_STOPS
-        discrete_levels = None
-
-    valid = np.isfinite(data)
-    if regular and not categorical:
-        filled = _fill_nearest(data, valid).astype(np.float32)
-    else:
-        filled = np.asarray(data, dtype=np.float32)
-
-    lat_step = abs(float(lat_data[1] - lat_data[0])) if len(lat_data) > 1 else 0.0
-    lon_step = abs(float(lon_data[1] - lon_data[0])) if len(lon_data) > 1 else 0.0
-    vmin, vmax = robust_range(data)
-
-    return {
-        "lat": np.asarray(lat_data, dtype=np.float64),
-        "lon": np.asarray(lon_data, dtype=np.float64),
-        "values": np.asarray(data, dtype=np.float32),
-        "filled": filled,
-        "valid": valid,
-        "regular": bool(regular),
-        "categorical": bool(categorical),
-        "vmin": vmin,
-        "vmax": vmax,
-        "stops": stops,
-        "discrete_levels": discrete_levels,
-        "transparent_below": get_transparent_threshold(metadata, data),
-        "latStep": lat_step,
-        "lonStep": lon_step,
-        "west": float(np.min(lon_data)),
-        "east": float(np.max(lon_data)),
-        "south": float(np.min(lat_data)),
-        "north": float(np.max(lat_data)),
-        "metadata": metadata,
-        "fileMtimeNs": int(stat.st_mtime_ns),
-        "fileSize": int(stat.st_size),
-    }
-
-
-def _evict_grid_cache_locked():
-    global _grid_cache_bytes
-    while _grid_cache_bytes > GRID_CACHE_MAX_BYTES and len(_grid_cache) > 1:
-        _, evicted = _grid_cache.popitem(last=False)
-        _grid_cache_bytes -= _grid_bundle_nbytes(evicted)
-        del evicted
-
-
-def _get_grid_bundle(dataset_id, filename, time_index, filepath):
-    """Return the cached grid bundle for (dataset, file, time), loading once."""
-    key = (str(dataset_id), str(filename), int(time_index))
-    with _grid_cache_lock:
-        cached = _grid_cache.get(key)
+        cached = _data_cache.get(key)
         if cached is not None:
-            _grid_cache.move_to_end(key)
+            _data_cache.move_to_end(key)
             return cached
 
-    with _get_file_lock(filepath):
-        with _grid_cache_lock:
-            cached = _grid_cache.get(key)
-            if cached is not None:
-                _grid_cache.move_to_end(key)
-                return cached
+    filepath = resolve_filepath(dataset_id, filename)
+    with _locked_nc(filepath) as ds:
+        metadata = _read_metadata_from_ds(ds, os.path.basename(filename))
+        lat_data = np.asarray(ds.variables[metadata["latVar"]][:], dtype=np.float64)
+        lon_data = np.asarray(ds.variables[metadata["lonVar"]][:], dtype=np.float64)
+        data = _read_2d_data_slice(ds, metadata, time_index=time_index)
+    data, lon_data = normalize_longitude(data, lon_data)
 
-        print(f"[GRID LOAD] {filepath} (time_index={time_index})")
-        bundle = _build_grid_bundle(filepath, os.path.basename(filename), time_index)
-
-        with _grid_cache_lock:
-            global _grid_cache_bytes
-            _grid_cache[key] = bundle
-            _grid_cache.move_to_end(key)
-            _grid_cache_bytes += _grid_bundle_nbytes(bundle)
-            _evict_grid_cache_locked()
-
-    return bundle
-
-
-# ---------------------------------------------------------------------------
-# Disk tile cache: rendered PNGs are content-addressed (etag) and reused
-# across users, sessions and server restarts.
-# ---------------------------------------------------------------------------
-
-
-def _tile_etag(dataset_id, filename, time_index, z, x, y, mtime_ns, size):
-    raw = f"{RENDER_VERSION}|{dataset_id}|{filename}|{time_index}|{z}|{x}|{y}|{mtime_ns}|{size}"
-    return hashlib.md5(raw.encode("utf-8")).hexdigest()
-
-
-def _tile_cache_path(etag):
-    return os.path.join(_tile_cache_dir, etag[:2], etag + ".png")
-
-
-def _tile_cache_read(etag):
-    path = _tile_cache_path(etag)
-    try:
-        with open(path, "rb") as fh:
-            data = fh.read()
-        os.utime(path, None)  # refresh LRU timestamp
-        return data
-    except OSError:
-        return None
-
-
-def _tile_cache_write(etag, png_bytes):
-    global _tile_cache_writes
-    path = _tile_cache_path(etag)
-    try:
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        tmp_path = path + f".tmp{os.getpid()}.{threading.get_ident()}"
-        with open(tmp_path, "wb") as fh:
-            fh.write(png_bytes)
-        os.replace(tmp_path, path)
-        with _tile_cache_lock:
-            _tile_cache_writes += 1
-            should_prune = _tile_cache_writes % 256 == 0
-    except OSError:
-        return
-    if should_prune:
-        _tile_cache_prune()
-
-
-def _tile_cache_prune():
-    """Delete least-recently-used tiles until the cache fits its budget."""
-    try:
-        entries = []
-        total = 0
-        for root, _dirs, files in os.walk(_tile_cache_dir):
-            for name in files:
-                path = os.path.join(root, name)
-                try:
-                    stat = os.stat(path)
-                except OSError:
-                    continue
-                entries.append((stat.st_mtime, stat.st_size, path))
-                total += stat.st_size
-        if total <= TILE_CACHE_MAX_BYTES:
-            return
-        entries.sort()
-        for mtime, size, path in entries:
-            if total <= TILE_CACHE_MAX_BYTES:
-                break
-            try:
-                os.remove(path)
-                total -= size
-            except OSError:
-                continue
-    except Exception as exc:
-        print(f"[TILE CACHE] prune failed: {exc}")
+    result = (lat_data, lon_data, np.asarray(data, dtype=np.float64), metadata)
+    with _nc_lock:
+        _data_cache[key] = result
+        _data_cache.move_to_end(key)
+        while len(_data_cache) > MAX_CACHE_SIZE:
+            _data_cache.popitem(last=False)
+    return result
 
 
 @app.route("/")
@@ -1390,6 +1366,10 @@ def get_data(filename):
     dataset_id = request.args.get("dataset", "")
     time_index = request.args.get("time_index", type=int, default=0)
     max_points = max(1000, min(request.args.get("max_points", type=int, default=40000), 200000))
+    palette = request.args.get("palette", "auto")
+    vmin_arg = request.args.get("vmin", type=float)
+    vmax_arg = request.args.get("vmax", type=float)
+    diff_file = request.args.get("diff_file", "")
     if not dataset_id:
         return jsonify({"error": "Missing dataset parameter"}), 400
 
@@ -1398,23 +1378,24 @@ def get_data(filename):
         return jsonify({"error": "File not found"}), 404
 
     try:
-        # Reuse the cached grid bundle so this endpoint does not re-parse the file.
-        bundle = _get_grid_bundle(dataset_id, filename, time_index, filepath)
-        metadata = bundle["metadata"]
-        lat_data = bundle["lat"]
-        lon_data = bundle["lon"]
-        data = bundle["values"]
+        lat_data, lon_data, data, diff_info, metadata, style = get_frame_render_data(
+            dataset_id, filename, time_index, palette=palette,
+            vmin=vmin_arg, vmax=vmax_arg, diff_file=diff_file,
+        )
+        display_data = data
+        if diff_info is not None:
+            b_lat, b_lon, base_data = diff_info
+            if data.shape == base_data.shape and np.allclose(lat_data, b_lat) and np.allclose(lon_data, b_lon):
+                display_data = np.where(np.isfinite(data) & np.isfinite(base_data), data - base_data, np.nan)
 
-        finite = data[np.isfinite(data)]
-        data_min = float(np.min(data))
-        data_max = float(np.max(data))
-        data_mean = float(np.mean(finite.astype(np.float64))) if finite.size > 0 else None
-        display_min, display_max = bundle["vmin"], bundle["vmax"]
-        stops = bundle["stops"]
-        color_stops_hex = [f"#{int(r):02x}{int(g):02x}{int(b):02x}"
-                           for r, g, b in stops.astype(int)]
+        if diff_info is None:
+            finite = finite_stat_values(data, lat_data, lon_data, metadata)
+        else:
+            finite = display_data[np.isfinite(display_data)]
+        data_min = float(np.min(finite)) if finite.size else 0.0
+        data_max = float(np.max(finite)) if finite.size else 1.0
+        data_mean = float(np.mean(finite)) if finite.size > 0 else None
 
-        # Capture original bounds before downsampling
         orig_lat_min = float(lat_data.min())
         orig_lat_max = float(lat_data.max())
         orig_lon_min = float(lon_data.min())
@@ -1424,76 +1405,48 @@ def get_data(filename):
         orig_shape = list(data.shape)
 
         lat_vals, lon_vals, data_ds, lat_stride, lon_stride = downsample_grid(
-            np.asarray(lat_data),
-            np.asarray(lon_data),
-            np.asarray(data),
-            max_points=max_points,
+            np.asarray(lat_data), np.asarray(lon_data), np.asarray(display_data), max_points=max_points,
         )
 
-        # Extend bounds by half a grid cell so raster edges align with data extent
         lat_step = abs(orig_lat_max - orig_lat_min) / max(orig_lat_count - 1, 1) if orig_lat_count > 1 else 0
         lon_step = abs(lon_data[1] - lon_data[0]) if len(lon_data) > 1 else abs(orig_lon_max - orig_lon_min) / max(orig_lon_count - 1, 1)
+        time_labels = metadata.get("timeLabels") or []
+        time_label = time_labels[time_index] if 0 <= time_index < len(time_labels) else (f"Step {time_index + 1}" if metadata["timeSteps"] > 0 else None)
 
-        return jsonify(
-            {
-                "filename": filename,
-                "bounds": {
-                    "lat": {
-                        "min": orig_lat_min - lat_step / 2,
-                        "max": orig_lat_max + lat_step / 2,
-                    },
-                    "lon": {
-                        "min": orig_lon_min - lon_step / 2,
-                        "max": orig_lon_max + lon_step / 2,
-                    },
-                },
-                "lat": {
-                    "values": lat_vals.tolist(),
-                    "min": orig_lat_min,
-                    "max": orig_lat_max,
-                    "count": orig_lat_count,
-                },
-                "lon": {
-                    "values": lon_vals.tolist(),
-                    "min": orig_lon_min,
-                    "max": orig_lon_max,
-                    "count": orig_lon_count,
-                },
-                "data": {
-                    "variable": metadata["dataVar"],
-                    "values": array_to_jsonable(data_ds),
-                    "min": data_min,
-                    "max": data_max,
-                    "displayMin": display_min,
-                    "displayMax": display_max,
-                    "mean": data_mean,
-                    "shape": orig_shape,
-                    "colorStops": color_stops_hex,
-                },
-                "rendering": {
-                    "categorical": bundle["categorical"],
-                    "smooth": not bundle["categorical"] and bundle["regular"],
-                    "gridShape": [int(dim) for dim in data.shape],
-                    "latStepDeg": bundle["latStep"],
-                    "lonStepDeg": bundle["lonStep"],
-                },
-                "sampling": {
-                    "applied": lat_stride > 1 or lon_stride > 1,
-                    "latStride": lat_stride,
-                    "lonStride": lon_stride,
-                    "maxPoints": max_points,
-                },
-                "metadata": {
-                    "units": metadata["units"],
-                    "description": metadata["description"],
-                    "variable": metadata["displayName"],
-                    "variableKey": metadata["variableKey"],
-                    "dataVariable": metadata["dataVar"],
-                    "timeIndex": time_index,
-                    "timeSteps": metadata["timeSteps"],
-                },
-            }
-        )
+        payload_data = {
+            "variable": metadata["dataVar"],
+            "values": array_to_jsonable(data_ds),
+            "min": data_min,
+            "max": data_max,
+            "mean": data_mean,
+            "shape": orig_shape,
+        }
+        payload_data.update(style_public_dict(style))
+
+        return jsonify({
+            "filename": filename,
+            "diffFile": diff_file or None,
+            "bounds": {
+                "lat": {"min": orig_lat_min - lat_step / 2, "max": orig_lat_max + lat_step / 2},
+                "lon": {"min": orig_lon_min - lon_step / 2, "max": orig_lon_max + lon_step / 2},
+            },
+            "lat": {"values": lat_vals.tolist(), "min": orig_lat_min, "max": orig_lat_max, "count": orig_lat_count},
+            "lon": {"values": lon_vals.tolist(), "min": orig_lon_min, "max": orig_lon_max, "count": orig_lon_count},
+            "data": payload_data,
+            "sampling": {"applied": lat_stride > 1 or lon_stride > 1, "latStride": lat_stride, "lonStride": lon_stride, "maxPoints": max_points},
+            "metadata": {
+                "units": metadata["units"],
+                "description": metadata["description"],
+                "variable": metadata["displayName"],
+                "variableKey": metadata["variableKey"],
+                "dataVariable": metadata["dataVar"],
+                "category": metadata["category"],
+                "timeIndex": time_index,
+                "timeSteps": metadata["timeSteps"],
+                "timeLabel": time_label,
+                "timeLabels": time_labels,
+            },
+        })
     except Exception as exc:
         return jsonify({"error": str(exc)}), 500
 
@@ -1511,44 +1464,38 @@ def get_stats(filename):
         return jsonify({"error": "File not found"}), 404
 
     try:
-        metadata = inspect_nc_metadata(filepath, os.path.basename(filename))
-        with _locked_nc(filepath) as ds:
-            lat_data = np.asarray(ds.variables[metadata["latVar"]][:], dtype=np.float64)
-            lon_data = np.asarray(ds.variables[metadata["lonVar"]][:], dtype=np.float64)
-            data = extract_2d_slice(ds.variables[metadata["dataVar"]][:], time_index=time_index)
-            data = to_float_array_with_nan(data)
-            data, lon_data = normalize_longitude(data, lon_data)
-
-        data_min = float(np.nanmin(data))
-        data_max = float(np.nanmax(data))
+        lat_data, lon_data, data, _, metadata, style = get_frame_render_data(
+            dataset_id, filename, time_index
+        )
         finite = data[np.isfinite(data)]
         data_mean = float(np.mean(finite)) if finite.size > 0 else None
 
-        return jsonify(
-            {
-                "filename": filename,
-                "bounds": {
-                    "lat": {"min": float(lat_data.min()), "max": float(lat_data.max())},
-                    "lon": {"min": float(lon_data.min()), "max": float(lon_data.max())},
-                },
-                "stats": {
-                    "min": data_min,
-                    "max": data_max,
-                    "mean": data_mean,
-                    "count": int(finite.size),
-                },
-                "shape": list(data.shape),
-                "metadata": {
-                    "units": metadata["units"],
-                    "description": metadata["description"],
-                    "variable": metadata["displayName"],
-                    "variableKey": metadata["variableKey"],
-                    "dataVariable": metadata["dataVar"],
-                    "timeIndex": time_index,
-                    "timeSteps": metadata["timeSteps"],
-                },
-            }
-        )
+        return jsonify({
+            "filename": filename,
+            "bounds": {
+                "lat": {"min": float(lat_data.min()), "max": float(lat_data.max())},
+                "lon": {"min": float(lon_data.min()), "max": float(lon_data.max())},
+            },
+            "stats": {
+                "min": float(np.min(finite)) if finite.size else 0.0,
+                "max": float(np.max(finite)) if finite.size else 1.0,
+                "mean": data_mean,
+                "count": int(finite.size),
+                "displayMin": style["vmin"],
+                "displayMax": style["vmax"],
+            },
+            "shape": list(data.shape),
+            "metadata": {
+                "units": metadata["units"],
+                "description": metadata["description"],
+                "variable": metadata["displayName"],
+                "variableKey": metadata["variableKey"],
+                "dataVariable": metadata["dataVar"],
+                "category": metadata["category"],
+                "timeIndex": time_index,
+                "timeSteps": metadata["timeSteps"],
+            },
+        })
     except Exception as exc:
         return jsonify({"error": str(exc)}), 500
 
@@ -1659,66 +1606,21 @@ def get_grid_data(filename):
         return jsonify({"error": str(exc)}), 500
 
 
-def _render_tile_png(bundle, z, x, y, tile_size=256):
-    """Render a single map tile PNG from a cached grid bundle."""
-    lat_data, lon_data = bundle["lat"], bundle["lon"]
-    west, south, east, north = latlon_to_tile_bounds(z, x, y)
-
-    if east < bundle["west"] or west > bundle["east"] or north < bundle["south"] or south > bundle["north"]:
-        empty = Image.new("RGBA", (tile_size, tile_size), (0, 0, 0, 0))
-        buffer = io.BytesIO()
-        empty.save(buffer, format="PNG")
-        return buffer.getvalue()
-
-    sample_lat, sample_lon = sample_tile_latlon(z, x, y, tile_size=tile_size)
-
-    if not bundle["regular"]:
-        # Curvilinear grid: conservative nearest lookup
-        sampled = nearest_sample_generic(
-            bundle["values"].astype(np.float64), lat_data, lon_data, sample_lat, sample_lon
-        )
-    elif bundle["categorical"]:
-        # Categorical data: nearest cell (no fake interpolated classes)
-        sampled = nearest_sample_regular_grid(
-            bundle["values"].astype(np.float64), lat_data, lon_data, sample_lat, sample_lon
-        )
-    else:
-        # Continuous data: bicubic smoothing + anti-aliased area averaging
-        sampled = _smooth_sample(bundle, z, x, y, sample_lat, sample_lon, tile_size=tile_size)
-
-    vmin, vmax = bundle["vmin"], bundle["vmax"]
-    stops = bundle["stops"]
-    transparent_below = bundle["transparent_below"]
-
-    if bundle["categorical"]:
-        rgba = colorize_values(
-            sampled,
-            vmin, vmax,
-            transparent_below=transparent_below,
-            color_stops=stops,
-            discrete=True,
-            discrete_levels=bundle["discrete_levels"],
-        )
-    else:
-        rgba = colorize_values(
-            sampled,
-            vmin, vmax,
-            transparent_below=transparent_below,
-            color_stops=stops,
-        )
-
-    image = Image.fromarray(rgba)
-    buffer = io.BytesIO()
-    image.save(buffer, format="PNG")
-    return buffer.getvalue()
+def _cache_tile_png(cache_key, png_bytes):
+    global _tile_cache_bytes
+    with _nc_lock:
+        if cache_key in _tile_cache:
+            return
+        _tile_cache[cache_key] = png_bytes
+        _tile_cache_bytes += len(png_bytes)
+        while len(_tile_cache) > MAX_TILE_CACHE_SIZE or _tile_cache_bytes > MAX_TILE_CACHE_BYTES:
+            _, evicted = _tile_cache.popitem(last=False)
+            _tile_cache_bytes -= len(evicted)
 
 
-def _png_response(png_bytes, etag=None, status=200):
-    resp = make_response(png_bytes, status)
-    resp.headers["Content-Type"] = "image/png"
-    resp.headers["Cache-Control"] = "public, max-age=86400"
-    if etag:
-        resp.headers["ETag"] = f'"{etag}"'
+def _png_response(png_bytes):
+    resp = send_file(io.BytesIO(png_bytes), mimetype="image/png")
+    resp.headers["Cache-Control"] = "public, max-age=3600"
     return resp
 
 
@@ -1727,33 +1629,97 @@ def get_raster_tile(z, x, y):
     dataset_id = request.args.get("dataset", "")
     filename = request.args.get("filename", "")
     time_index = request.args.get("time_index", type=int, default=0)
+    smooth_arg = request.args.get("smooth", "1")
+    palette = request.args.get("palette", "auto")
+    vmin_arg = request.args.get("vmin", type=float)
+    vmax_arg = request.args.get("vmax", type=float)
+    grid_arg = request.args.get("grid", "0")
+    diff_file = request.args.get("diff_file", "")
     tile_size = 256
 
-    if not dataset_id:
-        return jsonify({"error": "Missing dataset parameter"}), 400
-    if not filename:
-        return jsonify({"error": "Missing filename parameter"}), 400
+    if not dataset_id or not filename:
+        return jsonify({"error": "Missing dataset or filename parameter"}), 400
 
     filepath = resolve_filepath(dataset_id, filename)
     if not os.path.exists(filepath):
         return jsonify({"error": "File not found"}), 404
 
+    cache_key = (z, x, y, dataset_id, filename, time_index, smooth_arg, palette, vmin_arg, vmax_arg, grid_arg, diff_file)
+    with _nc_lock:
+        cached_png = _tile_cache.get(cache_key)
+        if cached_png is not None:
+            _tile_cache.move_to_end(cache_key)
+    if cached_png is not None:
+        return _png_response(cached_png)
+
     try:
-        stat = os.stat(filepath)
-        etag = _tile_etag(
-            dataset_id, filename, time_index, z, x, y, stat.st_mtime_ns, stat.st_size
+        lat_data, lon_data, data, diff_info, metadata, style = get_frame_render_data(
+            dataset_id, filename, time_index, palette=palette,
+            vmin=vmin_arg, vmax=vmax_arg, diff_file=diff_file,
+        )
+        west, south, east, north = latlon_to_tile_bounds(z, x, y)
+        if east < float(np.min(lon_data)) or west > float(np.max(lon_data)) or north < float(np.min(lat_data)) or south > float(np.max(lat_data)):
+            empty = Image.new("RGBA", (tile_size, tile_size), (0, 0, 0, 0))
+            buffer = io.BytesIO()
+            empty.save(buffer, format="PNG")
+            png_bytes = buffer.getvalue()
+            _cache_tile_png(cache_key, png_bytes)
+            return _png_response(png_bytes)
+
+        sample_lat, sample_lon = sample_tile_latlon(z, x, y, tile_size=tile_size)
+        grid_regular = is_regular_grid(lat_data, lon_data)
+        smooth_enabled = smooth_arg not in ("0", "false", "no")
+        use_nearest = style["isCategorical"] or not smooth_enabled
+
+        def sample_one(arr, lats, lons):
+            if not is_regular_grid(lats, lons):
+                return nearest_sample_generic(arr, lats, lons, sample_lat, sample_lon)
+            if use_nearest:
+                return nearest_sample_regular_grid(arr, lats, lons, sample_lat, sample_lon)
+            return bilinear_sample_regular_grid(arr, lats, lons, sample_lat, sample_lon, nan_tolerant=True)
+
+        sampled = sample_one(data, lat_data, lon_data)
+        if diff_info is not None:
+            b_lat, b_lon, base_data = diff_info
+            base_sampled = sample_one(base_data, b_lat, b_lon)
+            sampled = np.where(np.isfinite(sampled) & np.isfinite(base_sampled), sampled - base_sampled, np.nan)
+
+        rgba = colorize_values(
+            sampled,
+            style["vmin"],
+            style["vmax"],
+            transparent_below=None,
+            color_stops=style["stops"],
+            discrete=style["discrete"],
+            discrete_levels=style["levels"],
         )
 
-        if_none_match = request.headers.get("If-None-Match", "")
-        if if_none_match and etag in {tag.strip().strip('"') for tag in if_none_match.split(",")}:
-            return _png_response(b"", etag=etag, status=304)
+        if grid_arg in ("1", "true") and grid_regular:
+            world_size = tile_size * (2 ** z)
+            lat_bounds = (lat_data[:-1] + lat_data[1:]) / 2.0
+            lon_bounds = (lon_data[:-1] + lon_data[1:]) / 2.0
+            for lat_val in lat_bounds:
+                lat_rad = np.radians(np.clip(float(lat_val), -85.05, 85.05))
+                world_y = (1.0 - np.log(np.tan(lat_rad) + 1.0 / np.cos(lat_rad)) / np.pi) / 2.0 * world_size
+                tile_y = int(round(world_y - y * tile_size))
+                if 0 <= tile_y < tile_size:
+                    mask = rgba[tile_y, :, 3] > 0
+                    rgba[tile_y, mask, :3] = 15
+                    rgba[tile_y, mask, 3] = 255
+            for lon_val in lon_bounds:
+                world_x = (float(lon_val) + 180.0) / 360.0 * world_size
+                tile_x = int(round(world_x - x * tile_size))
+                if 0 <= tile_x < tile_size:
+                    mask = rgba[:, tile_x, 3] > 0
+                    rgba[mask, tile_x, :3] = 15
+                    rgba[mask, tile_x, 3] = 255
 
-        png_bytes = _tile_cache_read(etag)
-        if png_bytes is None:
-            bundle = _get_grid_bundle(dataset_id, filename, time_index, filepath)
-            png_bytes = _render_tile_png(bundle, z, x, y, tile_size=tile_size)
-            _tile_cache_write(etag, png_bytes)
-        return _png_response(png_bytes, etag=etag)
+        image = Image.fromarray(rgba, mode="RGBA")
+        buffer = io.BytesIO()
+        image.save(buffer, format="PNG")
+        png_bytes = buffer.getvalue()
+        _cache_tile_png(cache_key, png_bytes)
+        return _png_response(png_bytes)
     except Exception as exc:
         print(f"[TILE ERROR] z={z} x={x} y={y} dataset={dataset_id} file={filename}: {exc}")
         return jsonify({"error": str(exc)}), 500
@@ -1767,9 +1733,7 @@ def get_point_data():
     lon = request.args.get("lon", type=float)
     time_index = request.args.get("time_index", type=int, default=0)
 
-    if not dataset_id:
-        return jsonify({"error": "Missing dataset parameter"}), 400
-    if not filename or lat is None or lon is None:
+    if not dataset_id or not filename or lat is None or lon is None:
         return jsonify({"error": "Missing parameters"}), 400
 
     filepath = resolve_filepath(dataset_id, filename)
@@ -1777,43 +1741,145 @@ def get_point_data():
         return jsonify({"error": "File not found"}), 404
 
     try:
-        metadata = inspect_nc_metadata(filepath, os.path.basename(filename))
-        with _locked_nc(filepath) as ds:
-            lat_data = np.asarray(ds.variables[metadata["latVar"]][:], dtype=np.float64)
-            lon_data = np.asarray(ds.variables[metadata["lonVar"]][:], dtype=np.float64)
-            data = extract_2d_slice(ds.variables[metadata["dataVar"]][:], time_index=time_index)
-            data = to_float_array_with_nan(data)
-            data, lon_data = normalize_longitude(data, lon_data)
+        lat_data, lon_data, data, metadata = load_full_resolution_data(dataset_id, filename, time_index)
+        lat_idx = int(np.abs(lat_data - lat).argmin())
+        lon_idx = int(np.abs(lon_data - lon).argmin())
+        raw_val = float(data[lat_idx, lon_idx])
+        value = raw_val if np.isfinite(raw_val) else None
 
-        lat_idx = np.abs(lat_data - lat).argmin()
-        lon_idx = np.abs(lon_data - lon).argmin()
+        return jsonify({
+            "filename": filename,
+            "query": {"lat": lat, "lon": lon},
+            "nearest": {"lat": float(lat_data[lat_idx]), "lon": float(lon_data[lon_idx]), "latIndex": lat_idx, "lonIndex": lon_idx},
+            "value": value,
+            "timeLabel": (metadata.get("timeLabels") or [None])[time_index] if metadata.get("timeLabels") and 0 <= time_index < len(metadata["timeLabels"]) else None,
+            "metadata": {
+                "units": metadata["units"],
+                "description": metadata["description"],
+                "variable": metadata["displayName"],
+                "variableKey": metadata["variableKey"],
+                "dataVariable": metadata["dataVar"],
+                "timeIndex": time_index,
+                "timeSteps": metadata["timeSteps"],
+            },
+        })
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
 
-        value = float(data[lat_idx, lon_idx])
-        nearest_lat = float(lat_data[lat_idx])
-        nearest_lon = float(lon_data[lon_idx])
 
-        return jsonify(
-            {
-                "filename": filename,
-                "query": {"lat": lat, "lon": lon},
-                "nearest": {
-                    "lat": nearest_lat,
-                    "lon": nearest_lon,
-                    "latIndex": int(lat_idx),
-                    "lonIndex": int(lon_idx),
-                },
-                "value": value if not np.isnan(value) else None,
-                "metadata": {
-                    "units": metadata["units"],
-                    "description": metadata["description"],
-                    "variable": metadata["displayName"],
-                    "variableKey": metadata["variableKey"],
-                    "dataVariable": metadata["dataVar"],
-                    "timeIndex": time_index,
-                    "timeSteps": metadata["timeSteps"],
-                },
-            }
-        )
+@app.route("/api/timeseries", methods=["GET"])
+def get_variable_timeseries():
+    """Aggregate per-year stats for a variable in one request (cached 2D slices)."""
+    dataset_id = request.args.get("dataset", "")
+    variable_key = request.args.get("variable_key", "")
+    time_index = request.args.get("time_index", type=int, default=0)
+    start_year = request.args.get("start_year", type=int)
+    end_year = request.args.get("end_year", type=int)
+    if not dataset_id or not variable_key:
+        return jsonify({"error": "Missing dataset or variable_key"}), 400
+
+    try:
+        files, _ = scan_dataset_files(dataset_id)
+        matching = [
+            f for f in files
+            if f.get("variableKey") == variable_key and f.get("year") is not None
+            and (start_year is None or f["year"] >= start_year)
+            and (end_year is None or f["year"] <= end_year)
+        ]
+        matching.sort(key=lambda f: (f["year"], f["path"]))
+
+        points = []
+        units = None
+        category = None
+        display_mins = []
+        display_maxs = []
+        for f in matching:
+            try:
+                lat_s, lon_s, data, meta = load_full_resolution_data(dataset_id, f["path"], time_index)
+                finite = finite_stat_values(data, lat_s, lon_s, meta)
+                if finite.size == 0:
+                    continue
+                style = resolve_color_style(data, meta, range_data=range_data_for_style(data, lat_s, lon_s, meta))
+                units = meta["units"]
+                category = meta["category"]
+                display_mins.append(style["vmin"])
+                display_maxs.append(style["vmax"])
+                labels = meta.get("timeLabels") or []
+                points.append({
+                    "year": f["year"],
+                    "path": f["path"],
+                    "filename": f["name"],
+                    "mean": float(np.mean(finite)),
+                    "min": float(np.min(finite)),
+                    "max": float(np.max(finite)),
+                    "displayMin": style["vmin"],
+                    "displayMax": style["vmax"],
+                    "timeLabel": labels[time_index] if 0 <= time_index < len(labels) else None,
+                })
+            except Exception as exc:
+                print(f"[TIMESERIES WARN] {f['path']}: {exc}")
+
+        return jsonify({
+            "variableKey": variable_key,
+            "units": units,
+            "category": category,
+            "points": points,
+            "unified": {
+                "displayMin": float(np.median(display_mins)) if display_mins else 0.0,
+                "displayMax": float(np.median(display_maxs)) if display_maxs else 1.0,
+            },
+        })
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
+
+
+@app.route("/api/point_series", methods=["GET"])
+def get_point_series():
+    """Time series of the nearest grid cell for one variable across years."""
+    dataset_id = request.args.get("dataset", "")
+    variable_key = request.args.get("variable_key", "")
+    lat = request.args.get("lat", type=float)
+    lon = request.args.get("lon", type=float)
+    time_index = request.args.get("time_index", type=int, default=0)
+    if not dataset_id or not variable_key or lat is None or lon is None:
+        return jsonify({"error": "Missing parameters"}), 400
+
+    try:
+        files, _ = scan_dataset_files(dataset_id)
+        matching = [f for f in files if f.get("variableKey") == variable_key and f.get("year") is not None]
+        matching.sort(key=lambda f: (f["year"], f["path"]))
+
+        points = []
+        nearest_lat = nearest_lon = None
+        units = None
+        labels = []
+        for f in matching:
+            try:
+                lat_data, lon_data, data, meta = load_full_resolution_data(dataset_id, f["path"], time_index)
+                lat_idx = int(np.abs(lat_data - lat).argmin())
+                lon_idx = int(np.abs(lon_data - lon).argmin())
+                nearest_lat = float(lat_data[lat_idx])
+                nearest_lon = float(lon_data[lon_idx])
+                raw_val = float(data[lat_idx, lon_idx])
+                units = meta["units"]
+                labels = meta.get("timeLabels") or []
+                points.append({
+                    "year": f["year"],
+                    "value": raw_val if np.isfinite(raw_val) else None,
+                    "path": f["path"],
+                    "timeLabel": labels[time_index] if 0 <= time_index < len(labels) else None,
+                })
+            except Exception as exc:
+                print(f"[POINT SERIES WARN] {f['path']}: {exc}")
+
+        return jsonify({
+            "variableKey": variable_key,
+            "units": units,
+            "query": {"lat": lat, "lon": lon},
+            "nearest": {"lat": nearest_lat, "lon": nearest_lon},
+            "timeLabel": labels[time_index] if 0 <= time_index < len(labels) else None,
+            "points": points,
+        })
     except Exception as exc:
         return jsonify({"error": str(exc)}), 500
 
@@ -1901,8 +1967,6 @@ if __name__ == "__main__":
     print("=" * 60)
     print(f"Data root: {DATA_ROOT}")
     print(f"Serving frontend from: {FRONTEND_DIR}")
-    print(f"Grid cache budget: {GRID_CACHE_MAX_BYTES // (1024 * 1024)} MB, "
-          f"tile cache budget: {TILE_CACHE_MAX_BYTES // (1024 * 1024)} MB at {_tile_cache_dir}")
     print("")
     print("API Endpoints:")
     print("  GET /api/datasets                     - List all datasets")
@@ -1911,24 +1975,10 @@ if __name__ == "__main__":
     print("  GET /api/stats/<path>?dataset=X       - Get statistics only (no grid)")
     print("  GET /api/grid/<path>?dataset=X        - Get grid data for map")
     print("  GET /api/point?filename=...&dataset=...&lat=...&lon=... - Get point value")
-    print("  GET /api/tiles/<z>/<x>/<y>.png?dataset=X&filename=Y - Rendered map tile")
     print("  GET /api/download/<path>?dataset=X    - Download NC file")
     print("  GET /api/metadata/<path>?dataset=X    - Get file metadata")
     print("")
+    print("Starting server on http://127.0.0.1:5000")
+    print("=" * 60)
 
-    # Production mode (multi-user): VIS_WSGI=waitress python app.py
-    # Dev mode stays on the Flask built-in server (threaded).
-    _port = int(os.environ.get("PORT", "5000"))
-    _host = os.environ.get("VIS_HOST", "127.0.0.1")
-    if os.environ.get("VIS_WSGI", "").lower() in ("waitress", "1", "true", "yes"):
-        from waitress import serve
-
-        _threads = int(os.environ.get("VIS_THREADS", "16"))
-        print(f"Starting waitress (production WSGI) on http://{_host}:{_port} "
-              f"with {_threads} threads")
-        print("=" * 60)
-        serve(app, host=_host, port=_port, threads=_threads)
-    else:
-        print(f"Starting development server on http://{_host}:{_port}")
-        print("=" * 60)
-        app.run(host=_host, port=_port, debug=False, threaded=True)
+    app.run(host="127.0.0.1", port=5000, debug=False)
