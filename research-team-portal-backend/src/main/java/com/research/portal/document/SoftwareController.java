@@ -1,6 +1,7 @@
 package com.research.portal.document;
 
 import com.research.portal.common.ApiResponse;
+import com.research.portal.common.FileDownloadUtil;
 import com.research.portal.document.dto.*;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;

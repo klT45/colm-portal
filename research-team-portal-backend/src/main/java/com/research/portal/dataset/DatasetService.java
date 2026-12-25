@@ -1,9 +1,9 @@
 package com.research.portal.dataset;
 
+import com.research.portal.common.FileDownloadUtil;
 import com.research.portal.dataset.dto.*;
 import com.research.portal.dataset.entity.*;
 import com.research.portal.dataset.repo.*;
-import com.research.portal.document.FileDownloadUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.Resource;
