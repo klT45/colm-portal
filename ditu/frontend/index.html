@@ -179,7 +179,7 @@
             position: fixed;
             top: var(--header-h); left: var(--sidebar-w); right: 0; bottom: 0;
             transition: left 0.25s ease;
-            background: #0d1b2c;
+            background: #0c1d33;
         }
         body.sidebar-collapsed #mapWrap { left: 0; }
         #map { position: absolute; inset: 0; }
@@ -245,7 +245,7 @@
         .timeline-select { max-width: 96px; }
 
         .analysis-card {
-            position: absolute; right: 14px; bottom: 72px; width: 370px; z-index: 20;
+            position: absolute; right: 14px; bottom: 72px; width: 336px; z-index: 20;
             padding: 10px 12px 8px;
             transition: opacity 0.2s;
         }
@@ -255,7 +255,7 @@
         .tab-btn.active { background: var(--accent-soft); color: #a8d0ff; font-weight: 600; }
         .analysis-sub { font-size: 10px; color: var(--muted); margin-top: 7px; display: flex; justify-content: space-between; gap: 8px; }
         .analysis-sub span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .chart-box { height: 165px; position: relative; margin-top: 4px; }
+        .chart-box { height: 136px; position: relative; margin-top: 4px; }
         .analysis-card.collapsed .chart-box, .analysis-card.collapsed .analysis-sub { display: none; }
         .analysis-card.collapsed { width: auto; }
 
@@ -375,16 +375,16 @@
 
             <div style="margin-top:10px;">
                 <label class="field-label" style="display:flex;justify-content:space-between;">
-                    <span>图层不透明度</span><span id="opacityLabel" style="font-family:Consolas,monospace;">95%</span>
+                    <span>图层不透明度</span><span id="opacityLabel" style="font-family:Consolas,monospace;">100%</span>
                 </label>
-                <input type="range" id="opacitySlider" min="20" max="100" value="95" style="width:100%;">
+                <input type="range" id="opacitySlider" min="20" max="100" value="100" style="width:100%;">
             </div>
 
             <div class="toggle-grid">
                 <label class="check-row"><input type="checkbox" id="gridLinesToggle">格网线</label>
                 <label class="check-row"><input type="checkbox" id="landToggle" checked>陆地底色</label>
                 <label class="check-row"><input type="checkbox" id="borderToggle" checked>国界线</label>
-                <label class="check-row"><input type="checkbox" id="graticuleToggle" checked>经纬网</label>
+                <label class="check-row"><input type="checkbox" id="graticuleToggle">经纬网</label>
             </div>
         </div>
 
@@ -436,13 +436,13 @@
         <div class="glass analysis-card" id="analysisCard">
             <div class="analysis-head">
                 <div class="tabs">
-                    <button class="tab-btn" id="tabGlobal" type="button">全球均值</button>
-                    <button class="tab-btn active" id="tabPoint" type="button">点位序列</button>
+                    <button class="tab-btn active" id="tabGlobal" type="button">全球均值</button>
+                    <button class="tab-btn" id="tabPoint" type="button">点位序列</button>
                 </div>
                 <button class="icon-btn" id="collapseChartBtn" title="折叠 / 展开图表" style="width:24px;height:24px;font-size:13px;">−</button>
             </div>
             <div class="analysis-sub">
-                <span id="chartSubtitle">全球年平均序列</span>
+                <span id="chartSubtitle">平均序列</span>
                 <span id="chartHint" style="color:#6f86a3;">点击数据点跳转年份</span>
             </div>
             <div class="chart-box"><canvas id="timeSeriesChart"></canvas><div id="chartEmptyOverlay" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#8ea3bd;font-size:11px;line-height:1.5;padding:0 18px;pointer-events:none;"></div></div>
@@ -524,18 +524,19 @@
             timeLabels: [],
             smooth: true,
             palette: 'auto',
-            opacity: 0.95,
+            opacity: 1,
             gridLines: false,
             land: true,
             borders: true,
-            graticule: true,
+            graticule: false,
             unifiedScale: true,
             diffBaseYear: '',
             unifiedRange: null,
             yearAverages: {},         // year -> mean
             yearRanges: {},           // year -> {displayMin, displayMax}
             pointSeries: [],          // [{year, value, path}]
-            chartMode: 'point',       // 'point' | 'global'
+            chartMode: 'global',      // 'point' | 'global'
+            autoCollapsedChart: false,
             playing: false,
             playTimer: null,
             selectedFile: null,
@@ -638,26 +639,65 @@
             return { type: 'FeatureCollection', features };
         }
 
+        function minZoomForViewport() {
+            const w = map ? map.getContainer().clientWidth : 1024;
+            return Math.max(1.8, Math.log2(Math.max(256, w) / 256));
+        }
+
+        function ringSignedArea(ring) {
+            let a = 0;
+            for (let i = 0; i < ring.length - 1; i++) {
+                a += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+            }
+            return a / 2;
+        }
+
+        function orientRing(ring, wantCCW) {
+            const r = ring.map(p => [p[0], p[1]]);
+            const first = r[0], last = r[r.length - 1];
+            if (first[0] === last[0] && first[1] === last[1]) r.pop();
+            if (!r.length) return ring;
+            const isCCW = ringSignedArea(r.concat([r[0]])) > 0;
+            if (isCCW !== wantCCW) r.reverse();
+            r.push([r[0][0], r[0][1]]);
+            return r;
+        }
+
+        function buildOceanCoverGeoJSON(landGj) {
+            const outer = orientRing([[-180, -85.05], [180, -85.05], [180, 85.05], [-180, 85.05], [-180, -85.05]], true);
+            const holes = [];
+            (landGj.features || []).forEach(f => {
+                const geom = f.geometry || {};
+                const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.type === 'MultiPolygon' ? geom.coordinates : [];
+                polys.forEach(p => {
+                    if (p && p[0] && p[0].length >= 3) holes.push(orientRing(p[0], false));
+                });
+            });
+            return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [outer, ...holes] } };
+        }
+
         function initMap() {
             map = new maplibregl.Map({
                 container: 'map',
                 style: {
                     version: 8,
                     sources: {},
-                    layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#0d1b2c' } }]
+                    layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#0c1d33' } }]
                 },
-                center: [8, 48],
-                zoom: 3.4,
-                minZoom: 1.2,
+                center: [10, 24],
+                zoom: 2.2,
+                minZoom: 2.2,
                 maxZoom: 14,
                 projection: 'mercator',
-                renderWorldCopies: false,
+                renderWorldCopies: true,
                 attributionControl: { compact: true }
             });
 
             map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
             map.addControl(new maplibregl.FullscreenControl(), 'top-right');
             map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
+            map.setMinZoom(minZoomForViewport());
+            window.addEventListener('resize', () => { if (map) map.setMinZoom(minZoomForViewport()); });
 
             map.on('load', () => {
                 map.addSource('land', { type: 'geojson', data: `${APP_BASE}/lib/ne_110m_land.geojson` });
@@ -667,21 +707,32 @@
 
                 map.addLayer({
                     id: 'land-fill', type: 'fill', source: 'land',
-                    paint: { 'fill-color': '#1c324c', 'fill-opacity': 0.85 }
+                    paint: { 'fill-color': '#1b2e45', 'fill-opacity': 0.85 }
                 });
                 map.addLayer({
                     id: 'graticule-line', type: 'line', source: 'graticule',
-                    paint: { 'line-color': 'rgba(125, 175, 235, 0.16)', 'line-width': 1 }
+                    layout: { visibility: state.graticule ? 'visible' : 'none' },
+                    paint: { 'line-color': 'rgba(148, 184, 228, 0.12)', 'line-width': 0.7 }
                 });
 
                 // Raster data sources/layers are created lazily per slot between graticule and coastline
+                map.addSource('ocean-cover', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [] } } });
+                map.addLayer({
+                    id: 'ocean-cover', type: 'fill', source: 'ocean-cover',
+                    paint: { 'fill-color': '#0c1d33', 'fill-opacity': 1 }
+                });
+                fetch(`${APP_BASE}/lib/ne_110m_land.geojson`)
+                    .then(r => r.json())
+                    .then(landGj => { if (map.getSource('ocean-cover')) map.getSource('ocean-cover').setData(buildOceanCoverGeoJSON(landGj)); })
+                    .catch(() => {});
+
                 map.addLayer({
                     id: 'coastline-line', type: 'line', source: 'coastline',
-                    paint: { 'line-color': 'rgba(165, 210, 250, 0.68)', 'line-width': 1.1 }
+                    paint: { 'line-color': 'rgba(20, 34, 52, 0.55)', 'line-width': 0.9 }
                 });
                 map.addLayer({
                     id: 'borders-line', type: 'line', source: 'borders',
-                    paint: { 'line-color': 'rgba(175, 205, 240, 0.35)', 'line-width': 0.7 }
+                    paint: { 'line-color': 'rgba(20, 34, 52, 0.26)', 'line-width': 0.65 }
                 });
 
                 map.on('click', onMapClick);
@@ -698,12 +749,24 @@
         function getDataBounds(data) {
             const b = data?.bounds;
             if (b?.lat && b?.lon) {
+                const lonSpan = b.lon.max - b.lon.min;
+                const latMin = lonSpan > 300 ? Math.max(b.lat.min, -56) : Math.max(b.lat.min, -80);
+                const latMax = lonSpan > 300 ? Math.min(b.lat.max, 76) : Math.min(b.lat.max, 84);
                 return [
-                    [Math.max(b.lon.min, -179.99), Math.max(b.lat.min, -85.05)],
-                    [Math.min(b.lon.max, 179.99), Math.min(b.lat.max, 85.05)]
+                    [Math.max(b.lon.min, -179.9), latMin],
+                    [Math.min(b.lon.max, 179.9), latMax]
                 ];
             }
-            return [[-180, -60], [180, 75]];
+            return [[-170, -52], [175, 72]];
+        }
+
+        function fitToDataBounds(duration = 600) {
+            if (!map || !state.dataBounds) return;
+            map.fitBounds(state.dataBounds, {
+                padding: { top: 54, bottom: 84, left: 20, right: 20 },
+                duration,
+                maxZoom: 4.5
+            });
         }
 
         function tileTemplateForFile(path, opts) {
@@ -791,8 +854,8 @@
             document.getElementById('hoverTip').style.display = 'none';
             setBusy(true);
             ensureRasterLayer(nextSlot, url, 0);
-            // Keep basemap vector reference lines above raster layers
-            ['coastline-line', 'borders-line'].forEach(id => { if (map.getLayer(id)) map.moveLayer(id); });
+            // Keep ocean cover and coastline reference lines above raster layers
+            ['ocean-cover', 'coastline-line', 'borders-line'].forEach(id => { if (map.getLayer(id)) map.moveLayer(id); });
             setTimeout(() => {
                 if (seq !== state.renderSeq) return;
                 if (map.getLayer(SLOTS[nextSlot].layer)) {
@@ -894,7 +957,7 @@
             jump.innerHTML = state.seriesFiles.map((sf, i) => `<option value="${i}">${sf.year != null ? sf.year + ' 年' : sf.name}</option>`).join('');
             if (state.seriesIndex < n) jump.value = String(state.seriesIndex);
 
-            if (state.timeIndex >= state.timeSteps) state.timeIndex = 0;
+            if (state.timeSteps > 0 && state.timeIndex >= state.timeSteps) state.timeIndex = 0;
             syncTimeStepSelect();
             updateContextChip();
         }
@@ -953,7 +1016,7 @@
                 ).join('');
             }
 
-            const latStep = data.lat?.values?.length > 1 ? Math.abs(data.lat.values[1] - data.lat.values[0]) : 0;
+            const latStep = data.lat?.count > 1 ? Math.abs(data.lat.max - data.lat.min) / (data.lat.count - 1) : 0;
             document.getElementById('legendFootLeft').textContent = `${data.lat?.count || '?'} × ${data.lon?.count || '?'}${latStep ? ' (' + latStep.toFixed(2) + '°)' : ''}`;
             document.getElementById('legendFootRight').textContent = `均值 ${formatVal(d.mean)}`;
 
@@ -993,6 +1056,8 @@
         }
 
         function isInDataBounds(lngLat) {
+            const b = state.currentData?.bounds;
+            if (b?.lat && b?.lon) return lngLat.lng >= b.lon.min && lngLat.lng <= b.lon.max && lngLat.lat >= b.lat.min && lngLat.lat <= b.lat.max;
             if (!state.dataBounds) return false;
             const [[minLon, minLat], [maxLon, maxLat]] = state.dataBounds;
             return lngLat.lng >= minLon && lngLat.lng <= maxLon && lngLat.lat >= minLat && lngLat.lat <= maxLat;
@@ -1022,6 +1087,7 @@
         }
 
         async function onMapClick(e) {
+            document.getElementById('hoverTip').style.display = 'none';
             if (!state.selectedFile || !isInDataBounds(e.lngLat)) return;
             placeMarkerAt(e.lngLat.lng, e.lngLat.lat);
             if (!state.diffBaseYear) {
@@ -1060,7 +1126,7 @@
                 const pt = await fetchJson('/point', { filename: f.path, lat, lon: lng, time_index: state.timeIndex });
                 const units = pt.metadata?.units || '';
                 const html = `<div class="popup-head">${escapeHtml(pt.metadata?.variable || state.variableKey)}${timeLabel ? ' · ' + escapeHtml(timeLabel) : ''}</div>
-                    <div class="popup-val">${pt.value != null ? formatVal(pt.value, Math.abs(pt.value) >= 100 ? 1 : 2) : 'NaN'}<small>${escapeHtml(units)}</small></div>
+                    <div class="popup-val">${pt.value != null ? formatVal(pt.value, Math.abs(pt.value) >= 100 ? 1 : 2) : '无数据'}<small>${escapeHtml(units)}</small></div>
                     <div class="popup-meta">网格 ${pt.nearest.lat.toFixed(2)}°, ${pt.nearest.lon.toFixed(2)}°</div>`;
                 if (!rasterPopup) rasterPopup = new maplibregl.Popup({ closeButton: true, closeOnClick: false, offset: 28 });
                 rasterPopup.setLngLat([lng, lat]).setHTML(html).addTo(map);
@@ -1093,11 +1159,9 @@
                 state.currentData = data;
                 state.timeSteps = data.metadata?.timeSteps || f.timeSteps || 0;
                 state.timeLabels = data.metadata?.timeLabels || f.timeLabels || [];
-                if (state.timeIndex >= state.timeSteps) state.timeIndex = 0;
+                if (state.timeSteps > 0 && state.timeIndex >= state.timeSteps) state.timeIndex = 0;
                 state.dataBounds = getDataBounds(data);
-                if (fit) {
-                    map.fitBounds(state.dataBounds, { padding: 45, duration: 650, maxZoom: 5 });
-                }
+                if (fit) fitToDataBounds(650);
                 updateLegendFromData(data);
                 updateContextChip();
                 syncTimeStepSelect();
@@ -1252,10 +1316,11 @@
                 });
             } else {
                 const years = Object.keys(state.yearAverages).map(Number).sort((a, b) => a - b);
-                if (!years.length) emptyMsg = '正在计算全球均值序列…';
+                const meanLabel = isCategoricalVar(state.variableKey) ? '全球平均' : (/lai/i.test(state.variableKey || '') ? '陆面平均' : '全球平均');
+                if (!years.length) emptyMsg = '正在计算平均序列…';
                 subtitle.textContent = years.length
-                    ? `全球平均${shortTimeLabel(timeLabel, years[0]) ? ' · ' + shortTimeLabel(timeLabel, years[0]) : ''}${units ? ' · ' + units : ''}`
-                    : '全球均值序列';
+                    ? `${meanLabel}${shortTimeLabel(timeLabel, years[0]) ? ' · ' + shortTimeLabel(timeLabel, years[0]) : ''}${units ? ' · ' + units : ''}`
+                    : '平均序列';
                 years.forEach(y => {
                     labels.push(String(y));
                     values.push(state.yearAverages[y]);
@@ -1412,6 +1477,20 @@
             document.getElementById('hoverTip').style.display = 'none';
             document.getElementById('variableSelect').value = vk;
             syncSmoothButtons();
+            const isStaticTarget = state.files.find(f => (f.variableKey || f.name) === vk && f.year == null) != null
+                && state.files.filter(f => (f.variableKey || f.name) === vk).every(f => f.year == null);
+            const card = document.getElementById('analysisCard');
+            if (isStaticTarget) {
+                if (!card.classList.contains('collapsed')) {
+                    card.classList.add('collapsed');
+                    document.getElementById('collapseChartBtn').textContent = '+';
+                    state.autoCollapsedChart = true;
+                }
+            } else if (state.autoCollapsedChart) {
+                card.classList.remove('collapsed');
+                document.getElementById('collapseChartBtn').textContent = '−';
+                state.autoCollapsedChart = false;
+            }
             state.allVariableFiles = state.files
                 .filter(f => (f.variableKey || f.name) === vk)
                 .sort((a, b) => (a.year || 0) - (b.year || 0));
@@ -1424,7 +1503,11 @@
             populateYearRangeOptions(allYears, keepRange ? prevStart : allYears[0], keepRange ? prevEnd : allYears[allYears.length - 1]);
 
             rebuildSeriesFiles(preferYear);
-            state.timeIndex = 0;
+            state.timeSteps = state.allVariableFiles[0]?.timeSteps || 0;
+            state.timeLabels = state.allVariableFiles[0]?.timeLabels || [];
+            const monthLabels = state.timeLabels;
+            const julIndex = monthLabels.indexOf('Jul');
+            state.timeIndex = julIndex >= 0 ? julIndex : 0;
             state.pointSeries = [];
             state.pointLngLat = null;
             if (state.pointMarker) { state.pointMarker.remove(); state.pointMarker = null; }
@@ -1464,7 +1547,7 @@
                 setTimeout(() => map?.resize(), 60);
             });
             document.getElementById('resetViewBtn').addEventListener('click', () => {
-                if (state.dataBounds) map.fitBounds(state.dataBounds, { padding: 40, duration: 500 });
+                fitToDataBounds(500);
             });
 
             document.getElementById('variableSelect').addEventListener('change', (e) => selectVariable(e.target.value));
@@ -1555,6 +1638,7 @@
             document.getElementById('tabPoint').addEventListener('click', () => { state.chartMode = 'point'; syncChartTabs(); if (state.pointLngLat) loadPointSeries(); });
             document.getElementById('tabGlobal').addEventListener('click', () => { state.chartMode = 'global'; syncChartTabs(); });
             document.getElementById('collapseChartBtn').addEventListener('click', () => {
+                state.autoCollapsedChart = false;
                 const card = document.getElementById('analysisCard');
                 card.classList.toggle('collapsed');
                 document.getElementById('collapseChartBtn').textContent = card.classList.contains('collapsed') ? '+' : '−';

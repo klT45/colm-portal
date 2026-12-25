@@ -39,6 +39,8 @@ _data_cache = OrderedDict()
 _metadata_cache = {}
 _tile_cache = OrderedDict()
 _file_list_cache = {}
+_land_rings_cache = None
+_land_mask_cache = {}
 MAX_CACHE_SIZE = 24
 MAX_TILE_CACHE_SIZE = 1024
 MAX_TILE_CACHE_BYTES = 48 * 1024 * 1024
@@ -648,8 +650,8 @@ PALETTES = {
         "#fee090", "#fdae61", "#f46d43", "#d73027", "#a50026",
     ],
     "vegetation": [
-        "#8c510a", "#bf812d", "#dfc27d", "#f6e8c3", "#e6f5d0", "#b8e186",
-        "#7fbc41", "#4d9221", "#276419", "#1b4332",
+        "#dccba7", "#ccc790", "#b2c475", "#97b85e", "#7eab4f", "#639c44",
+        "#4b8b3a", "#387a31", "#286728", "#1c5422", "#13421b",
     ],
     "blues": [
         "#f7fbff", "#deebf7", "#c6dbef", "#9ecae1", "#6baed6",
@@ -712,7 +714,7 @@ def auto_palette_key(data, metadata, diff_mode=False):
     return "viridis"
 
 
-def resolve_color_style(data, metadata, palette="auto", vmin=None, vmax=None, diff_mode=False):
+def resolve_color_style(data, metadata, palette="auto", vmin=None, vmax=None, diff_mode=False, range_data=None):
     """Return unified color style for both tiles and /api/data legend."""
     metadata = metadata or {}
     is_cat = (not diff_mode) and is_categorical_data(data, metadata)
@@ -747,7 +749,7 @@ def resolve_color_style(data, metadata, palette="auto", vmin=None, vmax=None, di
 
     palette_key = palette if palette and palette in PALETTE_STOPS else auto_palette_key(data, metadata, diff_mode)
     stops = PALETTE_STOPS[palette_key]
-    lo, hi = robust_range(data)
+    lo, hi = robust_range(range_data if range_data is not None else data)
     if vmin is not None and np.isfinite(vmin):
         lo = float(vmin)
     if vmax is not None and np.isfinite(vmax):
@@ -812,7 +814,10 @@ def get_frame_render_data(dataset_id, filename, time_index=0, palette="auto",
         style = resolve_color_style(data_for_range, diff_metadata, palette="diverging", vmin=vmin, vmax=vmax, diff_mode=True)
         entry = (lat_data, lon_data, data, (b_lat, b_lon, base_data), metadata, style)
     else:
-        style = resolve_color_style(data, metadata, palette=palette, vmin=vmin, vmax=vmax)
+        style = resolve_color_style(
+            data, metadata, palette=palette, vmin=vmin, vmax=vmax,
+            range_data=range_data_for_style(data, lat_data, lon_data, metadata),
+        )
         entry = (lat_data, lon_data, data, None, metadata, style)
 
     _frame_style_cache[cache_key] = entry
@@ -1224,6 +1229,89 @@ def _read_2d_data_slice(ds, metadata, time_index=0):
     return data
 
 
+def _get_land_rings():
+    global _land_rings_cache
+    if _land_rings_cache is not None:
+        return _land_rings_cache
+    import json
+    geo_path = os.path.join(FRONTEND_DIR, "lib", "ne_110m_land.geojson")
+    rings = []
+    try:
+        with open(geo_path, encoding="utf-8") as f:
+            gj = json.load(f)
+        for feat in gj.get("features", []):
+            geom = feat.get("geometry") or {}
+            coords = geom.get("coordinates") or []
+            polys = [coords] if geom.get("type") == "Polygon" else coords
+            for poly in polys:
+                if poly and len(poly[0]) >= 3:
+                    ring = np.asarray(poly[0], dtype=np.float64)
+                    if ring[:, 0].max() - ring[:, 0].min() > 300:
+                        ring = np.column_stack([np.where(ring[:, 0] < 0, ring[:, 0] + 360.0, ring[:, 0]), ring[:, 1]])
+                        rings.append((ring, True, float(ring[:, 0].min()), float(ring[:, 0].max()),
+                                      float(ring[:, 1].min()), float(ring[:, 1].max())))
+                    else:
+                        rings.append((ring, False, float(ring[:, 0].min()), float(ring[:, 0].max()),
+                                      float(ring[:, 1].min()), float(ring[:, 1].max())))
+    except Exception as exc:
+        print(f"[LAND MASK WARN] {exc}")
+    _land_rings_cache = rings
+    return rings
+
+
+def _get_land_mask(lat_data, lon_data):
+    lat = np.asarray(lat_data, dtype=np.float64)
+    lon = np.asarray(lon_data, dtype=np.float64)
+    cache_key = (len(lat), float(lat[0]), float(lat[-1]), len(lon), float(lon[0]), float(lon[-1]))
+    cached = _land_mask_cache.get(cache_key)
+    if cached is not None:
+        return cached
+
+    lon_grid, lat_grid = np.meshgrid(lon, lat)
+    pts_lon = lon_grid.ravel()
+    pts_lat = lat_grid.ravel()
+    inside = np.zeros(pts_lon.shape, dtype=bool)
+    for ring, shifted, minx, maxx, miny, maxy in _get_land_rings():
+        query_lon = np.mod(pts_lon, 360.0) if shifted else pts_lon
+        cand = np.where((query_lon >= minx) & (query_lon <= maxx) & (pts_lat >= miny) & (pts_lat <= maxy))[0]
+        if not len(cand):
+            continue
+        x = query_lon[cand]
+        y = pts_lat[cand]
+        odd = np.zeros(len(cand), dtype=bool)
+        n = len(ring)
+        for i in range(n):
+            x1, y1 = ring[i]
+            x2, y2 = ring[(i + 1) % n]
+            denom = (y2 - y1) if (y2 - y1) != 0 else 1e-30
+            odd ^= ((y1 > y) != (y2 > y)) & (x < (x2 - x1) * (y - y1) / denom + x1)
+        inside[cand] ^= odd
+    mask = inside.reshape(len(lat), len(lon))
+    if len(_land_mask_cache) >= 8:
+        _land_mask_cache.clear()
+    _land_mask_cache[cache_key] = mask
+    return mask
+
+
+def is_ocean_zero_lai(metadata, data):
+    """LAI products encode ocean cells as 0 without NaN; mask those cells for stats only (tiles stay smooth)."""
+    vk = str((metadata or {}).get("variableKey", "")).lower()
+    cat = str((metadata or {}).get("category", "")).lower()
+    return (cat == "lai" or "lai" in vk) and np.ndim(data) == 2 and float(np.isnan(data).mean()) <= 0.2
+
+
+def range_data_for_style(data, lat_data, lon_data, metadata):
+    if not is_ocean_zero_lai(metadata, data) or data.shape != (len(lat_data), len(lon_data)):
+        return None
+    return np.where(_get_land_mask(lat_data, lon_data), data, np.nan)
+
+
+def finite_stat_values(data, lat_data, lon_data, metadata):
+    masked = range_data_for_style(data, lat_data, lon_data, metadata)
+    target = masked if masked is not None else data
+    return target[np.isfinite(target)]
+
+
 def load_full_resolution_data(dataset_id, filename, time_index=0):
     key = _cache_key(dataset_id, filename, time_index)
     with _nc_lock:
@@ -1300,7 +1388,10 @@ def get_data(filename):
             if data.shape == base_data.shape and np.allclose(lat_data, b_lat) and np.allclose(lon_data, b_lon):
                 display_data = np.where(np.isfinite(data) & np.isfinite(base_data), data - base_data, np.nan)
 
-        finite = display_data[np.isfinite(display_data)]
+        if diff_info is None:
+            finite = finite_stat_values(data, lat_data, lon_data, metadata)
+        else:
+            finite = display_data[np.isfinite(display_data)]
         data_min = float(np.min(finite)) if finite.size else 0.0
         data_max = float(np.max(finite)) if finite.size else 1.0
         data_mean = float(np.mean(finite)) if finite.size > 0 else None
@@ -1704,11 +1795,11 @@ def get_variable_timeseries():
         display_maxs = []
         for f in matching:
             try:
-                _, _, data, meta = load_full_resolution_data(dataset_id, f["path"], time_index)
-                finite = data[np.isfinite(data)]
+                lat_s, lon_s, data, meta = load_full_resolution_data(dataset_id, f["path"], time_index)
+                finite = finite_stat_values(data, lat_s, lon_s, meta)
                 if finite.size == 0:
                     continue
-                style = resolve_color_style(data, meta)
+                style = resolve_color_style(data, meta, range_data=range_data_for_style(data, lat_s, lon_s, meta))
                 units = meta["units"]
                 category = meta["category"]
                 display_mins.append(style["vmin"])
@@ -1734,8 +1825,8 @@ def get_variable_timeseries():
             "category": category,
             "points": points,
             "unified": {
-                "displayMin": min(display_mins) if display_mins else 0.0,
-                "displayMax": max(display_maxs) if display_maxs else 1.0,
+                "displayMin": float(np.median(display_mins)) if display_mins else 0.0,
+                "displayMax": float(np.median(display_maxs)) if display_maxs else 1.0,
             },
         })
     except Exception as exc:
