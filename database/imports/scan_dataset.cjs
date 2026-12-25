@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const DATASET_DIR = path.join(__dirname, '..', 'dataset');
+const DATASET_DIR = path.join(__dirname, '..', '..', 'research-team-portal', 'dataset');
 const OUTPUT_FILE = path.join(__dirname, 'import_landbench.sql');
 
 // 解析文件路径，提取 dataset_name, year, variable_name

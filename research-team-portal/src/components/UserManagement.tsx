@@ -8,7 +8,7 @@ import {
   BulkCreateInternalUserResponse,
 } from '../services/adminUserService';
 import { Eye, EyeOff, Trash2, Edit2, Plus, X, Key, Search, Upload, Download, FileSpreadsheet } from 'lucide-react';
-import { ParsedUserRow, parseUserFile, buildTemplateCsv } from '../src/utils/bulkUserImport';
+import { ParsedUserRow, parseUserFile, buildTemplateCsv } from '../utils/bulkUserImport';
 
 interface UserFormData {
   username: string;

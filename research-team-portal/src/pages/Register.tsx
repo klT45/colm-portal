@@ -13,7 +13,7 @@ import {
   getLocalizedCityName,
   getLocalizedStateName,
   isMajorCity,
-} from '../src/data/localizedLocations';
+} from '../utils/localizedLocations';
 import { RoutePath } from '../types';
 
 type LocaleText = {
