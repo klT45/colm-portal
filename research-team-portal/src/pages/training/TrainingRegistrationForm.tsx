@@ -5,7 +5,7 @@ import {
   TrainingCourseDetail,
   TrainingRegistrationRequest,
 } from '../../services/trainingService';
-import { UserInfo } from '../../services/authService';
+import type { UserInfo } from '../../types/auth';
 import { AlertDialog } from '../../components/ui/AlertDialog';
 
 interface TrainingRegistrationFormProps {

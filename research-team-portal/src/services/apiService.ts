@@ -1,12 +1,11 @@
 import { httpClient } from './httpClient';
 import {
   MOCK_NEWS_EN, MOCK_NEWS_CN,
-  MOCK_TEAM_EN, MOCK_TEAM_CN,
   MOCK_PRODUCTS_EN, MOCK_PRODUCTS_CN,
   MOCK_RESEARCH_EN, MOCK_RESEARCH_CN,
   MOCK_FACILITIES_EN, MOCK_FACILITIES_CN,
   MOCK_DATASET_DETAILS_EN, MOCK_DATASET_DETAILS_CN
-} from '../constants';
+} from '../mocks/portal';
 import { NewsItem, TeamMember, ProductItem, ResearchArea, Facility, DatasetDetail, ResearchProject, Publication } from '../types';
 import { ModelItem } from '../types/models';
 import { shouldUseRealApi } from './runtimeDataSource';

@@ -1,4 +1,4 @@
-import { NavItem, RoutePath, NewsItem, TeamMember, ProductItem, ResearchArea, Facility, DatasetDetail } from './types';
+import type { NewsItem, TeamMember, ProductItem, ResearchArea, Facility, DatasetDetail } from '../types';
 
  type NcSampleDatasetSeed = {
    id: string;
@@ -113,17 +113,6 @@ import { NavItem, RoutePath, NewsItem, TeamMember, ProductItem, ResearchArea, Fa
      imageUrl: '/images/dataset-1.jpg',
    },
  ];
-
-export const NAV_ITEMS: NavItem[] = [
-  { label: 'nav.home', path: RoutePath.HOME },
-  { label: 'nav.about', path: RoutePath.ABOUT },
-  { label: 'nav.products', path: RoutePath.PRODUCTS },
-  { label: 'nav.infrastructure', path: RoutePath.INFRASTRUCTURE },
-  { label: 'nav.training', path: RoutePath.TRAINING_CLASS },
-  { label: 'nav.learning', path: RoutePath.LEARNING },
-  { label: 'nav.publications', path: RoutePath.PUBLICATIONS },
-  { label: 'nav.forum', path: RoutePath.FORUM },
-];
 
 // --- MOCK DATA EN ---
 

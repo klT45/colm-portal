@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { authService, UserInfo, RegisterRequest } from '../services/authService';
+import { authService, RegisterRequest } from '../services/authService';
+import type { UserInfo } from '../types/auth';
+import { LOGOUT_EVENT, session } from '../services/session';
 import { userService } from '../services/userService';
 
 interface AuthContextType {
@@ -26,8 +28,8 @@ export const AuthProvider = ({ children }: { children?: ReactNode }) => {
 
   useEffect(() => {
     // 初始化时检查本地存储的用户信息
-    const storedUser = authService.getCurrentUser();
-    if (storedUser && authService.isAuthenticated()) {
+    const storedUser = session.getUser();
+    if (storedUser && session.getAccessToken()) {
       setUser(storedUser);
     }
     setIsLoading(false);
@@ -36,8 +38,8 @@ export const AuthProvider = ({ children }: { children?: ReactNode }) => {
     const handleLogout = () => {
       setUser(null);
     };
-    window.addEventListener('auth:logout', handleLogout);
-    return () => window.removeEventListener('auth:logout', handleLogout);
+    window.addEventListener(LOGOUT_EVENT, handleLogout);
+    return () => window.removeEventListener(LOGOUT_EVENT, handleLogout);
   }, []);
 
   const login = async (username: string, password: string) => {
@@ -52,12 +54,12 @@ export const AuthProvider = ({ children }: { children?: ReactNode }) => {
   };
 
   const logout = () => {
-    authService.logout();
+    session.clear();
     setUser(null);
   };
 
   const updateUser = (next: UserInfo) => {
-    localStorage.setItem('user', JSON.stringify(next));
+    session.saveUser(next);
     setUser(next);
   };
 
@@ -68,12 +70,12 @@ export const AuthProvider = ({ children }: { children?: ReactNode }) => {
 
   // 权限检查方法
   const isInternal = () => {
-    const role = user?.role || authService.getRole();
+    const role = user?.role || session.getUser()?.role;
     return role === 'internal' || role === 'admin';
   };
 
   const isAdmin = () => {
-    const role = user?.role || authService.getRole();
+    const role = user?.role || session.getUser()?.role;
     return role === 'admin';
   };
 

@@ -1,4 +1,4 @@
-// HTTP Client for API calls
+import { session } from './session';
 import { isLocalHost, isLocalServiceUrl, shouldUseCurrentOriginForLocalServices } from './localUrl';
 
 const RAW_API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -22,15 +22,11 @@ class HttpClient {
     this.baseUrl = baseUrl;
   }
 
-  private getToken(): string | null {
-    return localStorage.getItem('accessToken');
-  }
-
   private async request<T>(
     endpoint: string,
     options: RequestInit = {}
   ): Promise<T> {
-    const token = this.getToken();
+    const token = session.getAccessToken();
     const isFormDataBody = typeof FormData !== 'undefined' && options.body instanceof FormData;
     const headers: HeadersInit = {
       ...(isFormDataBody ? {} : { 'Content-Type': 'application/json' }),
@@ -50,11 +46,7 @@ class HttpClient {
       const result = await response.json();
 
       if (response.status === 401) {
-        // Token expired, try refresh or redirect to login
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
-        localStorage.removeItem('user');
-        window.dispatchEvent(new CustomEvent('auth:logout'));
+        session.expire();
         throw new Error(result.message || 'Session expired, please login again');
       }
 
@@ -86,7 +78,7 @@ class HttpClient {
   }
 
   async download(endpoint: string): Promise<{ blob: Blob; filename: string }> {
-    const token = this.getToken();
+    const token = session.getAccessToken();
     const headers: HeadersInit = {};
     if (token) {
       (headers as Record<string, string>)['Authorization'] = `Bearer ${token}`;
@@ -94,10 +86,7 @@ class HttpClient {
 
     const response = await fetch(`${this.baseUrl}${endpoint}`, { method: 'GET', headers });
     if (response.status === 401) {
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
-      localStorage.removeItem('user');
-      window.dispatchEvent(new CustomEvent('auth:logout'));
+      session.expire();
       throw new Error('Session expired, please login again');
     }
     if (!response.ok) {

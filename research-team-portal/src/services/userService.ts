@@ -1,5 +1,5 @@
 import { httpClient } from './httpClient';
-import { UserInfo } from './authService';
+import type { UserInfo } from '../types/auth';
 
 export interface UpdateMeRequest {
   email: string;

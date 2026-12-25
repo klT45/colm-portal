@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { NAV_ITEMS } from '../constants';
+import { NAV_ITEMS } from '../routes/navigation';
 import { RoutePath } from '../types';
 import {
   ChevronDown,
@@ -17,8 +17,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { useSecondaryNav } from '../contexts/SecondaryNavContext';
 import { useAuth } from '../contexts/AuthContext';
 import { AlertDialog } from './ui/AlertDialog';
-import { trainingService, TrainingRegistrationStatus } from '../services/trainingService';
-import { mailService } from '../services/mailService';
+import { useUserNotifications } from '../hooks/useUserNotifications';
 
 interface LayoutProps {
   currentPath: string;
@@ -26,30 +25,9 @@ interface LayoutProps {
   children: React.ReactNode;
 }
 
-const REVIEW_NOTICE_STORAGE_KEY = 'training-review-notice-seen';
-
-const getSeenReviewNoticeIds = (userId?: number | string | null): Set<string> => {
-  if (userId == null) return new Set();
-  try {
-    const raw = localStorage.getItem(`${REVIEW_NOTICE_STORAGE_KEY}:${userId}`);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
-  } catch {
-    return new Set();
-  }
-};
-
-const markReviewNoticeSeen = (userId: number | string, registrationId: number | string) => {
-  const seen = getSeenReviewNoticeIds(userId);
-  seen.add(String(registrationId));
-  localStorage.setItem(`${REVIEW_NOTICE_STORAGE_KEY}:${userId}`, JSON.stringify(Array.from(seen)));
-};
-
 export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, children }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [reviewNotice, setReviewNotice] = useState<TrainingRegistrationStatus | null>(null);
-  const [unreadMailCount, setUnreadMailCount] = useState(0);
   const { language, setLanguage, t } = useLanguage();
   const {
     items: secondaryItems,
@@ -59,61 +37,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
   } = useSecondaryNav();
   const { user, isAuthenticated, logout, isAdmin } = useAuth();
 
-  useEffect(() => {
-    if (!isAuthenticated || !user?.id) {
-      setReviewNotice(null);
-      setUnreadMailCount(0);
-      return;
-    }
-
-    let cancelled = false;
-    const loadReviewNotice = () => {
-      trainingService.listMyRegistrations()
-        .then((items) => {
-          if (cancelled) return;
-          const seen = getSeenReviewNoticeIds(user.id);
-          const pendingNotice = (items || []).find((item) => {
-            const reviewedByAdmin = item.reviewAt && (item.reviewStatus === '2' || item.reviewStatus === '-1');
-            return Boolean(reviewedByAdmin) && !seen.has(String(item.id));
-          });
-          setReviewNotice((current) => current || pendingNotice || null);
-        })
-        .catch(() => {
-          /* 审核提示失败不影响页面主流程 */
-        });
-    };
-
-    const loadUnreadMail = () => {
-      mailService.unreadCount()
-        .then((result) => {
-          if (!cancelled) setUnreadMailCount(result?.unreadCount || 0);
-        })
-        .catch(() => {
-          /* 未读数失败不影响页面主流程 */
-        });
-    };
-
-    loadReviewNotice();
-    loadUnreadMail();
-    const onMailChanged = () => loadUnreadMail();
-    window.addEventListener('mail:changed', onMailChanged);
-    const timer = window.setInterval(() => {
-      loadReviewNotice();
-      loadUnreadMail();
-    }, 30000);
-    return () => {
-      cancelled = true;
-      window.clearInterval(timer);
-      window.removeEventListener('mail:changed', onMailChanged);
-    };
-  }, [isAuthenticated, user?.id]);
-
-  const closeReviewNotice = () => {
-    if (user?.id && reviewNotice?.id != null) {
-      markReviewNoticeSeen(user.id, reviewNotice.id);
-    }
-    setReviewNotice(null);
-  };
+  const { reviewNotice, closeReviewNotice, unreadMailCount } = useUserNotifications(isAuthenticated ? user?.id : undefined);
 
   const primaryNavItems = NAV_ITEMS.filter((item) => {
     if (item.path === RoutePath.FORUM) {
