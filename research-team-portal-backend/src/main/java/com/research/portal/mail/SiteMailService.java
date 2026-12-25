@@ -7,15 +7,12 @@ import com.research.portal.mail.entity.MailTemplateEntity;
 import com.research.portal.mail.entity.SiteMailEntity;
 import com.research.portal.mail.repo.MailTemplateRepository;
 import com.research.portal.mail.repo.SiteMailRepository;
-import com.research.portal.training.entity.TrainingCourseEntity;
-import com.research.portal.training.entity.TrainingRegistrationEntity;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -24,7 +21,6 @@ public class SiteMailService {
 
     public static final String TEMPLATE_TRAINING_APPROVED = "TRAINING_APPROVED";
     public static final String TEMPLATE_TRAINING_REJECTED = "TRAINING_REJECTED";
-    public static final String RELATED_TRAINING_REGISTRATION = "TRAINING_REGISTRATION";
 
     private static final Logger log = LoggerFactory.getLogger(SiteMailService.class);
 
@@ -128,37 +124,23 @@ public class SiteMailService {
     }
 
     @Transactional
-    public void sendTrainingReviewMail(TrainingRegistrationEntity registration, TrainingCourseEntity course) {
-        if (registration == null || registration.getUserId() == null) {
-            log.warn("跳过站内信：报名记录缺少用户 ID，registrationId={}", registration == null ? null : registration.getId());
+    public void sendTemplate(Long userId, String templateCode, String relatedType, Long relatedId,
+                             Map<String, String> values) {
+        if (userId == null) {
+            log.warn("跳过站内信：缺少用户 ID，relatedType={}, relatedId={}", relatedType, relatedId);
             return;
         }
-        String status = registration.getReviewStatus();
-        String templateCode = "2".equals(status)
-                ? TEMPLATE_TRAINING_APPROVED
-                : "-1".equals(status) ? TEMPLATE_TRAINING_REJECTED : null;
-        if (templateCode == null) {
-            return;
-        }
-
         MailTemplateEntity template = templateRepository.findByCode(templateCode).orElse(null);
         if (template == null || !Boolean.TRUE.equals(template.getEnabled())) {
             log.info("站内信模板未启用或不存在，code={}", templateCode);
             return;
         }
 
-        Map<String, String> values = new LinkedHashMap<>();
-        values.put("name", blankToDash(registration.getName()));
-        values.put("username", blankToDash(registration.getName()));
-        values.put("courseName", course == null ? "" : blankToDash(course.getName()));
-        values.put("reviewMark", blankToEmpty(registration.getReviewMark()));
-        values.put("email", blankToDash(registration.getEmail()));
-
         SiteMailEntity mail = new SiteMailEntity();
-        mail.setUserId(registration.getUserId());
+        mail.setUserId(userId);
         mail.setTemplateCode(templateCode);
-        mail.setRelatedType(RELATED_TRAINING_REGISTRATION);
-        mail.setRelatedId(registration.getId());
+        mail.setRelatedType(relatedType);
+        mail.setRelatedId(relatedId);
         mail.setSubject(render(template.getSubject(), values));
         mail.setBody(render(template.getBody(), values));
         mail.setIsRead(false);
@@ -188,17 +170,6 @@ public class SiteMailService {
             result = result.replace("{{" + entry.getKey() + "}}", value);
         }
         return result;
-    }
-
-    private static String blankToDash(String value) {
-        if (value == null || value.isBlank()) {
-            return "";
-        }
-        return value.trim();
-    }
-
-    private static String blankToEmpty(String value) {
-        return value == null ? "" : value.trim();
     }
 
     private MailTemplateDto toTemplateDto(MailTemplateEntity entity) {

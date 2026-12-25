@@ -1,6 +1,6 @@
 package com.research.portal.training;
 
-import com.research.portal.document.FileDownloadUtil;
+import com.research.portal.common.FileDownloadUtil;
 import com.research.portal.training.dto.*;
 import com.research.portal.training.entity.TrainingAssignmentSubmissionEntity;
 import com.research.portal.training.entity.TrainingCourseEntity;

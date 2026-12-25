@@ -1,4 +1,4 @@
-package com.research.portal.document;
+package com.research.portal.common;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;

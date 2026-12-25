@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -183,7 +184,7 @@ public class TrainingRegistrationService {
         TrainingRegistrationEntity entity = getEntity(id);
         if (request.getReviewStatus() != null) {
             entity.setReviewStatus(request.getReviewStatus());
-            if ("2".equals(request.getReviewStatus()) || "-1".equals(request.getReviewStatus())) {
+            if (isFinalReview(request.getReviewStatus())) {
                 entity.setReviewAt(java.time.Instant.now());
             } else {
                 entity.setReviewAt(null);
@@ -194,10 +195,31 @@ public class TrainingRegistrationService {
         }
         repository.save(entity);
         TrainingCourseEntity course = entity.getCourseId() == null ? null : courseRepository.findById(entity.getCourseId()).orElse(null);
-        if ("2".equals(entity.getReviewStatus()) || "-1".equals(entity.getReviewStatus())) {
-            siteMailService.sendTrainingReviewMail(entity, course);
+        if (isFinalReview(entity.getReviewStatus())) {
+            String template = "2".equals(entity.getReviewStatus())
+                    ? SiteMailService.TEMPLATE_TRAINING_APPROVED : SiteMailService.TEMPLATE_TRAINING_REJECTED;
+            siteMailService.sendTemplate(entity.getUserId(), template, "TRAINING_REGISTRATION", entity.getId(),
+                    reviewValues(entity, course));
         }
         return toDto(entity, course);
+    }
+
+    private static boolean isFinalReview(String status) {
+        return "2".equals(status) || "-1".equals(status);
+    }
+
+    private static Map<String, String> reviewValues(TrainingRegistrationEntity registration, TrainingCourseEntity course) {
+        Map<String, String> values = new LinkedHashMap<>();
+        values.put("name", templateValue(registration.getName()));
+        values.put("username", values.get("name"));
+        values.put("courseName", course == null ? "" : templateValue(course.getName()));
+        values.put("reviewMark", registration.getReviewMark() == null ? "" : registration.getReviewMark().trim());
+        values.put("email", templateValue(registration.getEmail()));
+        return values;
+    }
+
+    private static String templateValue(String value) {
+        return value == null || value.isBlank() ? "" : value.trim();
     }
 
     @Transactional

@@ -9,7 +9,9 @@ spring:
     init:
       # 用显式 schema 建表，约束与生产 MySQL 对齐（尤其 users.phone 可空 + 唯一索引）
       mode: always
-      schema-locations: classpath:schema-test.sql
+      schema-locations:
+        - classpath:schema-test.sql
+        - classpath:create_site_mail_tables.sql
   jpa:
     open-in-view: false
     hibernate:

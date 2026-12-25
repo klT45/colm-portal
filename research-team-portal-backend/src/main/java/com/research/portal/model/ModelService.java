@@ -1,6 +1,6 @@
 package com.research.portal.model;
 
-import com.research.portal.document.FileDownloadUtil;
+import com.research.portal.common.FileDownloadUtil;
 import com.research.portal.model.dto.*;
 import com.research.portal.model.entity.ModelEntity;
 import com.research.portal.model.entity.ModelFileEntity;
