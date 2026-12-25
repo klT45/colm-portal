@@ -639,11 +639,6 @@
             return { type: 'FeatureCollection', features };
         }
 
-        function minZoomForViewport() {
-            const w = map ? map.getContainer().clientWidth : 1024;
-            return Math.max(1.8, Math.log2(Math.max(256, w) / 256));
-        }
-
         function ringSignedArea(ring) {
             let a = 0;
             for (let i = 0; i < ring.length - 1; i++) {
@@ -684,9 +679,9 @@
                     sources: {},
                     layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#0c1d33' } }]
                 },
-                center: [10, 24],
-                zoom: 2.2,
-                minZoom: 2.2,
+                center: [0, 20],
+                zoom: 2.1,
+                minZoom: 0.5,
                 maxZoom: 14,
                 projection: 'mercator',
                 renderWorldCopies: true,
@@ -696,8 +691,6 @@
             map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
             map.addControl(new maplibregl.FullscreenControl(), 'top-right');
             map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
-            map.setMinZoom(minZoomForViewport());
-            window.addEventListener('resize', () => { if (map) map.setMinZoom(minZoomForViewport()); });
 
             map.on('load', () => {
                 map.addSource('land', { type: 'geojson', data: `${APP_BASE}/lib/ne_110m_land.geojson` });
