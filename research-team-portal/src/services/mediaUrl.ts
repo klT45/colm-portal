@@ -18,16 +18,28 @@ const getOriginFromApiBase = () => {
   }
 };
 
+const LEGACY_MOJIBAKE_ASSET_MAP: Record<string, string> = {
+  '妯″紡.png': '模式.png',
+  '%E5%A6%AF%E2%80%B3%E7%B4%A1.png': '%E6%A8%A1%E5%BC%8F.png',
+};
+
+const normalizeAssetValue = (value: string) =>
+  Object.entries(LEGACY_MOJIBAKE_ASSET_MAP).reduce(
+    (acc, [broken, fixed]) => acc.split(broken).join(fixed),
+    value
+  );
+
 export const resolveMediaUrl = (value?: string | null) => {
   if (!value) return '';
-  if (/^https?:\/\//i.test(value)) {
-    return rewriteLocalServiceUrl(value, { '8005': '/' });
+  const normalized = normalizeAssetValue(value.trim());
+  if (/^https?:\/\//i.test(normalized)) {
+    return rewriteLocalServiceUrl(normalized, { '8005': '/' });
   }
-  if (/^\/\//i.test(value) || value.startsWith('data:') || value.startsWith('blob:')) {
-    return value;
+  if (/^\/\//i.test(normalized) || normalized.startsWith('data:') || normalized.startsWith('blob:')) {
+    return normalized;
   }
-  if (value.startsWith('/uploads/')) {
-    return `${getOriginFromApiBase()}${value}`;
+  if (normalized.startsWith('/uploads/')) {
+    return `${getOriginFromApiBase()}${normalized}`;
   }
-  return value;
+  return normalized;
 };

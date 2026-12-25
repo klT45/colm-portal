@@ -41,9 +41,9 @@ export const Internal: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-none border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-200 bg-slate-950 px-6 py-8 text-white sm:px-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-medium uppercase tracking-[0.18em] text-slate-200">
+          <div className="inline-flex items-center gap-2 rounded-none border border-white/10 bg-white/10 px-3 py-1 text-xs font-medium uppercase tracking-[0.18em] text-slate-200">
             <Lock className="h-3.5 w-3.5" />
             {language === 'cn' ? '内部访问' : 'Internal access'}
           </div>
@@ -59,15 +59,15 @@ export const Internal: React.FC = () => {
 
         <div className="grid gap-6 px-6 py-8 sm:px-8 lg:grid-cols-3">
           {cards.map((card) => (
-            <div key={card.title} className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-              <div className="inline-flex rounded-xl bg-white p-3 text-sky-700 shadow-sm">
+            <div key={card.title} className="rounded-none border border-slate-200 bg-slate-50 p-5">
+              <div className="inline-flex rounded-none bg-white p-3 text-sky-700 shadow-sm">
                 {card.icon}
               </div>
               <h2 className="mt-4 text-lg font-semibold text-slate-900">{card.title}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">{card.description}</p>
 
               {card.value ? (
-                <div className="mt-4 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-900">
+                <div className="mt-4 rounded-none border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-900">
                   {card.value}
                 </div>
               ) : null}

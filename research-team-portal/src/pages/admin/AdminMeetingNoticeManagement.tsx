@@ -72,7 +72,7 @@ const statusClass: Record<MeetingNoticeStatus, string> = {
   archived: 'border-amber-200 bg-amber-50 text-amber-700',
 };
 
-const inputClass = 'w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
+const inputClass = 'w-full rounded-none border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
 
 const toDatetimeLocal = (value?: string | null) => (value ? value.slice(0, 16) : '');
 const trimOptional = (value: string) => value.trim();
@@ -260,7 +260,7 @@ export const AdminMeetingNoticeManagement: React.FC = () => {
       <div className={adminHeaderCardClass}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-100">
+            <div className="flex h-12 w-12 items-center justify-center rounded-none bg-sky-100">
               <Bell className="h-6 w-6 text-sky-700" />
             </div>
             <div>
@@ -289,7 +289,7 @@ export const AdminMeetingNoticeManagement: React.FC = () => {
           <button
             key={key}
             onClick={() => setStatusFilter(key)}
-            className={`rounded-2xl border bg-white p-4 text-left transition ${statusFilter === key ? 'border-slate-900 shadow-sm' : 'border-slate-200 hover:border-slate-300'}`}
+            className={`rounded-none border bg-white p-4 text-left transition ${statusFilter === key ? 'border-slate-900 shadow-sm' : 'border-slate-200 hover:border-slate-300'}`}
           >
             <div className="text-2xl font-bold text-slate-900">{counts[key]}</div>
             <div className="mt-1 text-sm text-slate-500">{key === 'all' ? text.all : statusLabel(key)}</div>
@@ -298,7 +298,7 @@ export const AdminMeetingNoticeManagement: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[390px_1fr]">
-        <aside className="rounded-2xl border border-slate-200 bg-white">
+        <aside className="rounded-none border border-slate-200 bg-white">
           <div className="space-y-3 border-b border-slate-200 p-4">
             <h2 className="font-semibold text-slate-900">{text.list}</h2>
             <div className={adminSegmentClass}>
@@ -314,7 +314,7 @@ export const AdminMeetingNoticeManagement: React.FC = () => {
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder={text.search}
-                className="w-full rounded-xl border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-none border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               />
             </label>
           </div>
@@ -329,7 +329,7 @@ export const AdminMeetingNoticeManagement: React.FC = () => {
           </div>
         </aside>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 lg:p-6">
+        <section className="rounded-none border border-slate-200 bg-white p-5 lg:p-6">
           <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
             <div>
               <h2 className="text-lg font-semibold text-slate-900">{isCreating ? text.create : text.edit}</h2>
@@ -385,8 +385,8 @@ export const AdminMeetingNoticeManagement: React.FC = () => {
                 <option value="archived">{text.archived}</option>
               </select>
             </Field>
-            <label className="flex h-full min-h-[44px] items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
-              <input type="checkbox" checked={form.isPinned} onChange={(e) => setForm((prev) => ({ ...prev, isPinned: e.target.checked }))} className="h-4 w-4 rounded border-slate-300" />
+            <label className="flex h-full min-h-[44px] items-center gap-3 rounded-none border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
+              <input type="checkbox" checked={form.isPinned} onChange={(e) => setForm((prev) => ({ ...prev, isPinned: e.target.checked }))} className="h-4 w-4 rounded-none border-slate-300" />
               <Pin className="h-4 w-4 text-sky-600" />
               {language === 'cn' ? '\u7f6e\u9876\u663e\u793a' : 'Pin Notice'}
             </label>
@@ -424,7 +424,7 @@ const Field: React.FC<{ label: string; className?: string; children: React.React
 );
 
 const Alert: React.FC<{ message: string; type: 'success' | 'error'; onClose: () => void }> = ({ message, type, onClose }) => (
-  <div className={`flex items-center gap-2 rounded-lg border px-4 py-3 text-sm ${type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700'}`}>
+  <div className={`flex items-center gap-2 rounded-none border px-4 py-3 text-sm ${type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700'}`}>
     {type === 'success' ? <CheckCircle className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
     <span>{message}</span>
     <button onClick={onClose} className={`ml-auto ${adminIconButtonClass}`}>
@@ -447,7 +447,7 @@ const NoticeListItem: React.FC<{ item: MeetingNotice; language: 'cn' | 'en'; act
           </div>
           <p className="mt-1 text-xs text-slate-500">{time}{location ? ` / ${location}` : ''}</p>
         </div>
-        <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${statusClass[item.status]}`}>{item.status}</span>
+        <span className={`shrink-0 rounded-none border px-2 py-0.5 text-[11px] font-medium ${statusClass[item.status]}`}>{item.status}</span>
       </div>
     </button>
   );

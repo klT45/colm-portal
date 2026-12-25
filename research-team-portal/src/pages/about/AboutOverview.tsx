@@ -71,11 +71,11 @@ export const AboutOverview: React.FC<AboutOverviewProps> = ({ t, onNavigate }) =
   return (
     <div>
       {isLoading ? (
-        <div className="mb-6 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm text-slate-600">
+        <div className="mb-6 rounded-none border border-slate-200 bg-slate-50 px-5 py-4 text-sm text-slate-600">
           {activeLang === 'cn' ? '正在加载概览内容...' : 'Loading overview content...'}
         </div>
       ) : loadError ? (
-        <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">
+        <div className="mb-6 rounded-none border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">
           {loadError}
         </div>
       ) : null}
@@ -93,7 +93,7 @@ export const AboutOverview: React.FC<AboutOverviewProps> = ({ t, onNavigate }) =
           <img
             src={resolveMediaUrl(visual.imageUrl)}
             alt={visual.alt || t('about.overview.teamPhoto')}
-            className="h-auto w-full rounded-xl object-cover shadow-lg"
+            className="h-auto w-full rounded-none object-cover shadow-lg"
           />
         </div>
       </div>
@@ -107,9 +107,9 @@ export const AboutOverview: React.FC<AboutOverviewProps> = ({ t, onNavigate }) =
             <button
               key={key}
               onClick={() => onNavigate(key)}
-              className="group flex items-center rounded-xl border border-slate-200 bg-slate-50 p-4 text-left transition-all hover:-translate-y-1 hover:border-blue-300 hover:bg-blue-50 hover:shadow-md"
+              className="group flex items-center rounded-none border border-slate-200 bg-slate-50 p-4 text-left transition-all hover:-translate-y-1 hover:border-blue-300 hover:bg-blue-50 hover:shadow-md"
             >
-              <div className="mr-4 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-white shadow-sm transition-colors group-hover:bg-blue-100">
+              <div className="mr-4 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-none bg-white shadow-sm transition-colors group-hover:bg-blue-100">
                 <Icon className="h-5 w-5 text-blue-600" />
               </div>
               <div className="flex-1">

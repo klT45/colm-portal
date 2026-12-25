@@ -35,12 +35,12 @@ export const AlertDialog: React.FC<AlertDialogProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-sm rounded-2xl bg-white shadow-2xl animate-in fade-in zoom-in duration-200"
+        className="relative w-full max-w-sm rounded-none bg-white shadow-2xl animate-in fade-in zoom-in duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute right-3 top-3 rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+          className="absolute right-3 top-3 rounded-none p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
           aria-label="Close"
         >
           <X className="h-4 w-4" />
@@ -49,7 +49,7 @@ export const AlertDialog: React.FC<AlertDialogProps> = ({
         <div className="p-6">
           <div className="flex items-start gap-4">
             <div
-              className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full ${
+              className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-none ${
                 isSuccess ? 'bg-emerald-50' : 'bg-rose-50'
               }`}
             >
@@ -76,7 +76,7 @@ export const AlertDialog: React.FC<AlertDialogProps> = ({
                 <button
                   type="button"
                   onClick={onAction}
-                  className={`w-full rounded-xl px-4 py-2 text-sm font-semibold text-white transition ${
+                  className={`w-full rounded-none px-4 py-2 text-sm font-semibold text-white transition ${
                     isSuccess ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'
                   }`}
                 >

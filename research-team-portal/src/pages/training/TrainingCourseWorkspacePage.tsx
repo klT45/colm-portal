@@ -239,7 +239,7 @@ export const TrainingCourseWorkspacePage: React.FC = () => {
         <button type="button" onClick={() => navigate(`${RoutePath.TRAINING_CLASS}/courses/${numericCourseId}`)} className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-sky-700">
           <ArrowLeft className="h-4 w-4" /> {text.back}
         </button>
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-6 py-8 text-rose-700">{error}</div>
+        <div className="rounded-none border border-rose-200 bg-rose-50 px-6 py-8 text-rose-700">{error}</div>
       </div>
     );
   }
@@ -253,11 +253,11 @@ export const TrainingCourseWorkspacePage: React.FC = () => {
           <ArrowLeft className="h-4 w-4" /> {text.back}
         </button>
 
-        <header className="relative overflow-hidden rounded-2xl bg-slate-950 px-6 py-7 text-white shadow-xl sm:px-8">
-          <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full border border-sky-300/20 bg-sky-400/10" />
+        <header className="relative overflow-hidden rounded-none bg-slate-950 px-6 py-7 text-white shadow-xl sm:px-8">
+          <div className="absolute -right-20 -top-24 h-64 w-64 rounded-none border border-sky-300/20 bg-sky-400/10" />
           <div className="absolute bottom-0 right-28 h-px w-56 bg-gradient-to-r from-transparent via-sky-300/60 to-transparent" />
           <div className="relative max-w-4xl">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-sky-300/30 bg-sky-300/10 px-3 py-1 text-xs font-semibold tracking-[0.14em] text-sky-200">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-none border border-sky-300/30 bg-sky-300/10 px-3 py-1 text-xs font-semibold tracking-[0.14em] text-sky-200">
               <BookOpenCheck className="h-3.5 w-3.5" /> {text.eyebrow}
             </div>
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{course.name}</h1>
@@ -265,11 +265,11 @@ export const TrainingCourseWorkspacePage: React.FC = () => {
           </div>
         </header>
 
-        {error ? <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div> : null}
-        {success ? <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{success}</div> : null}
+        {error ? <div className="mt-5 rounded-none border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div> : null}
+        {success ? <div className="mt-5 rounded-none border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{success}</div> : null}
 
         <section className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-none border border-slate-200 bg-white shadow-sm">
             <SectionTitle icon={<CalendarDays className="h-5 w-5" />} title={text.schedule} count={course.schedules.length} />
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-100 text-sm">
@@ -302,9 +302,9 @@ export const TrainingCourseWorkspacePage: React.FC = () => {
             </div>
           </div>
 
-          <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <aside className="rounded-none border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><GraduationCap className="h-5 w-5" /></span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-none bg-sky-50 text-sky-700"><GraduationCap className="h-5 w-5" /></span>
               <h2 className="font-bold text-slate-950">{text.courseInfo}</h2>
             </div>
             <div className="mt-4 space-y-4">
@@ -317,20 +317,20 @@ export const TrainingCourseWorkspacePage: React.FC = () => {
           </aside>
         </section>
 
-        <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="mt-6 overflow-hidden rounded-none border border-slate-200 bg-white shadow-sm">
           <SectionTitle icon={<UploadCloud className="h-5 w-5" />} title={text.assignment} subtitle={text.assignmentHint} />
           <form onSubmit={submitAssignment} className="divide-y divide-slate-100">
             <FormRow label={text.assignmentName}>
-              <input value={assignmentName} onChange={(event) => setAssignmentName(event.target.value)} maxLength={200} placeholder={text.assignmentNamePlaceholder} className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100" />
+              <input value={assignmentName} onChange={(event) => setAssignmentName(event.target.value)} maxLength={200} placeholder={text.assignmentNamePlaceholder} className="w-full rounded-none border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100" />
             </FormRow>
             <FormRow label={text.assignmentFile}>
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-sky-300 bg-sky-50 px-4 py-3 text-sm font-semibold text-sky-700 transition hover:bg-sky-100">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-none border border-dashed border-sky-300 bg-sky-50 px-4 py-3 text-sm font-semibold text-sky-700 transition hover:bg-sky-100">
                   <FileArchive className="h-4 w-4" />
                   {assignmentFile?.name || text.chooseFile}
                   <input ref={inputRef} type="file" accept={acceptedExtensions} onChange={(event) => setAssignmentFile(event.target.files?.[0] || null)} className="hidden" />
                 </label>
-                <button type="submit" disabled={isSubmitting} className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60">
+                <button type="submit" disabled={isSubmitting} className="inline-flex items-center justify-center gap-2 rounded-none bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60">
                   {isSubmitting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                   {isSubmitting ? text.submitting : text.submit}
                 </button>
@@ -346,18 +346,18 @@ export const TrainingCourseWorkspacePage: React.FC = () => {
             {submissions.length ? submissions.map((submission) => (
               <div key={submission.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-start gap-3">
-                  <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white text-sky-700 shadow-sm ring-1 ring-slate-200"><FileText className="h-5 w-5" /></span>
+                  <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-none bg-white text-sky-700 shadow-sm ring-1 ring-slate-200"><FileText className="h-5 w-5" /></span>
                   <div className="min-w-0">
                     <div className="font-semibold text-slate-900">{submission.assignmentName}</div>
                     <div className="mt-1 truncate text-xs text-slate-500">{submission.originalFilename} · {formatFileSize(submission.fileSize)} · {formatDateTime(submission.submittedAt, lang)}</div>
                   </div>
                 </div>
                 <div className="flex gap-2 sm:flex-shrink-0">
-                  <button type="button" onClick={() => download(submission.downloadUrl, `submission-${submission.id}`)} disabled={downloadingId === `submission-${submission.id}`} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-sky-300 hover:text-sky-700">
+                  <button type="button" onClick={() => download(submission.downloadUrl, `submission-${submission.id}`)} disabled={downloadingId === `submission-${submission.id}`} className="inline-flex items-center gap-2 rounded-none border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-sky-300 hover:text-sky-700">
                     {downloadingId === `submission-${submission.id}` ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
                     {submission.fileType || 'FILE'}
                   </button>
-                  <button type="button" onClick={() => deleteSubmission(submission)} className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50">
+                  <button type="button" onClick={() => deleteSubmission(submission)} className="inline-flex items-center gap-2 rounded-none border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50">
                     <Trash2 className="h-3.5 w-3.5" /> {text.delete}
                   </button>
                 </div>
@@ -366,7 +366,7 @@ export const TrainingCourseWorkspacePage: React.FC = () => {
           </div>
         </section>
 
-        <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="mt-6 overflow-hidden rounded-none border border-slate-200 bg-white shadow-sm">
           <SectionTitle icon={<Download className="h-5 w-5" />} title={text.materials} subtitle={text.materialHint} count={course.materials.length} />
           <div className="divide-y divide-slate-100">
             {course.materials.length ? course.materials.map((material) => (
@@ -388,7 +388,7 @@ const SectionTitle = ({ icon, title, subtitle, count }: { icon: React.ReactNode;
         {subtitle ? <p className="mt-1 text-xs leading-5 text-slate-500">{subtitle}</p> : null}
       </div>
     </div>
-    {count != null ? <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{count}</span> : null}
+    {count != null ? <span className="rounded-none bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{count}</span> : null}
   </div>
 );
 
@@ -412,13 +412,13 @@ const FormRow = ({ label, children }: { label: string; children: React.ReactNode
 const MaterialRow = ({ material, language, uploadedLabel, loading, onDownload }: { material: TrainingMaterial; language: 'cn' | 'en'; uploadedLabel: string; loading: boolean; onDownload: () => void }) => (
   <button type="button" onClick={onDownload} disabled={loading} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-sky-50/50 disabled:opacity-60">
     <div className="flex min-w-0 items-center gap-3">
-      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><FileText className="h-5 w-5" /></span>
+      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-none bg-slate-100 text-slate-600"><FileText className="h-5 w-5" /></span>
       <div className="min-w-0">
         <div className="truncate font-semibold text-slate-900">{material.name}</div>
         <div className="mt-1 text-xs text-slate-500">{uploadedLabel}: {formatDateTime(material.uploadTime, language)} · {formatFileSize(material.fileSize)}</div>
       </div>
     </div>
-    <span className="inline-flex flex-shrink-0 items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700">
+    <span className="inline-flex flex-shrink-0 items-center gap-2 rounded-none border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700">
       {material.format || 'FILE'} {loading ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
     </span>
   </button>

@@ -12,7 +12,7 @@ export const AboutOverviewPageEditor: React.FC<{
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <section className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <TextListEditor
           title={activeLang === 'cn' ? '概览导语段落' : 'Overview Paragraphs'}
           items={intro.paragraphs || []}
@@ -29,7 +29,7 @@ export const AboutOverviewPageEditor: React.FC<{
         />
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <section className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <h3 className="mb-4 text-base font-semibold text-slate-900">
           {activeLang === 'cn' ? '右侧展示图片' : 'Overview Visual'}
         </h3>
@@ -59,7 +59,7 @@ export const AboutOverviewPageEditor: React.FC<{
               })
             }
             placeholder={activeLang === 'cn' ? '替代文本' : 'Alt Text'}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
           />
         </div>
       </section>

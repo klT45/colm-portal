@@ -14,7 +14,7 @@ export const AboutHistoryPageEditor: React.FC<{
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <section className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <ContentListEditor
           title={activeLang === 'cn' ? '时间线节点' : 'Timeline Items'}
           items={timeline}

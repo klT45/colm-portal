@@ -5,11 +5,9 @@ import {
   ChevronDown,
   Github,
   Globe,
-  HelpCircle,
   LogOut,
   Mail,
   Menu,
-  Search,
   User,
   X,
 } from 'lucide-react';
@@ -96,13 +94,13 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="sticky top-0 z-[60] border-b border-slate-800 bg-slate-950/95 text-slate-100 backdrop-blur">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-[72px] items-center justify-between gap-4 lg:hidden">
             <button
               onClick={() => onNavigate(RoutePath.HOME)}
               className="flex min-w-0 items-center gap-3 text-left"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-700 bg-slate-900">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-slate-700 bg-slate-900">
                 <Globe className="h-5 w-5 text-sky-300" />
               </div>
               <div className="min-w-0">
@@ -112,19 +110,19 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
             </button>
 
             <button
-              className="rounded-md p-2 text-slate-100 transition hover:bg-slate-900"
+              className="rounded-none p-2 text-slate-100 transition hover:bg-slate-900"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             >
               {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
 
-          <div className="hidden lg:grid lg:min-h-[76px] lg:grid-cols-[minmax(160px,190px)_minmax(0,1fr)_auto] lg:items-center lg:gap-5 xl:grid-cols-[minmax(170px,210px)_minmax(0,1fr)_auto]">
+          <div className="hidden lg:grid lg:min-h-[72px] lg:grid-cols-[minmax(140px,175px)_minmax(0,1fr)_auto] lg:items-center lg:gap-3 xl:grid-cols-[minmax(150px,190px)_minmax(0,1fr)_auto] xl:gap-4">
             <button
               onClick={() => onNavigate(RoutePath.HOME)}
               className="flex min-w-0 items-center gap-2.5 text-left"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-700 bg-slate-900">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none border border-slate-700 bg-slate-900">
                 <Globe className="h-4 w-4 text-sky-300" />
               </div>
               <div className="min-w-0">
@@ -140,9 +138,9 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
                 <button
                   key={item.path}
                   onClick={() => onNavigate(item.path)}
-                  className={`relative flex min-h-[76px] shrink-0 items-center whitespace-nowrap px-3.5 text-center text-sm font-medium transition-colors duration-200 xl:px-[18px] ${
+                  className={`relative flex min-h-[72px] shrink-0 items-center whitespace-nowrap px-2.5 text-center text-[13px] font-medium transition-colors duration-200 xl:px-3.5 xl:text-sm ${
                     isCurrentNavItem(item.path)
-                      ? 'text-white after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-sky-400'
+                      ? 'text-white after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:bg-sky-400'
                       : 'text-slate-300 hover:text-white'
                   }`}
                 >
@@ -151,17 +149,10 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
               ))}
             </nav>
 
-            <div className="flex items-center justify-end gap-2 xl:gap-3">
-              <button
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-slate-300 transition hover:border-slate-500 hover:text-white"
-                aria-label={t('header.search')}
-              >
-                <Search className="h-4 w-4" />
-              </button>
-
+            <div className="flex items-center justify-end gap-2">
               <button
                 onClick={toggleLanguage}
-                className="min-w-[104px] whitespace-nowrap rounded-full border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white"
+                className="min-w-[88px] whitespace-nowrap rounded-none border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white"
               >
                 {language === 'cn' ? '中文 / EN' : 'EN / 中文'}
               </button>
@@ -169,29 +160,25 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
               {isAuthenticated && (
                 <button
                   onClick={() => onNavigate(RoutePath.MAIL)}
-                  className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-slate-300 transition hover:border-slate-500 hover:text-white"
+                  className="relative inline-flex h-10 w-10 items-center justify-center rounded-none border border-slate-700 bg-slate-900 text-slate-300 transition hover:border-slate-500 hover:text-white"
                   aria-label={t('user.mail')}
                 >
                   <Mail className="h-4 w-4" />
                   {unreadMailCount > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold leading-4 text-white">
+                    <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[18px] items-center justify-center rounded-none bg-rose-500 px-1 text-[10px] font-semibold leading-4 text-white">
                       {unreadMailCount > 99 ? '99+' : unreadMailCount}
                     </span>
                   )}
                 </button>
               )}
 
-              <button className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-slate-400 transition hover:border-slate-500 hover:text-white">
-                <HelpCircle className="h-4 w-4" />
-              </button>
-
               {isAuthenticated && user ? (
                 <div className="relative">
                   <button
                     onClick={() => setShowUserMenu((prev) => !prev)}
-                    className="flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-slate-200 transition hover:border-slate-500"
+                    className="flex items-center gap-2 rounded-none border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-slate-200 transition hover:border-slate-500"
                   >
-                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-sky-600 text-xs font-semibold text-white">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-none bg-sky-600 text-xs font-semibold text-white">
                       {user.realName?.[0] || user.username[0].toUpperCase()}
                     </div>
                     <span className="hidden max-w-[112px] truncate xl:block 2xl:max-w-[144px]">
@@ -203,11 +190,11 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
                   {showUserMenu && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setShowUserMenu(false)} />
-                      <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-lg border border-slate-200 bg-white py-2 shadow-xl">
+                      <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-none border border-slate-200 bg-white py-2 shadow-xl">
                         <div className="border-b border-slate-100 px-4 py-3">
                           <p className="text-sm font-medium text-slate-900">{user.realName || user.username}</p>
                           <p className="text-xs text-slate-500">{user.email}</p>
-                          <span className="mt-1 inline-block rounded-full bg-sky-100 px-2 py-0.5 text-xs text-sky-700">
+                          <span className="mt-1 inline-block rounded-none bg-sky-100 px-2 py-0.5 text-xs text-sky-700">
                             {getRoleLabel(user.role)}
                           </span>
                         </div>
@@ -231,7 +218,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
                           <Mail className="h-4 w-4" />
                           {t('user.mail')}
                           {unreadMailCount > 0 && (
-                            <span className="ml-auto rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                            <span className="ml-auto rounded-none bg-rose-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                               {unreadMailCount > 99 ? '99+' : unreadMailCount}
                             </span>
                           )}
@@ -250,7 +237,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
               ) : (
                 <button
                   onClick={() => onNavigate(RoutePath.LOGIN)}
-                  className="inline-flex items-center whitespace-nowrap rounded-full bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-400"
+                  className="inline-flex items-center whitespace-nowrap rounded-none bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-400"
                 >
                   {t('header.login')}
                   <User className="ml-2 h-4 w-4" />
@@ -259,80 +246,77 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
             </div>
           </div>
 
-          {showSecondaryNav && (
-            <div className="hidden border-y border-slate-800 bg-slate-900/45 lg:block">
-              <div className="nav-scrollbar-none flex min-h-[58px] items-stretch justify-center gap-6 overflow-x-auto px-4 lg:gap-8">
-                {secondaryItems.map((item) => (
-                  <button
-                    key={item.key}
-                    onClick={() => {
-                      if (secondaryActiveKey === item.key) {
-                        window.dispatchEvent(
-                          new CustomEvent('secondary-nav:reselect', {
-                            detail: { key: item.key },
-                          })
-                        );
-                      }
-                      setSecondaryActiveKey(item.key);
-                    }}
-                    className={`relative flex shrink-0 items-center px-3 text-center text-[15px] font-semibold transition-colors duration-200 xl:px-5 ${
-                      secondaryActiveKey === item.key
-                        ? 'text-white after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:bg-sky-400'
-                        : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    {t(item.label)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {showSecondaryNav && (
-            <div className="border-t border-slate-800 bg-slate-900/50 lg:hidden">
-              <div className="nav-scrollbar-none flex min-h-[50px] items-stretch gap-5 overflow-x-auto px-1">
-                {secondaryItems.map((item) => (
-                  <button
-                    key={item.key}
-                    onClick={() => {
-                      if (secondaryActiveKey === item.key) {
-                        window.dispatchEvent(
-                          new CustomEvent('secondary-nav:reselect', {
-                            detail: { key: item.key },
-                          })
-                        );
-                      }
-                      setSecondaryActiveKey(item.key);
-                    }}
-                    className={`relative flex shrink-0 items-center px-2 text-sm font-semibold transition-colors duration-200 ${
-                      secondaryActiveKey === item.key
-                        ? 'text-white after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:bg-sky-400'
-                        : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    {t(item.label)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
+
+        {showSecondaryNav && (
+          <div className="hidden border-t border-slate-800 bg-slate-900/45 lg:block">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="nav-scrollbar-none flex min-h-[52px] items-stretch justify-start gap-8 overflow-x-auto">
+                {secondaryItems.map((item) => (
+                  <button
+                    key={item.key}
+                    onClick={() => {
+                      if (secondaryActiveKey === item.key) {
+                        window.dispatchEvent(
+                          new CustomEvent('secondary-nav:reselect', {
+                            detail: { key: item.key },
+                          })
+                        );
+                      }
+                      setSecondaryActiveKey(item.key);
+                    }}
+                    className={`relative flex shrink-0 items-center text-center text-sm font-semibold transition-colors duration-200 ${
+                      secondaryActiveKey === item.key
+                        ? 'text-white after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-sky-400'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    {t(item.label)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showSecondaryNav && (
+          <div className="border-t border-slate-800 bg-slate-900/50 lg:hidden">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="nav-scrollbar-none flex min-h-[48px] items-stretch justify-start gap-6 overflow-x-auto">
+                {secondaryItems.map((item) => (
+                  <button
+                    key={item.key}
+                    onClick={() => {
+                      if (secondaryActiveKey === item.key) {
+                        window.dispatchEvent(
+                          new CustomEvent('secondary-nav:reselect', {
+                            detail: { key: item.key },
+                          })
+                        );
+                      }
+                      setSecondaryActiveKey(item.key);
+                    }}
+                    className={`relative flex shrink-0 items-center text-sm font-semibold transition-colors duration-200 ${
+                      secondaryActiveKey === item.key
+                        ? 'text-white after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-sky-400'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    {t(item.label)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         {isMobileMenuOpen && (
           <div className="border-t border-slate-800 bg-slate-950 lg:hidden">
-            <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <div className="relative flex-1">
-                  <input
-                    type="text"
-                    placeholder={t('header.search')}
-                    className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 pr-9 text-sm text-slate-100 placeholder:text-slate-500 focus:border-slate-500 focus:outline-none"
-                  />
-                  <Search className="absolute right-3 top-2.5 h-4 w-4 text-slate-500" />
-                </div>
+            <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+              <div className="mb-3 flex items-center justify-end gap-3">
                 <button
                   onClick={toggleLanguage}
-                  className="min-w-[92px] whitespace-nowrap rounded-md border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300"
+                  className="min-w-[92px] whitespace-nowrap rounded-none border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300"
                 >
                   {language === 'cn' ? '中文 / EN' : 'EN / 中文'}
                 </button>
@@ -362,7 +346,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
                       onNavigate(RoutePath.LOGIN);
                       setIsMobileMenuOpen(false);
                     }}
-                    className="mt-2 inline-flex w-full items-center justify-center rounded-md bg-sky-500 px-4 py-3 text-sm font-semibold text-slate-950"
+                    className="mt-2 inline-flex w-full items-center justify-center rounded-none bg-sky-500 px-4 py-3 text-sm font-semibold text-slate-950"
                   >
                     {t('header.login')}
                   </button>
@@ -380,7 +364,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
           <div className="grid gap-10 md:grid-cols-4">
             <div className="md:col-span-2">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-700 bg-slate-900">
+                <div className="flex h-10 w-10 items-center justify-center rounded-none border border-slate-700 bg-slate-900">
                   <Globe className="h-5 w-5 text-sky-300" />
                 </div>
                 <div>
@@ -394,7 +378,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
                   href="https://github.com/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-white transition hover:border-slate-500 hover:bg-slate-800"
+                  className="flex h-9 w-9 items-center justify-center rounded-none border border-slate-700 bg-slate-900 text-white transition hover:border-slate-500 hover:bg-slate-800"
                   aria-label="GitHub"
                 >
                   <Github className="h-4 w-4" />

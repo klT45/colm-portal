@@ -49,17 +49,17 @@ export const Profile: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="bg-white border border-slate-200 rounded-lg p-6">
+      <div className="bg-white border border-slate-200 rounded-none p-6">
         <h1 className="text-2xl font-bold text-slate-900">{t('profile.title')}</h1>
         <p className="mt-2 text-slate-600">{t('profile.subtitle')}</p>
 
         {error && (
-          <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+          <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-none text-red-700 text-sm">
             {error}
           </div>
         )}
         {message && (
-          <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm">
+          <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-none text-green-700 text-sm">
             {message}
           </div>
         )}
@@ -67,13 +67,13 @@ export const Profile: React.FC = () => {
         <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <div className="text-xs text-slate-500 mb-1">{t('profile.username')}</div>
-            <div className="px-3 py-2 border border-slate-200 rounded-md text-sm bg-slate-50 text-slate-700">
+            <div className="px-3 py-2 border border-slate-200 rounded-none text-sm bg-slate-50 text-slate-700">
               {user?.username}
             </div>
           </div>
           <div>
             <div className="text-xs text-slate-500 mb-1">{t('profile.role')}</div>
-            <div className="px-3 py-2 border border-slate-200 rounded-md text-sm bg-slate-50 text-slate-700">
+            <div className="px-3 py-2 border border-slate-200 rounded-none text-sm bg-slate-50 text-slate-700">
               {user?.role}
             </div>
           </div>
@@ -83,7 +83,7 @@ export const Profile: React.FC = () => {
             <input
               value={form.realName || ''}
               onChange={(e) => setForm((p) => ({ ...p, realName: e.target.value }))}
-              className="w-full px-3 py-2 border border-slate-200 rounded-md text-sm"
+              className="w-full px-3 py-2 border border-slate-200 rounded-none text-sm"
             />
           </div>
 
@@ -92,7 +92,7 @@ export const Profile: React.FC = () => {
             <input
               value={form.email}
               onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-              className="w-full px-3 py-2 border border-slate-200 rounded-md text-sm"
+              className="w-full px-3 py-2 border border-slate-200 rounded-none text-sm"
             />
           </div>
 
@@ -101,7 +101,7 @@ export const Profile: React.FC = () => {
             <input
               value={form.phone}
               onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-              className="w-full px-3 py-2 border border-slate-200 rounded-md text-sm"
+              className="w-full px-3 py-2 border border-slate-200 rounded-none text-sm"
             />
           </div>
 
@@ -111,7 +111,7 @@ export const Profile: React.FC = () => {
               value={form.avatarUrl || ''}
               onChange={(e) => setForm((p) => ({ ...p, avatarUrl: e.target.value }))}
               placeholder={t('profile.avatarUrlPlaceholder')}
-              className="w-full px-3 py-2 border border-slate-200 rounded-md text-sm"
+              className="w-full px-3 py-2 border border-slate-200 rounded-none text-sm"
             />
           </div>
 
@@ -120,7 +120,7 @@ export const Profile: React.FC = () => {
             <input
               value={form.country}
               onChange={(e) => setForm((p) => ({ ...p, country: e.target.value }))}
-              className="w-full px-3 py-2 border border-slate-200 rounded-md text-sm"
+              className="w-full px-3 py-2 border border-slate-200 rounded-none text-sm"
             />
           </div>
 
@@ -129,7 +129,7 @@ export const Profile: React.FC = () => {
             <input
               value={form.countryIso}
               onChange={(e) => setForm((p) => ({ ...p, countryIso: e.target.value }))}
-              className="w-full px-3 py-2 border border-slate-200 rounded-md text-sm"
+              className="w-full px-3 py-2 border border-slate-200 rounded-none text-sm"
             />
           </div>
 
@@ -138,7 +138,7 @@ export const Profile: React.FC = () => {
             <input
               value={form.city}
               onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))}
-              className="w-full px-3 py-2 border border-slate-200 rounded-md text-sm"
+              className="w-full px-3 py-2 border border-slate-200 rounded-none text-sm"
             />
           </div>
 
@@ -147,7 +147,7 @@ export const Profile: React.FC = () => {
             <input
               value={form.postalCode}
               onChange={(e) => setForm((p) => ({ ...p, postalCode: e.target.value }))}
-              className="w-full px-3 py-2 border border-slate-200 rounded-md text-sm"
+              className="w-full px-3 py-2 border border-slate-200 rounded-none text-sm"
             />
           </div>
 
@@ -156,7 +156,7 @@ export const Profile: React.FC = () => {
             <input
               value={form.organization}
               onChange={(e) => setForm((p) => ({ ...p, organization: e.target.value }))}
-              className="w-full px-3 py-2 border border-slate-200 rounded-md text-sm"
+              className="w-full px-3 py-2 border border-slate-200 rounded-none text-sm"
             />
           </div>
 
@@ -165,7 +165,7 @@ export const Profile: React.FC = () => {
             <input
               value={form.organizationType}
               onChange={(e) => setForm((p) => ({ ...p, organizationType: e.target.value }))}
-              className="w-full px-3 py-2 border border-slate-200 rounded-md text-sm"
+              className="w-full px-3 py-2 border border-slate-200 rounded-none text-sm"
             />
           </div>
 
@@ -174,7 +174,7 @@ export const Profile: React.FC = () => {
             <input
               value={form.identity}
               onChange={(e) => setForm((p) => ({ ...p, identity: e.target.value }))}
-              className="w-full px-3 py-2 border border-slate-200 rounded-md text-sm"
+              className="w-full px-3 py-2 border border-slate-200 rounded-none text-sm"
             />
           </div>
 
@@ -183,7 +183,7 @@ export const Profile: React.FC = () => {
             <textarea
               value={form.researchDirection}
               onChange={(e) => setForm((p) => ({ ...p, researchDirection: e.target.value }))}
-              className="w-full px-3 py-2 border border-slate-200 rounded-md text-sm min-h-[110px]"
+              className="w-full px-3 py-2 border border-slate-200 rounded-none text-sm min-h-[110px]"
             />
           </div>
         </div>
@@ -192,7 +192,7 @@ export const Profile: React.FC = () => {
           <button
             disabled={isLoading}
             onClick={onSave}
-            className="px-4 py-2 bg-slate-900 text-white rounded-md hover:bg-slate-800 disabled:bg-slate-400"
+            className="px-4 py-2 bg-slate-900 text-white rounded-none hover:bg-slate-800 disabled:bg-slate-400"
             type="button"
           >
             {isLoading ? t('profile.saving') : t('profile.save')}

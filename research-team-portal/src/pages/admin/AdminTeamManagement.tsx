@@ -203,7 +203,7 @@ export const AdminTeamManagement: React.FC = () => {
       <div className={adminHeaderCardClass}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100">
+            <div className="flex h-12 w-12 items-center justify-center rounded-none bg-blue-100">
               <Users className="h-6 w-6 text-blue-600" />
             </div>
             <div>
@@ -228,7 +228,7 @@ export const AdminTeamManagement: React.FC = () => {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="flex items-center gap-2 rounded-none border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           <AlertCircle className="h-4 w-4" />
           <span>{error}</span>
           <button onClick={() => setError(null)} className={`ml-auto ${adminIconButtonClass}`}>
@@ -238,7 +238,7 @@ export const AdminTeamManagement: React.FC = () => {
       )}
 
       {success && (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div className="flex items-center gap-2 rounded-none border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
           <CheckCircle className="h-4 w-4" />
           <span>{success}</span>
           <button onClick={() => setSuccess(null)} className={`ml-auto ${adminIconButtonClass}`}>
@@ -248,7 +248,7 @@ export const AdminTeamManagement: React.FC = () => {
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[320px_1fr]">
-        <aside className="rounded-2xl border border-slate-200 bg-white">
+        <aside className="rounded-none border border-slate-200 bg-white">
           <div className="border-b border-slate-200 px-4 py-4">
             <h2 className="font-semibold text-slate-900">
               {language === 'cn' ? '成员列表' : 'Members'}
@@ -275,7 +275,7 @@ export const AdminTeamManagement: React.FC = () => {
                   <img
                     src={resolveMediaUrl(member.avatarUrl)}
                     alt={member.nameEn}
-                    className="h-12 w-12 rounded-xl bg-slate-200 object-cover"
+                    className="h-12 w-12 rounded-none bg-slate-200 object-cover"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium text-slate-900">{member.nameEn}</div>
@@ -288,7 +288,7 @@ export const AdminTeamManagement: React.FC = () => {
           </div>
         </aside>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-6">
+        <section className="rounded-none border border-slate-200 bg-white p-6">
           <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div>
               <h2 className="text-lg font-semibold text-slate-900">
@@ -325,7 +325,7 @@ export const AdminTeamManagement: React.FC = () => {
               <input
                 value={form.memberCode}
                 onChange={(e) => setForm((prev) => ({ ...prev, memberCode: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-none border border-slate-300 px-3 py-2 text-sm"
               />
             </Field>
             <Field label={language === 'cn' ? '排序 *' : 'Sort Order *'}>
@@ -333,35 +333,35 @@ export const AdminTeamManagement: React.FC = () => {
                 type="number"
                 value={form.sortOrder}
                 onChange={(e) => setForm((prev) => ({ ...prev, sortOrder: Number(e.target.value || 0) }))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-none border border-slate-300 px-3 py-2 text-sm"
               />
             </Field>
             <Field label="Name (CN)">
               <input
                 value={form.nameCn}
                 onChange={(e) => setForm((prev) => ({ ...prev, nameCn: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-none border border-slate-300 px-3 py-2 text-sm"
               />
             </Field>
             <Field label="Name (EN) *">
               <input
                 value={form.nameEn}
                 onChange={(e) => setForm((prev) => ({ ...prev, nameEn: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-none border border-slate-300 px-3 py-2 text-sm"
               />
             </Field>
             <Field label="Role (CN)">
               <input
                 value={form.roleCn}
                 onChange={(e) => setForm((prev) => ({ ...prev, roleCn: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-none border border-slate-300 px-3 py-2 text-sm"
               />
             </Field>
             <Field label="Role (EN) *">
               <input
                 value={form.roleEn}
                 onChange={(e) => setForm((prev) => ({ ...prev, roleEn: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-none border border-slate-300 px-3 py-2 text-sm"
               />
             </Field>
             <Field label="Avatar URL *">
@@ -375,7 +375,7 @@ export const AdminTeamManagement: React.FC = () => {
               <input
                 value={form.profileUrl}
                 onChange={(e) => setForm((prev) => ({ ...prev, profileUrl: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-none border border-slate-300 px-3 py-2 text-sm"
               />
             </Field>
             <Field label="Bio (CN)" className="md:col-span-2">
@@ -383,7 +383,7 @@ export const AdminTeamManagement: React.FC = () => {
                 rows={5}
                 value={form.bioCn}
                 onChange={(e) => setForm((prev) => ({ ...prev, bioCn: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-none border border-slate-300 px-3 py-2 text-sm"
               />
             </Field>
             <Field label="Bio (EN) *" className="md:col-span-2">
@@ -391,20 +391,20 @@ export const AdminTeamManagement: React.FC = () => {
                 rows={5}
                 value={form.bioEn}
                 onChange={(e) => setForm((prev) => ({ ...prev, bioEn: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-none border border-slate-300 px-3 py-2 text-sm"
               />
             </Field>
           </div>
 
           {form.avatarUrl && (
-            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="mt-6 rounded-none border border-slate-200 bg-slate-50 p-4">
               <div className="mb-3 text-sm font-medium text-slate-700">
                 {language === 'cn' ? '头像预览' : 'Avatar Preview'}
               </div>
               <img
                 src={resolveMediaUrl(form.avatarUrl)}
                 alt={form.nameEn || 'preview'}
-                className="h-32 w-32 rounded-2xl bg-slate-200 object-cover"
+                className="h-32 w-32 rounded-none bg-slate-200 object-cover"
               />
             </div>
           )}

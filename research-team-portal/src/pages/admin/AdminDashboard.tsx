@@ -25,13 +25,13 @@ interface StatCardProps {
 }
 
 const StatCard: React.FC<StatCardProps> = ({ icon, label, value, trend, trendUp, color }) => (
-  <div className="bg-white rounded-lg border border-slate-200 p-5 hover:shadow-md transition-shadow">
+  <div className="bg-white rounded-none border border-slate-200 p-5 hover:shadow-md transition-shadow">
     <div className="flex items-start justify-between">
-      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${color}`}>
+      <div className={`w-10 h-10 rounded-none flex items-center justify-center ${color}`}>
         {icon}
       </div>
       {trend && (
-        <span className={`text-xs font-medium px-2 py-1 rounded-full ${
+        <span className={`text-xs font-medium px-2 py-1 rounded-none ${
           trendUp ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
         }`}>
           {trend}
@@ -56,10 +56,10 @@ interface QuickActionProps {
 const QuickAction: React.FC<QuickActionProps> = ({ icon, title, description, onClick, color }) => (
   <button
     onClick={onClick}
-    className="w-full bg-white rounded-lg border border-slate-200 p-4 text-left hover:border-blue-300 hover:shadow-md transition-all group"
+    className="w-full bg-white rounded-none border border-slate-200 p-4 text-left hover:border-blue-300 hover:shadow-md transition-all group"
   >
     <div className="flex items-start gap-4">
-      <div className={`w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0 ${color}`}>
+      <div className={`w-11 h-11 rounded-none flex items-center justify-center flex-shrink-0 ${color}`}>
         {icon}
       </div>
       <div className="flex-1 min-w-0">
@@ -103,7 +103,7 @@ export const AdminDashboard: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto space-y-6">
       {/* Welcome Section */}
-      <div className="bg-gradient-to-r from-slate-900 to-slate-800 rounded-lg p-6 lg:p-8 text-white">
+      <div className="bg-gradient-to-r from-slate-900 to-slate-800 rounded-none p-6 lg:p-8 text-white">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
@@ -120,11 +120,11 @@ export const AdminDashboard: React.FC = () => {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4 text-center min-w-[100px]">
+            <div className="bg-white/10 backdrop-blur-sm rounded-none p-4 text-center min-w-[100px]">
               <p className="text-2xl font-bold">{totalUsers}</p>
               <p className="text-xs text-slate-300">{language === 'cn' ? '总用户' : 'Total Users'}</p>
             </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4 text-center min-w-[100px]">
+            <div className="bg-white/10 backdrop-blur-sm rounded-none p-4 text-center min-w-[100px]">
               <p className="text-2xl font-bold text-emerald-300">{activeUsers}</p>
               <p className="text-xs text-slate-300">{language === 'cn' ? '活跃' : 'Active'}</p>
             </div>
@@ -204,7 +204,7 @@ export const AdminDashboard: React.FC = () => {
       </div>
 
       {/* Recent Users */}
-      <div className="bg-white rounded-lg border border-slate-200">
+      <div className="bg-white rounded-none border border-slate-200">
         <div className="p-5 border-b border-slate-100 flex items-center justify-between">
           <h3 className="font-semibold text-slate-900 flex items-center gap-2">
             <Clock className="w-4 h-4 text-slate-400" />
@@ -226,7 +226,7 @@ export const AdminDashboard: React.FC = () => {
             recentUsers.map((user) => (
               <div key={user.id} className="p-4 flex items-center justify-between hover:bg-slate-50 transition-colors">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 font-medium text-sm">
+                  <div className="w-9 h-9 rounded-none bg-slate-100 flex items-center justify-center text-slate-600 font-medium text-sm">
                     {user.realName?.[0] || user.username?.[0]?.toUpperCase()}
                   </div>
                   <div>
@@ -235,7 +235,7 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className={`text-xs px-2 py-1 rounded-full ${
+                  <span className={`text-xs px-2 py-1 rounded-none ${
                     user.status === 1
                       ? 'bg-emerald-100 text-emerald-700' 
                       : 'bg-slate-100 text-slate-600'

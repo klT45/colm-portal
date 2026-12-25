@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Section } from '../components/ui/Section';
 import { PageHero } from '../components/ui/PageHero';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useSecondaryNav } from '../contexts/SecondaryNavContext';
@@ -49,15 +48,12 @@ export const Products: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50">
       {isOverview ? (
-        <Section
-          title={t('products.title')}
-          subtitle={t('products.desc')}
-          background="gray"
-          className="py-10 md:py-12"
-          compactHeader
-        >
-          <ProductsOverview t={t} onNavigate={handleNavigateToSection} />
-        </Section>
+        <>
+          <PageHero title={t('products.title')} subtitle={t('products.desc')} />
+          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <ProductsOverview t={t} onNavigate={handleNavigateToSection} />
+          </div>
+        </>
       ) : (
         <>
           {activeKey === 'dataset' && <DatasetDistribution />}

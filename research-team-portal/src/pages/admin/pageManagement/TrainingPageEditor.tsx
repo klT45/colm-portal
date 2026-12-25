@@ -40,13 +40,13 @@ export const TrainingPageEditor: React.FC<{
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <section className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <h3 className="mb-4 text-base font-semibold text-slate-900">
           {activeLang === 'cn' ? '培训简介 / 课程卡片' : 'Intro / Course Cards'}
         </h3>
         <div className="space-y-4">
           {(intro.courses || []).map((course, index) => (
-            <div key={`${course.id || 'course'}-${index}`} className="rounded-xl border border-slate-200 bg-white p-4">
+            <div key={`${course.id || 'course'}-${index}`} className="rounded-none border border-slate-200 bg-white p-4">
               <div className="mb-3 flex items-center justify-between">
                 <div className="text-sm font-medium text-slate-800">
                   {activeLang === 'cn' ? `课程 ${index + 1}` : `Course ${index + 1}`}
@@ -54,7 +54,7 @@ export const TrainingPageEditor: React.FC<{
                 <button
                   type="button"
                   onClick={() => updateIntro({ ...intro, courses: (intro.courses || []).filter((_, i) => i !== index) })}
-                  className="rounded-lg border border-rose-200 px-3 py-1 text-xs text-rose-600 hover:bg-rose-50"
+                  className="rounded-none border border-rose-200 px-3 py-1 text-xs text-rose-600 hover:bg-rose-50"
                 >
                   {activeLang === 'cn' ? '删除' : 'Delete'}
                 </button>
@@ -68,7 +68,7 @@ export const TrainingPageEditor: React.FC<{
                     updateIntro({ ...intro, courses: nextCourses });
                   }}
                   placeholder={activeLang === 'cn' ? 'ID' : 'ID'}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                 />
                 <input
                   value={course.title || ''}
@@ -78,7 +78,7 @@ export const TrainingPageEditor: React.FC<{
                     updateIntro({ ...intro, courses: nextCourses });
                   }}
                   placeholder={activeLang === 'cn' ? '标题' : 'Title'}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                 />
                 <input
                   value={course.duration || ''}
@@ -88,7 +88,7 @@ export const TrainingPageEditor: React.FC<{
                     updateIntro({ ...intro, courses: nextCourses });
                   }}
                   placeholder={activeLang === 'cn' ? '时长' : 'Duration'}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                 />
                 <input
                   value={course.level || ''}
@@ -98,7 +98,7 @@ export const TrainingPageEditor: React.FC<{
                     updateIntro({ ...intro, courses: nextCourses });
                   }}
                   placeholder={activeLang === 'cn' ? '级别' : 'Level'}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                 />
                 <select
                   value={course.iconKey || 'book-open'}
@@ -107,7 +107,7 @@ export const TrainingPageEditor: React.FC<{
                     nextCourses[index] = { ...course, iconKey: e.target.value };
                     updateIntro({ ...intro, courses: nextCourses });
                   }}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                 >
                   {iconOptions.map((option) => (
                     <option key={option} value={option}>
@@ -122,7 +122,7 @@ export const TrainingPageEditor: React.FC<{
                     nextCourses[index] = { ...course, color: e.target.value };
                     updateIntro({ ...intro, courses: nextCourses });
                   }}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                 >
                   {colorOptions.map((option) => (
                     <option key={option} value={option}>
@@ -139,7 +139,7 @@ export const TrainingPageEditor: React.FC<{
                   }}
                   rows={3}
                   placeholder={activeLang === 'cn' ? '课程说明' : 'Description'}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm md:col-span-2"
+                  className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm md:col-span-2"
                 />
               </div>
             </div>
@@ -155,20 +155,20 @@ export const TrainingPageEditor: React.FC<{
                 ],
               })
             }
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+            className="rounded-none border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
           >
             {activeLang === 'cn' ? '新增课程' : 'Add Course'}
           </button>
         </div>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <section className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <h3 className="mb-4 text-base font-semibold text-slate-900">
           {activeLang === 'cn' ? '亮点卡片' : 'Feature Cards'}
         </h3>
         <div className="space-y-4">
           {(intro.featureCards || []).map((card, index) => (
-            <div key={`${card.title || 'feature'}-${index}`} className="rounded-xl border border-slate-200 bg-white p-4">
+            <div key={`${card.title || 'feature'}-${index}`} className="rounded-none border border-slate-200 bg-white p-4">
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   value={card.title || ''}
@@ -178,7 +178,7 @@ export const TrainingPageEditor: React.FC<{
                     updateIntro({ ...intro, featureCards: nextCards });
                   }}
                   placeholder={activeLang === 'cn' ? '标题' : 'Title'}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                 />
                 <div className="flex gap-3">
                   <select
@@ -188,7 +188,7 @@ export const TrainingPageEditor: React.FC<{
                       nextCards[index] = { ...card, iconKey: e.target.value };
                       updateIntro({ ...intro, featureCards: nextCards });
                     }}
-                    className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="flex-1 rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                   >
                     {iconOptions.map((option) => (
                       <option key={option} value={option}>
@@ -203,7 +203,7 @@ export const TrainingPageEditor: React.FC<{
                       nextCards[index] = { ...card, color: e.target.value };
                       updateIntro({ ...intro, featureCards: nextCards });
                     }}
-                    className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="flex-1 rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
                   >
                     {colorOptions.map((option) => (
                       <option key={option} value={option}>
@@ -221,7 +221,7 @@ export const TrainingPageEditor: React.FC<{
                   }}
                   rows={3}
                   placeholder={activeLang === 'cn' ? '说明' : 'Description'}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm md:col-span-2"
+                  className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm md:col-span-2"
                 />
               </div>
               <button
@@ -229,7 +229,7 @@ export const TrainingPageEditor: React.FC<{
                 onClick={() =>
                   updateIntro({ ...intro, featureCards: (intro.featureCards || []).filter((_, i) => i !== index) })
                 }
-                className="mt-3 rounded-lg border border-rose-200 px-3 py-1 text-xs text-rose-600 hover:bg-rose-50"
+                className="mt-3 rounded-none border border-rose-200 px-3 py-1 text-xs text-rose-600 hover:bg-rose-50"
               >
                 {activeLang === 'cn' ? '删除卡片' : 'Delete Card'}
               </button>
@@ -246,14 +246,14 @@ export const TrainingPageEditor: React.FC<{
                 ],
               })
             }
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+            className="rounded-none border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
           >
             {activeLang === 'cn' ? '新增亮点卡片' : 'Add Feature Card'}
           </button>
         </div>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <section className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <h3 className="mb-4 text-base font-semibold text-slate-900">
           {activeLang === 'cn' ? '下载资源' : 'Downloads'}
         </h3>
@@ -287,7 +287,7 @@ export const TrainingPageEditor: React.FC<{
                 ],
               })
             }
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+            className="rounded-none border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
           >
             {activeLang === 'cn' ? '新增分类' : 'Add Category'}
           </button>
@@ -297,7 +297,7 @@ export const TrainingPageEditor: React.FC<{
               value={download.note?.title || ''}
               onChange={(e) => updateDownload({ ...download, note: { ...(download.note || {}), title: e.target.value } })}
               placeholder={activeLang === 'cn' ? '说明标题' : 'Note title'}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
             />
             <textarea
               value={download.note?.description || ''}
@@ -306,7 +306,7 @@ export const TrainingPageEditor: React.FC<{
               }
               rows={3}
               placeholder={activeLang === 'cn' ? '说明内容' : 'Note description'}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm md:col-span-2"
+              className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm md:col-span-2"
             />
           </div>
         </div>
@@ -321,13 +321,13 @@ const TrainingDownloadCategoryEditor: React.FC<{
   onChange: (next: TrainingDownloadCategory) => void;
   onDelete: () => void;
 }> = ({ activeLang, category, onChange, onDelete }) => (
-  <div className="rounded-xl border border-slate-200 bg-white p-4">
+  <div className="rounded-none border border-slate-200 bg-white p-4">
     <div className="mb-3 flex items-center justify-between">
       <div className="text-sm font-medium text-slate-800">{activeLang === 'cn' ? '下载分类' : 'Download Category'}</div>
       <button
         type="button"
         onClick={onDelete}
-        className="rounded-lg border border-rose-200 px-3 py-1 text-xs text-rose-600 hover:bg-rose-50"
+        className="rounded-none border border-rose-200 px-3 py-1 text-xs text-rose-600 hover:bg-rose-50"
       >
         {activeLang === 'cn' ? '删除分类' : 'Delete Category'}
       </button>
@@ -337,18 +337,18 @@ const TrainingDownloadCategoryEditor: React.FC<{
         value={category.id || ''}
         onChange={(e) => onChange({ ...category, id: e.target.value })}
         placeholder="ID"
-        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+        className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
       />
       <input
         value={category.title || ''}
         onChange={(e) => onChange({ ...category, title: e.target.value })}
         placeholder={activeLang === 'cn' ? '标题' : 'Title'}
-        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+        className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
       />
       <select
         value={category.iconKey || 'file-text'}
         onChange={(e) => onChange({ ...category, iconKey: e.target.value })}
-        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+        className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
       >
         {iconOptions.map((option) => (
           <option key={option} value={option}>
@@ -359,7 +359,7 @@ const TrainingDownloadCategoryEditor: React.FC<{
       <select
         value={category.color || 'blue'}
         onChange={(e) => onChange({ ...category, color: e.target.value })}
-        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+        className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
       >
         {colorOptions.map((option) => (
           <option key={option} value={option}>
@@ -380,7 +380,7 @@ const TrainingDownloadCategoryEditor: React.FC<{
               onChange({ ...category, items: nextItems });
             }}
             placeholder={activeLang === 'cn' ? '文件名称' : 'Name'}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
           />
           <input
             value={item.size || ''}
@@ -390,7 +390,7 @@ const TrainingDownloadCategoryEditor: React.FC<{
               onChange({ ...category, items: nextItems });
             }}
             placeholder={activeLang === 'cn' ? '大小' : 'Size'}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
           />
           <input
             value={item.format || ''}
@@ -400,12 +400,12 @@ const TrainingDownloadCategoryEditor: React.FC<{
               onChange({ ...category, items: nextItems });
             }}
             placeholder={activeLang === 'cn' ? '格式' : 'Format'}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
           />
           <button
             type="button"
             onClick={() => onChange({ ...category, items: (category.items || []).filter((_, i) => i !== itemIndex) })}
-            className="rounded-lg border border-rose-200 px-3 py-2 text-xs text-rose-600 hover:bg-rose-50"
+            className="rounded-none border border-rose-200 px-3 py-2 text-xs text-rose-600 hover:bg-rose-50"
           >
             {activeLang === 'cn' ? '删' : 'Del'}
           </button>
@@ -414,7 +414,7 @@ const TrainingDownloadCategoryEditor: React.FC<{
       <button
         type="button"
         onClick={() => onChange({ ...category, items: [...(category.items || []), { name: '', size: '', format: '' }] })}
-        className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+        className="rounded-none border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
       >
         {activeLang === 'cn' ? '新增文件' : 'Add File'}
       </button>

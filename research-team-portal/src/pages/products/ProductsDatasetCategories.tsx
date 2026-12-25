@@ -73,9 +73,9 @@ export const ProductsDatasetCategories: React.FC<ProductsDatasetCategoriesProps>
             key={key}
             type="button"
             onClick={() => onSelect(key)}
-            className="flex items-start p-6 bg-white rounded-lg border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all text-left group"
+            className="flex items-start p-6 bg-white rounded-none border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all text-left group"
           >
-            <div className="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center mr-4 group-hover:bg-blue-100 transition-colors">
+            <div className="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-none flex items-center justify-center mr-4 group-hover:bg-blue-100 transition-colors">
               <Icon className="w-6 h-6 text-blue-600" />
             </div>
             <div className="min-w-0">
@@ -83,7 +83,7 @@ export const ProductsDatasetCategories: React.FC<ProductsDatasetCategoriesProps>
                 <h3 className="text-lg font-semibold text-slate-900 group-hover:text-blue-600 transition-colors truncate">
                   {title}
                 </h3>
-                <span className="shrink-0 text-xs font-medium bg-slate-100 text-slate-700 px-2 py-1 rounded-full">
+                <span className="shrink-0 text-xs font-medium bg-slate-100 text-slate-700 px-2 py-1 rounded-none">
                   {count}
                 </span>
               </div>

@@ -330,7 +330,7 @@ export const DatasetDownloadPage: React.FC = () => {
           </h2>
           <button
             onClick={() => navigate(RoutePath.DATASETS)}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-none hover:bg-blue-700"
           >
             {language === 'cn' ? '返回数据集列表' : 'Back to datasets'}
           </button>
@@ -367,7 +367,7 @@ export const DatasetDownloadPage: React.FC = () => {
       {/* Login Hint */}
       {showLoginHint && !isAuthenticated && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-          <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <div className="rounded-none border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             <div className="font-semibold mb-1">
               {language === 'cn' ? '登录后即可下载' : 'Login required to download'}
             </div>
@@ -378,7 +378,7 @@ export const DatasetDownloadPage: React.FC = () => {
             </div>
             <button
               onClick={() => navigate(RoutePath.LOGIN)}
-              className="inline-flex items-center justify-center px-3 py-1.5 rounded-md bg-amber-600 text-white hover:bg-amber-700"
+              className="inline-flex items-center justify-center px-3 py-1.5 rounded-none bg-amber-600 text-white hover:bg-amber-700"
             >
               {language === 'cn' ? '去登录' : 'Go to login'}
             </button>
@@ -392,7 +392,7 @@ export const DatasetDownloadPage: React.FC = () => {
           {/* Main Column: Variable Filter (Top) + Year Selection (Bottom) + File List */}
           <div className="lg:col-span-3 space-y-6">
             {/* Variable Filter - Top Section */}
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
+            <div className="bg-white rounded-none border border-slate-200 p-5">
               <div className="flex items-center gap-2 mb-4">
                 <FileType className="w-5 h-5 text-slate-600" />
                 <h2 className="font-semibold text-slate-900">
@@ -417,10 +417,10 @@ export const DatasetDownloadPage: React.FC = () => {
                   return (
                     <div key={group.parent} className="mb-2">
                       {/* Parent/Group Header */}
-                      <div className="flex items-center gap-2 py-2 px-3 rounded-lg bg-slate-50 border border-slate-100">
+                      <div className="flex items-center gap-2 py-2 px-3 rounded-none bg-slate-50 border border-slate-100">
                         <button
                           onClick={() => toggleGroupExpanded(group.parent)}
-                          className="p-0.5 hover:bg-slate-200 rounded transition-colors"
+                          className="p-0.5 hover:bg-slate-200 rounded-none transition-colors"
                         >
                           {isExpanded ? (
                             <ChevronDown className="w-4 h-4 text-slate-500" />
@@ -433,7 +433,7 @@ export const DatasetDownloadPage: React.FC = () => {
                           checked={allChildrenSelected}
                           ref={el => { if (el) el.indeterminate = someChildrenSelected && !allChildrenSelected; }}
                           onChange={() => toggleVariableGroup(group.children)}
-                          className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                          className="rounded-none border-slate-300 text-blue-600 focus:ring-blue-500"
                         />
                         <span className="text-sm font-semibold text-slate-800 font-mono">{group.parent}</span>
                         <span className="text-xs text-slate-400 ml-1">
@@ -447,13 +447,13 @@ export const DatasetDownloadPage: React.FC = () => {
                           {group.children.map(variable => (
                             <label
                               key={variable.name}
-                              className="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-slate-50 cursor-pointer border border-slate-100"
+                              className="flex items-center gap-2 py-2 px-3 rounded-none hover:bg-slate-50 cursor-pointer border border-slate-100"
                             >
                               <input
                                 type="checkbox"
                                 checked={selectedVariables.has(variable.name)}
                                 onChange={() => toggleVariable(variable.name)}
-                                className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                                className="rounded-none border-slate-300 text-blue-600 focus:ring-blue-500"
                               />
                               <div className="min-w-0">
                                 <span className="text-sm text-slate-700 font-mono truncate block">{variable.name}</span>
@@ -472,7 +472,7 @@ export const DatasetDownloadPage: React.FC = () => {
             </div>
 
             {/* Year Selection - Bottom Section */}
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
+            <div className="bg-white rounded-none border border-slate-200 p-5">
               <div className="flex items-center gap-2 mb-4">
                 <Calendar className="w-5 h-5 text-slate-600" />
                 <h2 className="font-semibold text-slate-900">
@@ -491,13 +491,13 @@ export const DatasetDownloadPage: React.FC = () => {
                 {availableYears.map(year => (
                   <label
                     key={year}
-                    className="flex h-10 items-center gap-2 rounded-lg border border-slate-100 px-3 hover:bg-slate-50 cursor-pointer"
+                    className="flex h-10 items-center gap-2 rounded-none border border-slate-100 px-3 hover:bg-slate-50 cursor-pointer"
                   >
                     <input
                       type="checkbox"
                       checked={selectedYears.includes(year)}
                       onChange={() => toggleYear(year)}
-                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      className="rounded-none border-slate-300 text-blue-600 focus:ring-blue-500"
                     />
                     <span className="text-sm tabular-nums text-slate-700">{formatYearLabel(year, language)}</span>
                   </label>
@@ -508,7 +508,7 @@ export const DatasetDownloadPage: React.FC = () => {
 
           {/* Right Sidebar: Download Info */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-xl border border-slate-200 p-5 sticky top-24">
+            <div className="bg-white rounded-none border border-slate-200 p-5 sticky top-24">
               <div className="flex items-center gap-2 mb-4">
                 <Download className="w-5 h-5 text-slate-600" />
                 <h2 className="font-semibold text-slate-900">
@@ -518,7 +518,7 @@ export const DatasetDownloadPage: React.FC = () => {
 
               {/* Selected Summary */}
               <div className="space-y-4">
-                <div className="p-4 bg-slate-50 rounded-lg">
+                <div className="p-4 bg-slate-50 rounded-none">
                   <div className="text-sm text-slate-500 mb-2">
                     {language === 'cn' ? '已选择文件' : 'Selected Files'}
                   </div>
@@ -528,14 +528,14 @@ export const DatasetDownloadPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="p-4 bg-slate-50 rounded-lg">
+                <div className="p-4 bg-slate-50 rounded-none">
                   <div className="text-sm text-slate-500 mb-2">
                     {language === 'cn' ? '总大小' : 'Total Size'}
                   </div>
                   <div className="text-3xl font-bold text-slate-900">{formatFileSize(totalSize)}</div>
                 </div>
 
-                <div className="p-4 bg-slate-50 rounded-lg">
+                <div className="p-4 bg-slate-50 rounded-none">
                   <div className="text-sm text-slate-500 mb-2">
                     {language === 'cn' ? '已选年份' : 'Selected Years'}
                   </div>
@@ -544,7 +544,7 @@ export const DatasetDownloadPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="p-4 bg-slate-50 rounded-lg">
+                <div className="p-4 bg-slate-50 rounded-none">
                   <div className="text-sm text-slate-500 mb-2">
                     {language === 'cn' ? '已选变量' : 'Selected Variables'}
                   </div>
@@ -560,7 +560,7 @@ export const DatasetDownloadPage: React.FC = () => {
                   <div className="text-sm font-medium text-slate-700 mb-2">
                     {language === 'cn' ? '已选文件列表' : 'Selected File List'}
                   </div>
-                  <div className="max-h-48 overflow-y-auto border border-slate-200 rounded-lg">
+                  <div className="max-h-48 overflow-y-auto border border-slate-200 rounded-none">
                     {filteredFiles.map(file => (
                       <div
                         key={file.id}
@@ -574,7 +574,7 @@ export const DatasetDownloadPage: React.FC = () => {
                         <button
                           onClick={() => handleDownloadFile(file)}
                           disabled={!isAuthenticated}
-                          className="p-1 text-blue-600 hover:bg-blue-50 rounded disabled:text-slate-300"
+                          className="p-1 text-blue-600 hover:bg-blue-50 rounded-none disabled:text-slate-300"
                           title={language === 'cn' ? '下载' : 'Download'}
                         >
                           <Download className="w-3.5 h-3.5" />
@@ -589,7 +589,7 @@ export const DatasetDownloadPage: React.FC = () => {
               <button
                 onClick={handleBatchDownload}
                 disabled={filteredFiles.length === 0 || !isAuthenticated}
-                className="w-full mt-6 flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors font-medium"
+                className="w-full mt-6 flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-none hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors font-medium"
               >
                 <Download className="w-5 h-5" />
                 {language === 'cn' ? '批量下载' : 'Batch Download'}

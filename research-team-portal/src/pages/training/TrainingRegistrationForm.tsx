@@ -259,7 +259,7 @@ export const TrainingRegistrationForm: React.FC<TrainingRegistrationFormProps> =
 
   return (
     <>
-      <section className="rounded-lg border border-slate-200 bg-white shadow-sm">
+      <section className="rounded-none border border-slate-200 bg-white shadow-sm">
       <div className="border-b border-slate-200 px-5 py-4">
         <h2 className="text-xl font-bold text-slate-950">{text.title}</h2>
         <p className="mt-1 text-sm text-slate-500">{course.name} - {text.subtitle}</p>
@@ -274,7 +274,7 @@ export const TrainingRegistrationForm: React.FC<TrainingRegistrationFormProps> =
               <button
                 type="button"
                 onClick={onOpenStatus}
-                className="inline-flex items-center rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                className="inline-flex items-center rounded-none bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
               >
                 {text.viewStatus}
               </button>
@@ -336,7 +336,7 @@ export const TrainingRegistrationForm: React.FC<TrainingRegistrationFormProps> =
             <Field label={text.programLanguages} required>
               <div className="flex flex-wrap gap-2">
                 {programChoices.map((choice) => (
-                  <label key={choice} className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                  <label key={choice} className="inline-flex cursor-pointer items-center gap-2 rounded-none border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
                     <input
                       type="checkbox"
                       checked={form.programLanguages.includes(choice)}
@@ -382,7 +382,7 @@ export const TrainingRegistrationForm: React.FC<TrainingRegistrationFormProps> =
 
           <div className="border-t border-slate-100 pt-5">
             {submitError ? (
-              <div className="mb-3 flex items-center gap-2 rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">
+              <div className="mb-3 flex items-center gap-2 rounded-none border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 {submitError}
               </div>
@@ -391,7 +391,7 @@ export const TrainingRegistrationForm: React.FC<TrainingRegistrationFormProps> =
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex items-center gap-2 rounded-md bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-none bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Send className="h-4 w-4" />
                 {isSubmitting ? text.submitting : text.submit}
@@ -430,7 +430,7 @@ export const TrainingRegistrationForm: React.FC<TrainingRegistrationFormProps> =
   );
 };
 
-const inputClass = 'w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100';
+const inputClass = 'w-full rounded-none border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100';
 const textareaClass = `${inputClass} min-h-[92px]`;
 
 const Field = ({
@@ -474,7 +474,7 @@ const YesNo = ({
           onClick={() => onChange(option)}
           className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700"
         >
-          <span className={`flex h-5 w-5 items-center justify-center rounded border transition ${checked ? 'border-sky-600 bg-sky-600 text-white' : 'border-slate-300 bg-white'}`}>
+          <span className={`flex h-5 w-5 items-center justify-center rounded-none border transition ${checked ? 'border-sky-600 bg-sky-600 text-white' : 'border-slate-300 bg-white'}`}>
             {checked ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : null}
           </span>
           {option === '1' ? text.yes : text.no}

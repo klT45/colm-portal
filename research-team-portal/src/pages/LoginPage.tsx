@@ -10,6 +10,7 @@ export const LoginPage: React.FC = () => {
 
   return (
     <Login
+      variant="page"
       onClose={() => navigate(RoutePath.HOME)}
       onSuccess={() => navigate(from || RoutePath.DASHBOARD)}
     />

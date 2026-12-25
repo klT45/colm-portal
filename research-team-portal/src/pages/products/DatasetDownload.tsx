@@ -223,7 +223,7 @@ export const DatasetDownload: React.FC<DatasetDownloadProps> = ({ datasetId, lan
       </button>
 
       {/* Page Header */}
-      <div className="bg-white border border-slate-200 rounded-lg p-6 mb-6">
+      <div className="bg-white border border-slate-200 rounded-none p-6 mb-6">
         <h1 className="text-2xl font-bold text-slate-900 mb-2">
           {language === 'cn' ? '数据下载' : 'Data Download'}
         </h1>
@@ -234,7 +234,7 @@ export const DatasetDownload: React.FC<DatasetDownloadProps> = ({ datasetId, lan
 
       {/* Login Hint */}
       {showLoginHint && !isAuthenticated && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 mb-6">
+        <div className="rounded-none border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 mb-6">
           <div className="font-semibold mb-1">
             {language === 'cn' ? '登录后即可下载' : 'Login required to download'}
           </div>
@@ -243,7 +243,7 @@ export const DatasetDownload: React.FC<DatasetDownloadProps> = ({ datasetId, lan
           </div>
           <button
             onClick={() => navigate(RoutePath.LOGIN)}
-            className="inline-flex items-center justify-center px-3 py-1.5 rounded-md bg-amber-600 text-white hover:bg-amber-700"
+            className="inline-flex items-center justify-center px-3 py-1.5 rounded-none bg-amber-600 text-white hover:bg-amber-700"
           >
             {language === 'cn' ? '去登录' : 'Go to login'}
           </button>
@@ -253,7 +253,7 @@ export const DatasetDownload: React.FC<DatasetDownloadProps> = ({ datasetId, lan
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Filter Panel */}
         <div className="lg:col-span-1">
-          <div className="bg-white border border-slate-200 rounded-lg p-5 sticky top-24">
+          <div className="bg-white border border-slate-200 rounded-none p-5 sticky top-24">
             <div className="flex items-center gap-2 mb-4">
               <Filter className="w-5 h-5 text-slate-600" />
               <h2 className="font-semibold text-slate-900">{t('products.filters.title')}</h2>
@@ -272,12 +272,12 @@ export const DatasetDownload: React.FC<DatasetDownloadProps> = ({ datasetId, lan
               </div>
               <div className="space-y-1 max-h-48 overflow-y-auto pr-2">
                 {availableYears.map(year => (
-                  <label key={year} className="flex items-center gap-2 py-1.5 px-2 rounded hover:bg-slate-50 cursor-pointer">
+                  <label key={year} className="flex items-center gap-2 py-1.5 px-2 rounded-none hover:bg-slate-50 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={selectedYears.includes(year)}
                       onChange={() => toggleYear(year)}
-                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      className="rounded-none border-slate-300 text-blue-600 focus:ring-blue-500"
                     />
                     <span className="text-sm text-slate-700">{formatYearLabel(year, language)}</span>
                   </label>
@@ -298,12 +298,12 @@ export const DatasetDownload: React.FC<DatasetDownloadProps> = ({ datasetId, lan
               </div>
               <div className="space-y-1 max-h-48 overflow-y-auto pr-2">
                 {availableVariables.map(variable => (
-                  <label key={variable.name} className="flex items-center gap-2 py-1.5 px-2 rounded hover:bg-slate-50 cursor-pointer">
+                  <label key={variable.name} className="flex items-center gap-2 py-1.5 px-2 rounded-none hover:bg-slate-50 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={selectedVariables.includes(variable.name)}
                       onChange={() => toggleVariable(variable.name)}
-                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      className="rounded-none border-slate-300 text-blue-600 focus:ring-blue-500"
                     />
                     <span className="text-sm text-slate-700 font-mono">{variable.name}</span>
                   </label>
@@ -330,7 +330,7 @@ export const DatasetDownload: React.FC<DatasetDownloadProps> = ({ datasetId, lan
         {/* File List */}
         <div className="lg:col-span-3 space-y-6">
           {/* Download Button */}
-          <div className="bg-white border border-slate-200 rounded-lg p-4">
+          <div className="bg-white border border-slate-200 rounded-none p-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="font-semibold text-slate-900">{t('products.download.availableFiles')}</h2>
@@ -341,7 +341,7 @@ export const DatasetDownload: React.FC<DatasetDownloadProps> = ({ datasetId, lan
               <button
                 onClick={handleBatchDownload}
                 disabled={filteredFiles.length === 0 || !isAuthenticated}
-                className="flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors font-medium"
+                className="flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-none hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors font-medium"
               >
                 <Download className="w-5 h-5" />
                 {t('products.download.batchDownload')}
@@ -351,7 +351,7 @@ export const DatasetDownload: React.FC<DatasetDownloadProps> = ({ datasetId, lan
 
           {/* Files by Year */}
           {filesByYear.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">
+            <div className="bg-white border border-slate-200 rounded-none p-12 text-center">
               <HardDrive className="w-12 h-12 text-slate-300 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-slate-900 mb-2">
                 {language === 'cn' ? '没有找到匹配的文件' : 'No matching files found'}
@@ -362,7 +362,7 @@ export const DatasetDownload: React.FC<DatasetDownloadProps> = ({ datasetId, lan
             </div>
           ) : (
             filesByYear.map(({ year, files }) => (
-              <div key={year} className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+              <div key={year} className="bg-white border border-slate-200 rounded-none overflow-hidden">
                 <div className="bg-slate-50 border-b border-slate-200 px-5 py-3 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-slate-600" />
@@ -385,7 +385,7 @@ export const DatasetDownload: React.FC<DatasetDownloadProps> = ({ datasetId, lan
                           <div className="font-mono text-sm text-slate-900 truncate">{file.filename}</div>
                           <div className="flex items-center gap-3 text-xs text-slate-500 mt-1">
                             <span>{formatFileSize(file.size)}</span>
-                            <span className="px-1.5 py-0.5 bg-slate-100 rounded">{file.format}</span>
+                            <span className="px-1.5 py-0.5 bg-slate-100 rounded-none">{file.format}</span>
                             {file.variableId && (
                               <span className="text-blue-600">
                                 {file.variableId}
@@ -397,7 +397,7 @@ export const DatasetDownload: React.FC<DatasetDownloadProps> = ({ datasetId, lan
                       <button
                         onClick={() => handleDownloadFile(file)}
                         disabled={!isAuthenticated}
-                        className="ml-4 flex items-center gap-1 px-3 py-1.5 text-sm text-blue-600 hover:bg-blue-50 rounded-lg disabled:text-slate-400 disabled:hover:bg-transparent transition-colors"
+                        className="ml-4 flex items-center gap-1 px-3 py-1.5 text-sm text-blue-600 hover:bg-blue-50 rounded-none disabled:text-slate-400 disabled:hover:bg-transparent transition-colors"
                       >
                         <Download className="w-4 h-4" />
                         {t('products.download.download')}

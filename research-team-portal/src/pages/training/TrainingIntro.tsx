@@ -155,9 +155,9 @@ const CourseDetailCard: React.FC<{
   if (!content) return null;
   const lines = content.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   return (
-    <article className="h-full rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <article className="h-full rounded-none border border-slate-200 bg-white p-5 shadow-sm">
       <div className="flex items-center gap-3">
-        <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${accentClass}`}>{icon}</span>
+        <span className={`flex h-10 w-10 items-center justify-center rounded-none ${accentClass}`}>{icon}</span>
         <h2 className="text-lg font-bold text-slate-950">{title}</h2>
       </div>
       {lines.length > 1 ? (
@@ -195,7 +195,7 @@ export const TrainingIntro: React.FC<TrainingIntroProps> = ({
 
   if (isDetailLoading) {
     return (
-      <div className="rounded-lg border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500 shadow-sm">
+      <div className="rounded-none border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500 shadow-sm">
         {text.loading}
       </div>
     );
@@ -216,20 +216,20 @@ export const TrainingIntro: React.FC<TrainingIntroProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+          className="inline-flex items-center gap-2 rounded-none border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
         >
           <ArrowLeft className="h-4 w-4" />
           {text.back}
         </button>
 
         {detailError ? (
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">{detailError}</div>
+          <div className="rounded-none border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">{detailError}</div>
         ) : null}
 
-        <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm lg:p-8">
+        <section className="rounded-none border border-slate-200 bg-white p-6 shadow-sm lg:p-8">
           <div className="max-w-4xl">
             <div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-md border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-none border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
                 <BookOpen className="h-3.5 w-3.5" />
                 {text.eyebrow}
               </div>
@@ -249,7 +249,7 @@ export const TrainingIntro: React.FC<TrainingIntroProps> = ({
                       onRegister(selectedCourse.id);
                     }
                   }}
-                  className="inline-flex items-center gap-2 rounded-md bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700"
+                  className="inline-flex items-center gap-2 rounded-none bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700"
                 >
                   {hasRegistration ? <ClipboardCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
                   {registrationStatus === '2'
@@ -258,7 +258,7 @@ export const TrainingIntro: React.FC<TrainingIntroProps> = ({
                       ? (language === 'cn' ? '查看审核' : 'View Review')
                       : (language === 'cn' ? '前往报名' : 'Register')}
                 </button>
-                <div className="flex min-h-10 items-center gap-3 rounded-md border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm">
+                <div className="flex min-h-10 items-center gap-3 rounded-none border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm">
                   <CalendarDays className="h-4 w-4 shrink-0 text-sky-600" />
                   <span className="font-semibold text-slate-500">{text.courseTime}</span>
                   <span className="font-semibold tabular-nums text-slate-900">{formatRange(selectedCourse.startDate, selectedCourse.endDate, language)}</span>
@@ -268,29 +268,29 @@ export const TrainingIntro: React.FC<TrainingIntroProps> = ({
           </div>
 
           <div className={`mt-7 grid items-stretch gap-3 sm:grid-cols-2 ${selectedCourse.numberLimit ? 'xl:grid-cols-5' : 'xl:grid-cols-4'}`}>
-            <div className="h-full rounded-lg border border-slate-200 px-4 py-4">
+            <div className="h-full rounded-none border border-slate-200 px-4 py-4">
               <CalendarDays className="mb-3 h-5 w-5 text-violet-600" />
               <div className="text-xs font-semibold text-slate-500">{text.registerTime}</div>
               <div className="mt-1 text-sm font-semibold tabular-nums leading-6 text-slate-900">{formatRange(selectedCourse.registerStartDate, selectedCourse.registerEndDate, language)}</div>
             </div>
-            <div className="h-full rounded-lg border border-slate-200 px-4 py-4">
+            <div className="h-full rounded-none border border-slate-200 px-4 py-4">
               <UserRound className="mb-3 h-5 w-5 text-sky-600" />
               <div className="text-xs font-semibold text-slate-500">{text.teachers}</div>
               <div className="mt-1 text-sm font-semibold leading-6 text-slate-900">{selectedCourse.teachers || '-'}</div>
             </div>
-            <div className="h-full rounded-lg border border-slate-200 px-4 py-4">
+            <div className="h-full rounded-none border border-slate-200 px-4 py-4">
               <MapPin className="mb-3 h-5 w-5 text-emerald-600" />
               <div className="text-xs font-semibold text-slate-500">{text.location}</div>
               <div className="mt-1 text-sm font-semibold leading-6 text-slate-900">{selectedCourse.location || '-'}</div>
             </div>
             {selectedCourse.numberLimit ? (
-              <div className="h-full rounded-lg border border-slate-200 px-4 py-4">
+              <div className="h-full rounded-none border border-slate-200 px-4 py-4">
                 <Users className="mb-3 h-5 w-5 text-amber-600" />
                 <div className="text-xs font-semibold text-slate-500">{text.limit}</div>
                 <div className="mt-1 text-sm font-semibold text-slate-900">{selectedCourse.numberLimit} {text.people}</div>
               </div>
             ) : null}
-            <div className="h-full rounded-lg border border-slate-200 px-4 py-4">
+            <div className="h-full rounded-none border border-slate-200 px-4 py-4">
               <Monitor className="mb-3 h-5 w-5 text-slate-700" />
               <div className="text-xs font-semibold text-slate-500">{language === 'cn' ? '举办形式' : 'Mode'}</div>
               <div className="mt-1 text-sm font-semibold text-slate-900">{selectedCourse.deliveryFormat || modeLabel}</div>
@@ -334,7 +334,7 @@ export const TrainingIntro: React.FC<TrainingIntroProps> = ({
         ) : null}
 
         <section>
-          <div className="rounded-lg border border-slate-200 bg-white shadow-sm">
+          <div className="rounded-none border border-slate-200 bg-white shadow-sm">
             <div className="border-b border-slate-200 px-5 py-4">
               <h2 className="text-lg font-bold text-slate-950">{text.schedule}</h2>
             </div>
@@ -398,11 +398,11 @@ export const TrainingIntro: React.FC<TrainingIntroProps> = ({
   return (
     <div className="space-y-5">
       {loadError ? (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">{loadError}</div>
+        <div className="rounded-none border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">{loadError}</div>
       ) : null}
 
       {isLoading ? (
-        <div className="rounded-lg border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500 shadow-sm">
+        <div className="rounded-none border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500 shadow-sm">
           {text.loading}
         </div>
       ) : courses.length ? (
@@ -453,7 +453,7 @@ export const TrainingIntro: React.FC<TrainingIntroProps> = ({
           })}
         </div>
       ) : (
-        <div className="rounded-lg border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500 shadow-sm">
+        <div className="rounded-none border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500 shadow-sm">
           {text.empty}
         </div>
       )}

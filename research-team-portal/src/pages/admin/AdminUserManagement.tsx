@@ -11,7 +11,7 @@ export const AdminUserManagement: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-none bg-blue-100 flex items-center justify-center">
             <Users className="w-6 h-6 text-blue-600" />
           </div>
           <div>
@@ -25,7 +25,7 @@ export const AdminUserManagement: React.FC = () => {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-700 rounded-lg text-sm">
+        <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-700 rounded-none text-sm">
           <Shield className="w-4 h-4" />
           <span>{language === 'cn' ? '管理员权限' : 'Admin Access'}</span>
         </div>

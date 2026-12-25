@@ -19,9 +19,9 @@ export const ProductsOverview: React.FC<ProductsOverviewProps> = ({ t, onNavigat
         <button
           key={key}
           onClick={() => onNavigate(key)}
-          className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-7 text-left shadow-sm transition-all duration-200 group hover:-translate-y-1 hover:border-sky-300 hover:shadow-lg"
+          className="flex items-start gap-4 rounded-none border border-slate-200 bg-white p-7 text-left shadow-sm transition-all duration-200 group hover:-translate-y-1 hover:border-sky-300 hover:shadow-lg"
         >
-          <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-blue-50 group-hover:bg-blue-100 transition-colors">
+          <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-none bg-blue-50 group-hover:bg-blue-100 transition-colors">
             <Icon className="w-6 h-6 text-blue-600" />
           </div>
           <div className="min-w-0">

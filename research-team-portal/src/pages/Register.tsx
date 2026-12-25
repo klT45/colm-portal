@@ -105,7 +105,7 @@ const SELECT_STYLES = {
     ...base,
     minHeight: 42,
     borderColor: state.isFocused ? '#2563eb' : '#cbd5e1',
-    borderRadius: 8,
+    borderRadius: 0,
     boxShadow: state.isFocused ? '0 0 0 1px #2563eb' : 'none',
     '&:hover': {
       borderColor: state.isFocused ? '#2563eb' : '#94a3b8',
@@ -331,7 +331,7 @@ export const Register: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50">
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="rounded-lg border border-slate-200 bg-white p-6">
+        <div className="rounded-none border border-slate-200 bg-white p-6">
           <div className="flex items-center justify-between gap-4">
             <h1 className="text-2xl font-bold text-slate-900">{getText('title', language)}</h1>
             <button
@@ -344,7 +344,7 @@ export const Register: React.FC = () => {
           </div>
 
           {error && (
-            <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="mt-4 rounded-none border border-red-200 bg-red-50 p-3 text-sm text-red-700">
               {error}
             </div>
           )}
@@ -356,7 +356,7 @@ export const Register: React.FC = () => {
                 <span className="ml-1 text-red-500" title={getText('required', language)}>*</span>
               </label>
               <input
-                className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                className="w-full rounded-none border border-slate-300 px-3 py-2"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 disabled={isSubmitting}
@@ -370,7 +370,7 @@ export const Register: React.FC = () => {
               </label>
               <input
                 type="email"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                className="w-full rounded-none border border-slate-300 px-3 py-2"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isSubmitting}
@@ -380,7 +380,7 @@ export const Register: React.FC = () => {
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">{getText('phone', language)}</label>
               <input
-                className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                className="w-full rounded-none border border-slate-300 px-3 py-2"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 disabled={isSubmitting}
@@ -452,7 +452,7 @@ export const Register: React.FC = () => {
                 <span className="ml-1 text-red-500" title={getText('required', language)}>*</span>
               </label>
               <input
-                className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                className="w-full rounded-none border border-slate-300 px-3 py-2"
                 value={organization}
                 onChange={(e) => setOrganization(e.target.value)}
                 disabled={isSubmitting}
@@ -466,7 +466,7 @@ export const Register: React.FC = () => {
                   <span className="ml-1 text-red-500" title={getText('required', language)}>*</span>
                 </label>
                 <select
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+                  className="w-full rounded-none border border-slate-300 bg-white px-3 py-2"
                   value={organizationType}
                   onChange={(e) => setOrganizationType(e.target.value)}
                   disabled={isSubmitting}
@@ -486,7 +486,7 @@ export const Register: React.FC = () => {
                   <span className="ml-1 text-red-500" title={getText('required', language)}>*</span>
                 </label>
                 <select
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+                  className="w-full rounded-none border border-slate-300 bg-white px-3 py-2"
                   value={identity}
                   onChange={(e) => setIdentity(e.target.value)}
                   disabled={isSubmitting}
@@ -507,7 +507,7 @@ export const Register: React.FC = () => {
                 <span className="ml-1 text-red-500" title={getText('required', language)}>*</span>
               </label>
               <input
-                className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                className="w-full rounded-none border border-slate-300 px-3 py-2"
                 value={researchDirection}
                 onChange={(e) => setResearchDirection(e.target.value)}
                 disabled={isSubmitting}
@@ -521,7 +521,7 @@ export const Register: React.FC = () => {
               </label>
               <input
                 type="password"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                className="w-full rounded-none border border-slate-300 px-3 py-2"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isSubmitting}
@@ -535,7 +535,7 @@ export const Register: React.FC = () => {
               </label>
               <input
                 type="password"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                className="w-full rounded-none border border-slate-300 px-3 py-2"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 disabled={isSubmitting}
@@ -545,7 +545,7 @@ export const Register: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-2 w-full rounded-lg bg-blue-600 py-3 font-medium text-white transition-colors hover:bg-blue-700 disabled:bg-blue-400"
+              className="mt-2 w-full rounded-none bg-blue-600 py-3 font-medium text-white transition-colors hover:bg-blue-700 disabled:bg-blue-400"
             >
               {isSubmitting ? getText('submitting', language) : getText('submit', language)}
             </button>
