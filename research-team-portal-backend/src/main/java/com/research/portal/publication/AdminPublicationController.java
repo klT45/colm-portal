@@ -2,7 +2,9 @@ package com.research.portal.publication;
 
 import com.research.portal.common.ApiResponse;
 import com.research.portal.publication.dto.PublicationDto;
-import com.research.portal.publication.entity.PublicationEntity;
+import com.research.portal.publication.dto.SavePublicationRequest;
+import jakarta.validation.Valid;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -27,13 +29,15 @@ public class AdminPublicationController {
     }
 
     @PostMapping
-    public ApiResponse<PublicationDto> createPublication(@RequestBody PublicationEntity entity) {
-        return ApiResponse.ok(service.createPublication(entity));
+    public ApiResponse<PublicationDto> createPublication(
+            @Validated(SavePublicationRequest.Create.class) @RequestBody SavePublicationRequest request) {
+        return ApiResponse.ok(service.createPublication(request));
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<PublicationDto> updatePublication(@PathVariable Integer id, @RequestBody PublicationEntity entity) {
-        return ApiResponse.ok(service.updatePublication(id, entity));
+    public ApiResponse<PublicationDto> updatePublication(
+            @PathVariable Integer id, @Valid @RequestBody SavePublicationRequest request) {
+        return ApiResponse.ok(service.updatePublication(id, request));
     }
 
     @DeleteMapping("/{id}")

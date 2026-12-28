@@ -4,6 +4,7 @@ import com.research.portal.common.ApiResponse;
 import com.research.portal.forum.dto.CreateFeedbackRequest;
 import com.research.portal.forum.dto.FeedbackDto;
 import com.research.portal.forum.dto.ReplyFeedbackRequest;
+import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.*;
@@ -23,7 +24,7 @@ public class ForumController {
     @PostMapping("/feedbacks")
     public ApiResponse<FeedbackDto> createFeedback(
             Authentication authentication,
-            @RequestBody CreateFeedbackRequest request) {
+            @Valid @RequestBody CreateFeedbackRequest request) {
         Long userId = authentication == null ? null : (Long) authentication.getPrincipal();
         if (userId == null) {
             throw new BadCredentialsException("Unauthorized");
@@ -52,7 +53,7 @@ public class ForumController {
     @PutMapping("/feedbacks/{id}/reply")
     public ApiResponse<FeedbackDto> replyFeedback(
             @PathVariable Long id,
-            @RequestBody ReplyFeedbackRequest request) {
+            @Valid @RequestBody ReplyFeedbackRequest request) {
         FeedbackDto feedback = forumService.replyFeedback(id, request);
         return ApiResponse.ok(feedback);
     }

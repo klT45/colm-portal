@@ -1,7 +1,10 @@
 package com.research.portal.forum.dto;
 
+import jakarta.validation.constraints.Size;
+
 public class ReplyFeedbackRequest {
     private String adminReply;
+    @Size(max = 20)
     private String status;
 
     public String getAdminReply() {
