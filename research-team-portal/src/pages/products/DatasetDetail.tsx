@@ -36,6 +36,7 @@ export const DatasetDetail: React.FC<DatasetDetailProps> = ({ datasetId, languag
   const navigate = useNavigate();
   const [dataset, setDataset] = useState<DatasetDetailType | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const { isAuthenticated, isInternal } = useAuth();
   const [showLoginHint, setShowLoginHint] = useState(false);
@@ -64,11 +65,23 @@ export const DatasetDetail: React.FC<DatasetDetailProps> = ({ datasetId, languag
   };
 
   useEffect(() => {
+    let cancelled = false;
     setLoading(true);
+    setLoadError(false);
     apiService.getDatasetDetail(datasetId, language).then((data) => {
+      if (cancelled) return;
       setDataset(data);
       setLoading(false);
+    }).catch((err) => {
+      if (cancelled) return;
+      console.error('Failed to fetch dataset detail:', err);
+      setDataset(null);
+      setLoadError(true);
+      setLoading(false);
     });
+    return () => {
+      cancelled = true;
+    };
   }, [datasetId, language]);
 
   useEffect(() => {
@@ -88,10 +101,16 @@ export const DatasetDetail: React.FC<DatasetDetailProps> = ({ datasetId, languag
     );
   }
 
-  if (!dataset) {
+  if (loadError || !dataset) {
     return (
       <div className="text-center py-20">
-        <p className="text-slate-600">{t('dataset.notFound')}</p>
+        {loadError ? (
+          <div className="mx-auto max-w-md rounded-none border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">
+            {language === 'cn' ? '数据加载失败，请稍后重试。' : 'Failed to load data. Please try again later.'}
+          </div>
+        ) : (
+          <p className="text-slate-600">{t('dataset.notFound')}</p>
+        )}
         <button onClick={onBack} className="mt-4 text-blue-600 hover:underline">
           {t('dataset.back')}
         </button>

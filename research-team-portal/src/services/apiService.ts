@@ -1,14 +1,7 @@
 import { httpClient } from './httpClient';
-import {
-  MOCK_NEWS_EN, MOCK_NEWS_CN,
-  MOCK_PRODUCTS_EN, MOCK_PRODUCTS_CN,
-  MOCK_RESEARCH_EN, MOCK_RESEARCH_CN,
-  MOCK_FACILITIES_EN, MOCK_FACILITIES_CN,
-  MOCK_DATASET_DETAILS_EN, MOCK_DATASET_DETAILS_CN
-} from '../mocks/portal';
 import { NewsItem, TeamMember, ProductItem, ResearchArea, Facility, DatasetDetail, ResearchProject, Publication } from '../types';
 import { ModelItem } from '../types/models';
-import { shouldUseRealApi } from './runtimeDataSource';
+import { describeApiError, isDevMockEnabled, loadPortalMocks, requireArray } from './mockMode';
 import { resolveMediaUrl } from './mediaUrl';
 import { resolveVisualizationUrl } from './visualizationUrl';
 
@@ -32,15 +25,17 @@ const normalizeDatasetDetail = (dataset: DatasetDetail): DatasetDetail => ({
 export const apiService = {
   // News
   getNews: async (lang: 'en' | 'cn'): Promise<NewsItem[]> => {
-    if (shouldUseRealApi('news')) {
-      try {
-        return await httpClient.get<NewsItem[]>('/news', { lang });
-      } catch (error) {
-        console.warn('API call failed, using mock data:', error);
-      }
+    if (isDevMockEnabled()) {
+      const { MOCK_NEWS_CN, MOCK_NEWS_EN } = await loadPortalMocks();
+      await delay(300);
+      return lang === 'cn' ? MOCK_NEWS_CN : MOCK_NEWS_EN;
     }
-    await delay(300);
-    return lang === 'cn' ? MOCK_NEWS_CN : MOCK_NEWS_EN;
+    try {
+      const result = await httpClient.get<NewsItem[]>('/news', { lang });
+      return requireArray<NewsItem>(result, 'News API');
+    } catch (error) {
+      throw describeApiError('Failed to load news', error);
+    }
   },
 
   // Team Members
@@ -60,72 +55,79 @@ export const apiService = {
 
   // Products
   getProducts: async (lang: 'en' | 'cn'): Promise<ProductItem[]> => {
-    if (shouldUseRealApi('products')) {
-      try {
-        const products = await httpClient.get<ProductItem[]>('/products', { lang });
-        return products.map(normalizeProductItem);
-      } catch (error) {
-        console.warn('API call failed, using mock data:', error);
-      }
+    if (isDevMockEnabled()) {
+      const { MOCK_PRODUCTS_CN, MOCK_PRODUCTS_EN } = await loadPortalMocks();
+      await delay(300);
+      return lang === 'cn' ? MOCK_PRODUCTS_CN : MOCK_PRODUCTS_EN;
     }
-    await delay(300);
-    return lang === 'cn' ? MOCK_PRODUCTS_CN : MOCK_PRODUCTS_EN;
+    try {
+      const products = await httpClient.get<ProductItem[]>('/products', { lang });
+      return requireArray<ProductItem>(products, 'Products API').map(normalizeProductItem);
+    } catch (error) {
+      throw describeApiError('Failed to load products', error);
+    }
   },
 
   // Products by type
   getProductsByType: async (type: string, lang: 'en' | 'cn'): Promise<ProductItem[]> => {
-    if (shouldUseRealApi('products')) {
-      try {
-        const products = await httpClient.get<ProductItem[]>(`/products/type/${type}`, { lang });
-        return products.map(normalizeProductItem);
-      } catch (error) {
-        console.warn('API call failed, using mock data:', error);
-      }
+    if (isDevMockEnabled()) {
+      const { MOCK_PRODUCTS_CN, MOCK_PRODUCTS_EN } = await loadPortalMocks();
+      await delay(300);
+      const products = lang === 'cn' ? MOCK_PRODUCTS_CN : MOCK_PRODUCTS_EN;
+      return products.filter(p => p.type === type);
     }
-    await delay(300);
-    const products = lang === 'cn' ? MOCK_PRODUCTS_CN : MOCK_PRODUCTS_EN;
-    return products.filter(p => p.type === type);
+    try {
+      const products = await httpClient.get<ProductItem[]>(`/products/type/${type}`, { lang });
+      return requireArray<ProductItem>(products, 'Products API').map(normalizeProductItem);
+    } catch (error) {
+      throw describeApiError('Failed to load products by type', error);
+    }
   },
 
   // Product Detail (requires auth)
   getProductDetail: async (id: string, lang: 'en' | 'cn'): Promise<DatasetDetail | null> => {
-    if (shouldUseRealApi('products')) {
-      try {
-        const detail = await httpClient.get<DatasetDetail>(`/products/${id}/detail`, { lang });
-        return normalizeDatasetDetail(detail);
-      } catch (error) {
-        console.warn('API call failed, using mock data:', error);
-      }
+    if (isDevMockEnabled()) {
+      const { MOCK_DATASET_DETAILS_CN, MOCK_DATASET_DETAILS_EN } = await loadPortalMocks();
+      await delay(300);
+      const details = lang === 'cn' ? MOCK_DATASET_DETAILS_CN : MOCK_DATASET_DETAILS_EN;
+      return details.find(d => d.id === id) || null;
     }
-    await delay(300);
-    const details = lang === 'cn' ? MOCK_DATASET_DETAILS_CN : MOCK_DATASET_DETAILS_EN;
-    return details.find(d => d.id === id) || null;
+    try {
+      const detail = await httpClient.get<DatasetDetail>(`/products/${id}/detail`, { lang });
+      return detail?.id ? normalizeDatasetDetail(detail) : null;
+    } catch (error) {
+      throw describeApiError('Failed to load dataset detail', error);
+    }
   },
 
   // Research Areas
   getResearchAreas: async (lang: 'en' | 'cn'): Promise<ResearchArea[]> => {
-    if (shouldUseRealApi('research')) {
-      try {
-        return await httpClient.get<ResearchArea[]>('/research-areas', { lang });
-      } catch (error) {
-        console.warn('API call failed, using mock data:', error);
-      }
+    if (isDevMockEnabled()) {
+      const { MOCK_RESEARCH_CN, MOCK_RESEARCH_EN } = await loadPortalMocks();
+      await delay(300);
+      return lang === 'cn' ? MOCK_RESEARCH_CN : MOCK_RESEARCH_EN;
     }
-    await delay(300);
-    return lang === 'cn' ? MOCK_RESEARCH_CN : MOCK_RESEARCH_EN;
+    try {
+      const result = await httpClient.get<ResearchArea[]>('/research-areas', { lang });
+      return requireArray<ResearchArea>(result, 'Research areas API');
+    } catch (error) {
+      throw describeApiError('Failed to load research areas', error);
+    }
   },
 
   // Facilities
   getFacilities: async (lang: 'en' | 'cn'): Promise<Facility[]> => {
-    if (shouldUseRealApi('facilities')) {
-      try {
-        return await httpClient.get<Facility[]>('/facilities', { lang });
-      } catch (error) {
-        console.warn('API call failed, using mock data:', error);
-      }
+    if (isDevMockEnabled()) {
+      const { MOCK_FACILITIES_CN, MOCK_FACILITIES_EN } = await loadPortalMocks();
+      await delay(300);
+      return lang === 'cn' ? MOCK_FACILITIES_CN : MOCK_FACILITIES_EN;
     }
-    await delay(300);
-    return lang === 'cn' ? MOCK_FACILITIES_CN : MOCK_FACILITIES_EN;
+    try {
+      const result = await httpClient.get<Facility[]>('/facilities', { lang });
+      return requireArray<Facility>(result, 'Facilities API');
+    } catch (error) {
+      throw describeApiError('Failed to load facilities', error);
+    }
   },
 
   // Dataset Detail (legacy method, use getProductDetail instead)

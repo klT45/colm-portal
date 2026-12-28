@@ -107,6 +107,7 @@ export const DatasetDistribution: React.FC = () => {
   const [datasets, setDatasets] = useState<Dataset[]>([]);
   const [keywords, setKeywords] = useState<DatasetKeyword[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [keywordLoading, setKeywordLoading] = useState(true);
 
   const activeKeyword = (searchParams.get('keyword') || '').trim();
@@ -145,6 +146,7 @@ export const DatasetDistribution: React.FC = () => {
 
     const fetchDatasets = async () => {
       setLoading(true);
+      setLoadError(false);
       try {
         const data = await datasetService.getDatasets({
           keyword: activeKeyword || undefined,
@@ -160,6 +162,7 @@ export const DatasetDistribution: React.FC = () => {
         if (!cancelled) {
           console.error('Failed to fetch datasets:', error);
           setDatasets([]);
+          setLoadError(true);
         }
       } finally {
         if (!cancelled) {
@@ -300,6 +303,10 @@ export const DatasetDistribution: React.FC = () => {
                 </div>
               </div>
             ))}
+          </div>
+        ) : loadError ? (
+          <div className="rounded-none border border-rose-200 bg-rose-50 px-5 py-6 text-center text-sm text-rose-700">
+            {language === 'cn' ? '数据集加载失败，请稍后重试。' : 'Failed to load datasets. Please try again later.'}
           </div>
         ) : datasets.length === 0 ? (
           <div className="text-center py-16">

@@ -44,6 +44,7 @@ export const DatasetDownload: React.FC<DatasetDownloadProps> = ({ datasetId, lan
 
   const [dataset, setDataset] = useState<Dataset | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [showLoginHint, setShowLoginHint] = useState(false);
 
   // 筛选状态
@@ -54,11 +55,14 @@ export const DatasetDownload: React.FC<DatasetDownloadProps> = ({ datasetId, lan
     const fetchDataset = async () => {
       if (!datasetId) return;
       setLoading(true);
+      setLoadError(false);
       try {
         const data = await datasetService.getDatasetDetail(datasetId);
         setDataset(data);
       } catch (error) {
         console.error('Failed to fetch dataset:', error);
+        setDataset(null);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
@@ -200,10 +204,16 @@ export const DatasetDownload: React.FC<DatasetDownloadProps> = ({ datasetId, lan
     );
   }
 
-  if (!dataset) {
+  if (loadError || !dataset) {
     return (
       <div className="text-center py-20">
-        <p className="text-slate-600">{t('dataset.notFound')}</p>
+        {loadError ? (
+          <div className="mx-auto max-w-md rounded-none border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">
+            {language === 'cn' ? '数据加载失败，请稍后重试。' : 'Failed to load data. Please try again later.'}
+          </div>
+        ) : (
+          <p className="text-slate-600">{t('dataset.notFound')}</p>
+        )}
         <button onClick={onBack} className="mt-4 text-blue-600 hover:underline">
           {t('dataset.back')}
         </button>

@@ -60,6 +60,7 @@ export const DatasetDownloadPage: React.FC = () => {
 
   const [dataset, setDataset] = useState<Dataset | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [showLoginHint, setShowLoginHint] = useState(false);
 
   // 筛选状态 - 使用 Set<string> 存储变量名
@@ -72,11 +73,14 @@ export const DatasetDownloadPage: React.FC = () => {
     const fetchDataset = async () => {
       if (!datasetId) return;
       setLoading(true);
+      setLoadError(false);
       try {
         const data = await datasetService.getDatasetDetail(datasetId);
         setDataset(data);
       } catch (error) {
         console.error('Failed to fetch dataset:', error);
+        setDataset(null);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
@@ -326,7 +330,9 @@ export const DatasetDownloadPage: React.FC = () => {
         <div className="text-center">
           <HardDrive className="w-16 h-16 text-slate-300 mx-auto mb-4" />
           <h2 className="text-xl font-semibold text-slate-900 mb-2">
-            {language === 'cn' ? '数据集未找到' : 'Dataset not found'}
+            {loadError
+              ? (language === 'cn' ? '数据集加载失败，请稍后重试' : 'Failed to load dataset. Please try again later')
+              : (language === 'cn' ? '数据集未找到' : 'Dataset not found')}
           </h2>
           <button
             onClick={() => navigate(RoutePath.DATASETS)}
