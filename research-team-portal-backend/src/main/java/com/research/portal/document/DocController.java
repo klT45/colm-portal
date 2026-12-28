@@ -4,12 +4,14 @@ import com.research.portal.common.ApiResponse;
 import com.research.portal.common.FileDownloadUtil;
 import com.research.portal.document.dto.*;
 import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.MalformedURLException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @RestController
@@ -49,16 +51,19 @@ public class DocController {
         DocDto doc = docService.getDocById(id);
         Resource resource = fileDownloadUtil.getFileAsResource(doc.getDownloadUrl());
 
-        if (resource == null) {
+        if (resource == null || !resource.exists()) {
             return ResponseEntity.notFound().build();
         }
 
         String filename = doc.getDownloadUrl().substring(doc.getDownloadUrl().lastIndexOf('/') + 1);
         String contentType = fileDownloadUtil.getContentType(filename);
+        ContentDisposition disposition = ContentDisposition.attachment()
+                .filename(filename, StandardCharsets.UTF_8)
+                .build();
 
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(contentType))
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
                 .body(resource);
     }
 

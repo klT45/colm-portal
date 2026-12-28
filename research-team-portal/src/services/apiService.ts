@@ -146,6 +146,9 @@ export const apiService = {
   getDocs: async (): Promise<DocDto[]> =>
     requireArray<DocDto>(await httpClient.get('/docs'), 'Documents API'),
 
+  downloadDoc: async (id: number): Promise<{ blob: Blob; filename: string }> =>
+    httpClient.download(`/docs/download/${id}`),
+
   // Research Projects
   getResearchProjects: async (): Promise<ResearchProject[]> => {
     try {
