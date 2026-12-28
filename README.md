@@ -17,7 +17,43 @@
 
 主门户与地图子系统是两套独立应用：地图页面不使用主门户的浅色 UI 风格，主门户也不直接引用地图前端样式或脚本。
 
-### 1.2 运行拓扑
+### 1.2 整体架构图
+
+```mermaid
+flowchart LR
+    Browser["浏览器 / 访客"]
+
+    subgraph Portal["主门户前端（:3005）"]
+        FE["React SPA<br/>research-team-portal"]
+    end
+
+    subgraph Backend["主门户后端（:8005）"]
+        Security["Spring Security<br/>JWT 鉴权"]
+        Controller["Controller<br/>公开接口 / 管理接口"]
+        Service["领域 Service<br/>业务规则 · 事务"]
+        Repo["Spring Data JPA"]
+    end
+
+    subgraph Map["地图可视化子系统（:5000）"]
+        MapFE["MapLibre 前端<br/>原生 JS 模块"]
+        Flask["Flask API<br/>app.py"]
+    end
+
+    DB[("MySQL<br/>research_team_portal")]
+    Files[("本地文件<br/>data/ 与 storage/")]
+    NC[("NetCDF 文件<br/>data/dataset/")]
+
+    Browser --> FE
+    FE -->|"/api/* · /uploads/*"| Security
+    Security --> Controller --> Service --> Repo --> DB
+    Service --> Files
+    FE -->|"/visualization/* 代理"| Flask
+    Flask --> MapFE
+    MapFE -->|"/visualization/api/*"| Flask
+    Flask --> NC
+```
+
+### 1.3 运行拓扑
 
 ```text
 浏览器
@@ -33,7 +69,7 @@
 - 地图子系统也可以独立启动访问；地图前端通过 `APP_BASE` 自动适配 `/visualization` 前缀，并从 URL 查询参数读取 `dataset`。
 - 未配置邮件服务器时找回密码验证码写入后端日志，便于本地联调；科研原始数据与上传文件均不入 Git。
 
-### 1.3 数据与内容流
+### 1.4 数据与内容流
 
 - **公开读取**：公开页面通过 `src/services/` 调用 `/api/...` 公开 GET 接口，文档、软件、培训资料支持匿名下载。
 - **后台写入**：所有管理写操作走 `/api/admin/**`，由 JWT + `ROLE_ADMIN` 保护；普通文档/软件 Controller 只暴露只读方法。
@@ -45,6 +81,47 @@
 
 前端源码位于 [research-team-portal/src/](research-team-portal/src/)，按“页面展示、路由、服务访问、共享状态与类型”分层。
 
+### 2.1 前端分层结构图
+
+```mermaid
+flowchart TB
+    API["主门户后端 /api"]
+
+    subgraph Routes["路由与守卫层 src/routes"]
+        Router["PublicRoutes · adminRoutes<br/>RequireAuth · Layout / AdminLayout"]
+    end
+
+    subgraph Pages["页面层 src/pages"]
+        Public["公开页面<br/>Home · About · Products · Training · Learning · Publications"]
+        Admin["后台页面<br/>pages/admin"]
+    end
+
+    subgraph Services["服务层 src/services"]
+        DomainService["领域 Service 封装<br/>xxxService.ts"]
+        HTTP["httpClient.ts<br/>/api · Bearer JWT · 统一响应"]
+    end
+
+    subgraph Shared["共享层"]
+        Components["组件 src/components<br/>PageHero · AlertDialog · 表格 / 弹窗"]
+        Contexts["上下文 src/contexts<br/>Language · Auth · SecondaryNav"]
+        Types["类型与静态资源<br/>types · utils · content/static · mocks"]
+    end
+
+    API --> Router --> Public
+    Router --> Admin
+    Public --> Components
+    Admin --> Components
+    Public --> Contexts
+    Admin --> Contexts
+    Public --> Types
+    Admin --> Types
+    Public --> DomainService
+    Admin --> DomainService
+    DomainService --> HTTP --> API
+```
+
+### 2.2 请求与鉴权
+
 | 层级 | 位置 | 职责 |
 | --- | --- | --- |
 | 页面层 | `src/pages/` | 公开页面及其子组件（`about/`、`products/`、`training/`）；后台页面位于 `src/pages/admin/`，按功能拆出 `pageManagement/`、`datasetManagement/`、`docManagement/`、`trainingRegistrationManagement/` |
@@ -55,20 +132,18 @@
 | 内容与类型 | `src/content/static/`、`src/types*`、`src/mocks/` | 少量静态参考内容；共享 TypeScript 类型；仅在开发模式启用的 mock 数据 |
 | 样式 | `src/index.css`、`tailwind.config.js` | Inter 字体、全局样式与 `scroll-reveal` 等轻量动效 |
 
-### 2.1 请求与鉴权
-
 - `httpClient` 默认以 `/api` 为基址（可通过 `VITE_API_BASE_URL` 覆盖），自动附加 `Authorization: Bearer <token>`，解析后端统一响应 `{ success, message, data }`，遇到 401 使本地会话失效；`download()` 处理二进制响应并从 `Content-Disposition` 解析文件名。
 - 路由守卫 `RequireAuth` 负责登录拦截，并支持 `requireInternal` 限制内部页面；管理员访问 `/internal` 会跳转到 `/admin`。
 - Mock 模式通过 `src/services/mockMode.ts` 控制，仅在开发构建且 `VITE_USE_MOCKS=true` 时加载；生产构建不会包含 mock 模块。
 
-### 2.2 内容与国际化归属
+### 2.3 内容与国际化归属
 
 - **界面文案**：导航、按钮、表单标签、空态与系统提示放在 `translations.ts`，通过 `LanguageContext` 切换。
 - **可编辑页面内容**：首页、关于我们（概览/历史/研究方向/招聘）与计算设施页面由后台“页面管理”维护，读取 `page_contents` 的已发布内容；首页布局顺序来自 `page_layouts`。管理页面包括 `home`、`about-overview`、`about-history`、`about-research`、`about-careers`、`infrastructure`。
 - **领域内容**：团队成员、论文、科研项目、数据集、模式、文档/软件、培训课程、会议通知直接来自各自领域 API，不走 `page_contents`。
 - **双语数据**：页面内容 JSON 与部分领域字段使用 `cn`/`en` 双语结构；公开页面按当前语言读取。
 
-### 2.3 页面风格约定
+### 2.4 页面风格约定
 
 - 面板、卡片、按钮、输入框统一直角与 `1px` 细边框，以 `slate-50` 为页面底色、`white` 为面板、`slate-200` 为默认边框。
 - 主强调色使用蓝色，语义色（`emerald`、`sky`、`red`）只做状态点缀；字体统一 Inter，图标统一 `lucide-react`。
@@ -79,6 +154,19 @@
 后端源码位于 [research-team-portal-backend/src/main/java/com/research/portal/](research-team-portal-backend/src/main/java/com/research/portal/)，按业务域分包，域内保持固定层次。
 
 ### 3.1 技术与分层
+
+```mermaid
+flowchart LR
+    Request["HTTP 请求"] --> JWT["JwtAuthenticationFilter<br/>解析 Bearer JWT"]
+    JWT --> Security["SecurityConfig<br/>路由权限规则"]
+    Security --> Controller["Controller<br/>参数校验 · 权限入口"]
+    Controller --> Service["Service<br/>业务规则 · @Transactional"]
+    Service --> Repo["Repository<br/>Spring Data JPA"]
+    Repo --> DB[("MySQL")]
+    Service --> DTO["Entity ↔ DTO"]
+    Service --> Download["FileDownloadUtil<br/>本地 / 上传文件"]
+    Controller -.-> Common["ApiResponse<br/>ApiExceptionHandler"]
+```
 
 | 层次 | 位置 | 职责 |
 | --- | --- | --- |
@@ -155,6 +243,17 @@
 地图子系统位于 [ditu/](ditu/)，采用 Python 后端 + 原生 JS 前端，独立配色与交互体系，主要用于探索全球/区域 NetCDF 数据。
 
 ### 4.1 后端模块分层
+
+```mermaid
+flowchart LR
+    MapFE["地图前端<br/>map-core · layers · chart · timeline"] -->|"/api/*"| App["app.py<br/>Flask 路由 · 静态托管"]
+    App --> Paths["file_paths.py<br/>DATA_ROOT · 路径安全 · 数据集解析"]
+    App --> NetCDF["netcdf_service.py<br/>读取 · 元数据 · 缓存 · 序列"]
+    App --> Render["render_service.py<br/>色带 · 插值 · 差值 · 瓦片 PNG"]
+    Render --> NetCDF
+    NetCDF --> Data[("NetCDF 文件<br/>data/dataset/")]
+    App --> Static["ditu/frontend<br/>index.html · styles.css · lib/ · js/"]
+```
 
 | 文件 | 职责 |
 | --- | --- |
