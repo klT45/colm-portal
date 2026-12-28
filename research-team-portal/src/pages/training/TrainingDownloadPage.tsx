@@ -42,22 +42,8 @@ export const TrainingDownloadPage: React.FC = () => {
     }
   };
 
-  const handleView = async (item: TrainingMaterial) => {
-    const tab = window.open('', '_blank');
-    setBusyKey(`view-${item.id}`);
-    setError('');
-    try {
-      const { blob } = await trainingService.fetchPublicMaterialFile(`${item.downloadUrl}?inline=true`);
-      const url = URL.createObjectURL(blob);
-      if (tab) tab.location.href = url;
-      else window.open(url, '_blank');
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-    } catch (err) {
-      if (tab) tab.close();
-      setError(err instanceof Error ? err.message : (lang === 'cn' ? '资料预览失败' : 'Preview failed'));
-    } finally {
-      setBusyKey(null);
-    }
+  const handleView = (item: TrainingMaterial) => {
+    window.open(trainingService.publicMaterialUrl(item.downloadUrl, true), '_blank', 'noopener,noreferrer');
   };
   const lang = language === 'en' ? 'en' : 'cn';
 
@@ -146,13 +132,12 @@ export const TrainingDownloadPage: React.FC = () => {
                 <div className="divide-y divide-slate-100">
                   {items.map((item) => {
                     const downloadKey = `dl-${item.id}`;
-                    const viewKey = `view-${item.id}`;
                     return (
                       <div key={item.id} className="flex items-center justify-between gap-4 px-5 py-4">
                         <div className="min-w-0">
                           <button
                             type="button"
-                            onClick={() => void handleView(item)}
+                            onClick={() => handleView(item)}
                             className="flex max-w-full items-center gap-2 text-left text-sm font-semibold text-slate-900 hover:text-blue-600"
                             title={item.name}
                           >
@@ -164,11 +149,10 @@ export const TrainingDownloadPage: React.FC = () => {
                         <div className="flex shrink-0 items-center gap-3">
                           <button
                             type="button"
-                            disabled={busyKey !== null}
-                            onClick={() => void handleView(item)}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700 disabled:text-slate-400"
+                            onClick={() => handleView(item)}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700"
                           >
-                            {busyKey === viewKey ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <ExternalLink className="h-3.5 w-3.5" />}
+                            <ExternalLink className="h-3.5 w-3.5" />
                             {lang === 'cn' ? '查看' : 'View'}
                           </button>
                           <button
