@@ -5,15 +5,7 @@
 export const isDevMockEnabled = (): boolean =>
   import.meta.env.DEV && import.meta.env.VITE_USE_MOCKS === 'true';
 
-type PortalMocksModule = typeof import('../mocks/portal');
 type DatasetMocksModule = typeof import('../mocks/datasets');
-
-export const loadPortalMocks = async (): Promise<PortalMocksModule> => {
-  if (import.meta.env.DEV) {
-    return import('../mocks/portal');
-  }
-  throw new Error('Mock data is only available in development builds.');
-};
 
 export const loadDatasetMocks = async (): Promise<DatasetMocksModule> => {
   if (import.meta.env.DEV) {

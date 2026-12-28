@@ -24,15 +24,6 @@ export interface NavItem {
   path: RoutePath;
 }
 
-export interface NewsItem {
-  id: string;
-  title: string;
-  date: string;
-  summary: string;
-  category: 'Research' | 'Event' | 'Product';
-  imageUrl?: string;
-}
-
 export interface TeamMember {
   id: string;
   name: string;
@@ -40,65 +31,6 @@ export interface TeamMember {
   bio: string;
   avatarUrl: string;
   profileUrl?: string;
-}
-
-export interface DatasetMetadata {
-  startYear: number;
-  endYear: number;
-  minLat: number;
-  maxLat: number;
-  minLon: number;
-  maxLon: number;
-  regions: string[];
-}
-
-export interface DatasetDetail {
-  id: string;
-  name: string;
-  description: string;
-  version: string;
-  accessLevel: 'Public' | 'Restricted';
-  imageUrl: string;
-  introImageUrl?: string;
-  meta: DatasetMetadata;
-  // 详情页扩展字段
-  longDescription: string;
-  features: string[];
-  variables: string[];
-  resolution: string;
-  format: string;
-  updateFrequency: string;
-  citation: string;
-  downloadUrl?: string;
-  previewDownloadUrl?: string;
-  previewImageUrl?: string;
-  visualizationUrl?: string;
-  documentationUrl?: string;
-}
-
-export interface ProductItem {
-  id: string;
-  name: string;
-  type: 'Dataset' | 'Model' | 'System';
-  description: string;
-  version: string;
-  accessLevel: 'Public' | 'Restricted';
-  previewImageUrl?: string;
-  datasetMeta?: DatasetMetadata;
-}
-
-export interface ResearchArea {
-  id: string;
-  title: string;
-  description: string;
-  iconName: string;
-}
-
-export interface Facility {
-  id: string;
-  name: string;
-  specs: string;
-  accessInfo: string;
 }
 
 export interface ResearchProject {

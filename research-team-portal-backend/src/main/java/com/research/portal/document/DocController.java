@@ -66,20 +66,4 @@ public class DocController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
                 .body(resource);
     }
-
-    @PostMapping
-    public ApiResponse<DocDto> createDoc(@RequestBody CreateDocRequest request) {
-        return ApiResponse.ok(docService.createDoc(request));
-    }
-
-    @PutMapping("/{id}")
-    public ApiResponse<DocDto> updateDoc(@PathVariable Integer id, @RequestBody UpdateDocRequest request) {
-        return ApiResponse.ok(docService.updateDoc(id, request));
-    }
-
-    @DeleteMapping("/{id}")
-    public ApiResponse<Void> deleteDoc(@PathVariable Integer id) {
-        docService.deleteDoc(id);
-        return ApiResponse.ok(null);
-    }
 }
