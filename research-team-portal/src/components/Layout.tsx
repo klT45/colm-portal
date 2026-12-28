@@ -97,7 +97,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-[60] border-b border-slate-800 bg-slate-950/95 text-slate-100 backdrop-blur">
+      <header translate="no" className="notranslate sticky top-0 z-[60] border-b border-slate-800 bg-slate-950/95 text-slate-100 backdrop-blur">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-[72px] items-center justify-between gap-4 lg:hidden">
             <button
