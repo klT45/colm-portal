@@ -7,7 +7,7 @@
 - 主门户前端：`research-team-portal/`（React 19 + TypeScript + Vite + Tailwind CSS）。
 - 主门户后端：`research-team-portal-backend/`（Spring Boot 3 + Spring Data JPA + Spring Security）。
 - 地图/数据可视化子系统：`ditu/`（Python 后端 + 独立前端，自带深色配色与样式体系）。不要把主门户的浅色风格套到 `ditu/`，改主门户时也不要顺手改 `ditu/`。
-- 数据库脚本：`database/`（建库、种子、归档与迁移）和后端 `src/main/resources/db/migration/`。
+- 数据库脚本：`database/`（建库、种子、归档与迁移），变更由人工手动执行 SQL。
 - 根目录的 `.nc`、`.zip`、`.pdf`、`.pptx`、日志、`.tmp/`、`storage/`、`target/`、`dist/` 均为数据或本地产物，禁止提交进 git，也不要写代码依赖它们入库。
 - 默认只改与任务直接相关的目录；不顺手重构无关模块、批量格式化无关文件。
 
@@ -62,7 +62,7 @@
 - **统一响应与异常**：接口返回 `common/ApiResponse.java`（文件下载流等二进制响应除外，用 `ResponseEntity`）；业务异常抛出并交给 `common/ApiExceptionHandler.java` 统一处理，不在每个 Controller 手写重复的 `try/catch` 拼错误 JSON。
 - **模块间解耦**：不允许跨业务域反向依赖实体（例如 `mail` 不能依赖 `training` 的 entity，已整改过一次）。跨模块协作用对方 Service、ID 或 DTO 传递，不跨模块直接注入别的域的 `repo`，避免循环依赖。
 - **通用与横切能力**：通用工具/响应/异常放 `common/`，安全配置与过滤器放 `security/` 与 `config/`，多语言/翻译相关归 `i18n/`、`translation/`；不塞进某个业务域里让别的域反向依赖。
-- **数据库变更**：`application.yml` 配置 `ddl-auto: none`，JPA 不会自动改表。凡改表结构必须同步提供 SQL 脚本（放 `src/main/resources/db/migration/` 或 `database/migrations/`，沿用目录内命名风格）并同步更新 `entity/`。严禁把密码、密钥或本地连接配置写进会提交的文件（`application-local.yml` 已被 gitignore，本地覆盖用它）。
+- **数据库变更**：`application.yml` 配置 `ddl-auto: none`，JPA 不会自动改表。凡改表结构同步提供 SQL 脚本（放 `database/migrations/`，沿用目录内命名风格），由人工在目标数据库手动执行，并同步更新 `entity/`；不使用 Flyway 等自动迁移工具。严禁把密码、密钥或本地连接配置写进会提交的文件（`application-local.yml` 已被 gitignore，本地覆盖用它）。
 
 ## 6. 验证要求（改完必须实测，不能只说“代码看起来对”）
 
