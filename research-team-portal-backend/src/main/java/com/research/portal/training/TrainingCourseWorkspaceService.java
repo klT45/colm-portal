@@ -182,6 +182,26 @@ public class TrainingCourseWorkspaceService {
         return materialDownload(material);
     }
 
+    public List<TrainingMaterialDto> listPublicMaterials() {
+        List<TrainingMaterialEntity> materials = materialRepository.findAllByOrderByUploadTimeDescIdDesc();
+        Map<Long, String> courseNames = courseRepository.namesById(materials.stream()
+                .map(TrainingMaterialEntity::getCourseId).collect(Collectors.toSet()));
+        return materials.stream().map(material -> {
+            TrainingMaterialDto dto = toMaterialDto(material, null);
+            dto.setCourseName(courseNames.get(material.getCourseId()));
+            dto.setPath(null);
+            dto.setDownloadUrl("/training/materials/" + material.getId() + "/download");
+            dto.setFileSize(materialSize(material));
+            return dto;
+        }).toList();
+    }
+
+    public TrainingFileDownload downloadPublicMaterial(Long materialId) throws MalformedURLException {
+        TrainingMaterialEntity material = materialRepository.findById(materialId)
+                .orElseThrow(() -> new IllegalArgumentException("Training material not found: " + materialId));
+        return materialDownload(material);
+    }
+
     private TrainingRegistrationEntity requireApprovedRegistration(Long courseId, Long userId) {
         if (userId == null) {
             throw new IllegalArgumentException("Login required.");
@@ -229,7 +249,21 @@ public class TrainingCourseWorkspaceService {
         String contentType = StringUtils.hasText(material.getContentType())
                 ? material.getContentType()
                 : fileDownloadUtil.getContentType(filename);
-        return new TrainingFileDownload(resource, filename, contentType, material.getFileSize() == null ? 0 : material.getFileSize());
+        return new TrainingFileDownload(resource, filename, contentType, materialSize(material));
+    }
+
+    private long materialSize(TrainingMaterialEntity material) {
+        if (material.getFileSize() != null && material.getFileSize() > 0) {
+            return material.getFileSize();
+        }
+        try {
+            Resource resource = privateFileStorage.isPrivatePath(material.getFilePath())
+                    ? privateFileStorage.getResource(material.getFilePath())
+                    : fileDownloadUtil.getFileAsResource(material.getFilePath());
+            return resource != null && resource.exists() ? resource.contentLength() : 0L;
+        } catch (IOException ex) {
+            return 0L;
+        }
     }
 
     private TrainingAssignmentSubmissionDto toSubmissionDto(TrainingAssignmentSubmissionEntity entity, String courseName) {

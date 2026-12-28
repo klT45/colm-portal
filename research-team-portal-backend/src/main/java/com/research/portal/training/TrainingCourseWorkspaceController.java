@@ -80,12 +80,16 @@ public class TrainingCourseWorkspaceController {
     }
 
     static ResponseEntity<Resource> download(TrainingFileDownload file) {
+        return download(file, false);
+    }
+
+    static ResponseEntity<Resource> download(TrainingFileDownload file, boolean inline) {
         if (file.resource() == null || !file.resource().exists()) {
             return ResponseEntity.notFound().build();
         }
-        ContentDisposition disposition = ContentDisposition.attachment()
-                .filename(file.filename(), StandardCharsets.UTF_8)
-                .build();
+        ContentDisposition disposition = inline
+                ? ContentDisposition.inline().filename(file.filename(), StandardCharsets.UTF_8).build()
+                : ContentDisposition.attachment().filename(file.filename(), StandardCharsets.UTF_8).build();
         ResponseEntity.BodyBuilder builder = ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(file.contentType()))
                 .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString());

@@ -1,47 +1,50 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Archive,
-  ArrowDownToLine,
-  BookOpen,
-  Database,
-  Download,
-  FileText,
-  FolderOpen,
-  Monitor,
-} from 'lucide-react';
+import { BookOpen, Download, ExternalLink, FileText, FolderOpen, LoaderCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useSecondaryNav } from '../../contexts/SecondaryNavContext';
-import { pageContentService } from '../../services/pageContentService';
+import { trainingService, type TrainingMaterial } from '../../services/trainingService';
 import { RoutePath } from '../../types';
-import {
-  getLocalizedObject,
-  safeParseTrainingContent,
-  TrainingDownloadCategory,
-  TrainingPageContentV1,
-} from '../admin/pageManagement/config';
 
-const categoryIcons: Record<string, React.ElementType> = {
-  'file-text': FileText,
-  monitor: Monitor,
-  database: Database,
-  'book-open': BookOpen,
-  archive: Archive,
-};
-
-const categoryTones: Record<string, string> = {
-  blue: 'border-sky-200 bg-sky-50 text-sky-700',
-  emerald: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-  purple: 'border-violet-200 bg-violet-50 text-violet-700',
-};
+function formatFileSize(size?: number | null, format?: string | null): string {
+  const label = format || 'FILE';
+  if (!size || size <= 0) return label;
+  if (size < 1024 * 1024) return `${label} · ${(size / 1024).toFixed(1)} KB`;
+  return `${label} · ${(size / (1024 * 1024)).toFixed(2)} MB`;
+}
 
 export const TrainingDownloadPage: React.FC = () => {
   const { language } = useLanguage();
   const navigate = useNavigate();
   const { activeKey, setItems, setActiveKey } = useSecondaryNav();
-  const [content, setContent] = useState<TrainingPageContentV1 | null>(null);
+  const [materials, setMaterials] = useState<TrainingMaterial[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+
+  const handleDownload = async (item: TrainingMaterial) => {
+    setBusyKey(`dl-${item.id}`);
+    setError('');
+    try {
+      const { blob, filename } = await trainingService.fetchPublicMaterialFile(item.downloadUrl);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = item.name || filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : (lang === 'cn' ? '资料下载失败' : 'Download failed'));
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleView = (item: TrainingMaterial) => {
+    window.open(trainingService.publicMaterialUrl(item.downloadUrl, true), '_blank', 'noopener,noreferrer');
+  };
   const lang = language === 'en' ? 'en' : 'cn';
 
   useEffect(() => {
@@ -62,13 +65,13 @@ export const TrainingDownloadPage: React.FC = () => {
     let cancelled = false;
     setIsLoading(true);
     setError('');
-    pageContentService.getPublishedContent('training')
-      .then((raw) => {
-        if (!cancelled) setContent(safeParseTrainingContent(raw));
+    trainingService.listPublicMaterials()
+      .then((result) => {
+        if (!cancelled) setMaterials(result || []);
       })
-      .catch((err: any) => {
+      .catch((err: Error) => {
         if (!cancelled) {
-          setContent(null);
+          setMaterials([]);
           setError(String(err?.message || (lang === 'cn' ? '资料内容加载失败。' : 'Failed to load materials.')));
         }
       })
@@ -80,8 +83,16 @@ export const TrainingDownloadPage: React.FC = () => {
     };
   }, [lang]);
 
-  const section = useMemo(() => getLocalizedObject(content?.download, lang), [content, lang]);
-  const categories = section.categories || [];
+  const groups = useMemo(() => {
+    const map = new Map<string, TrainingMaterial[]>();
+    for (const item of materials) {
+      const key = item.courseName || (lang === 'cn' ? '公开资料' : 'Public Materials');
+      const list = map.get(key) || [];
+      list.push(item);
+      map.set(key, list);
+    }
+    return Array.from(map.entries());
+  }, [materials, lang]);
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -91,7 +102,7 @@ export const TrainingDownloadPage: React.FC = () => {
             <FolderOpen className="h-4 w-4" />
             {lang === 'cn' ? '培训班资料' : 'Training Resources'}
           </div>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             {lang === 'cn' ? '资料下载' : 'Download Materials'}
           </h1>
           <p className="mt-3 text-base leading-7 text-slate-600">
@@ -99,38 +110,74 @@ export const TrainingDownloadPage: React.FC = () => {
           </p>
         </header>
 
-        {error ? <div className="mt-8 rounded-none border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">{error}</div> : null}
+        {error ? <div className="mt-8 rounded-none border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-600">{error}</div> : null}
         {isLoading ? <div className="mt-10 text-sm text-slate-500">{lang === 'cn' ? '正在加载资料...' : 'Loading materials...'}</div> : null}
-        {!isLoading && !error && categories.length === 0 ? (
+        {!isLoading && !error && groups.length === 0 ? (
           <div className="mt-10 rounded-none border border-slate-200 bg-white px-6 py-12 text-center text-sm text-slate-500">{lang === 'cn' ? '暂无公开资料。' : 'No public materials are available.'}</div>
         ) : null}
 
-        {!isLoading && categories.length > 0 ? (
+        {!isLoading && groups.length > 0 ? (
           <div className="mt-10 grid gap-6 lg:grid-cols-3">
-            {categories.map((category: TrainingDownloadCategory, index) => {
-              const Icon = categoryIcons[category.iconKey || ''] || FileText;
-              const tone = categoryTones[category.color || 'blue'] || categoryTones.blue;
-              return (
-                <section key={category.id || `${category.title}-${index}`} className="overflow-hidden rounded-none border border-slate-200 bg-white shadow-sm">
-                  <div className="flex items-start gap-4 border-b border-slate-100 p-5">
-                    <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-none border ${tone}`}><Icon className="h-5 w-5" /></div>
-                    <div><h2 className="text-lg font-bold text-slate-950">{category.title}</h2><p className="mt-1 text-sm text-slate-500">{category.items?.length || 0} {lang === 'cn' ? '项资料' : 'items'}</p></div>
+            {groups.map(([courseName, items]) => (
+              <section key={courseName} className="rounded-none border border-slate-200 bg-white">
+                <div className="flex items-start gap-4 border-b border-slate-200 p-5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-blue-100 bg-blue-50 text-blue-600">
+                    <FolderOpen className="h-5 w-5" />
                   </div>
-                  <div className="divide-y divide-slate-100">
-                    {(category.items || []).map((item, itemIndex) => (
-                      <div key={`${item.name}-${itemIndex}`} className="flex items-center justify-between gap-4 px-5 py-4">
-                        <div className="min-w-0"><div className="truncate text-sm font-semibold text-slate-800">{item.name}</div><div className="mt-1 text-xs text-slate-500">{item.format || 'FILE'}{item.size ? ` · ${item.size}` : ''}</div></div>
-                        <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-400" title={lang === 'cn' ? '资料下载链接由管理员配置' : 'Download links are configured by administrators'}><Download className="h-4 w-4" /><span className="sr-only"><ArrowDownToLine />{lang === 'cn' ? '下载' : 'Download'}</span></span>
+                  <div className="min-w-0">
+                    <h2 className="text-lg font-bold text-slate-900">{courseName}</h2>
+                    <p className="mt-1 text-sm text-slate-500">{items.length} {lang === 'cn' ? '项资料' : 'items'}</p>
+                  </div>
+                </div>
+                <div className="divide-y divide-slate-100">
+                  {items.map((item) => {
+                    const downloadKey = `dl-${item.id}`;
+                    return (
+                      <div key={item.id} className="flex items-center justify-between gap-4 px-5 py-4">
+                        <div className="min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => handleView(item)}
+                            className="flex max-w-full items-center gap-2 text-left text-sm font-semibold text-slate-900 hover:text-blue-600"
+                            title={item.name}
+                          >
+                            <FileText className="h-4 w-4 shrink-0 text-slate-500" />
+                            <span className="truncate">{item.name}</span>
+                          </button>
+                          <div className="mt-1 pl-6 text-xs text-slate-500">{formatFileSize(item.fileSize, item.format)}</div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => handleView(item)}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            {lang === 'cn' ? '查看' : 'View'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busyKey !== null}
+                            onClick={() => void handleDownload(item)}
+                            className="inline-flex items-center gap-1.5 rounded-none bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:bg-slate-400"
+                          >
+                            {busyKey === downloadKey ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+                            {lang === 'cn' ? '下载' : 'Download'}
+                          </button>
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                </section>
-              );
-            })}
+                    );
+                                    })}
+                </div>
+              </section>
+            ))}
           </div>
         ) : null}
 
-        {section.note?.description ? <aside className="mt-8 flex gap-3 rounded-none border border-sky-100 bg-sky-50/70 px-5 py-4 text-sm leading-6 text-slate-600"><BookOpen className="mt-1 h-4 w-4 shrink-0 text-sky-700" /><div><strong className="font-semibold text-slate-800">{section.note.title}</strong><p>{section.note.description}</p></div></aside> : null}
+        <aside className="mt-8 flex gap-3 rounded-none border border-sky-200 bg-sky-50 px-5 py-4 text-sm leading-6 text-slate-600">
+          <BookOpen className="mt-1 h-4 w-4 shrink-0 text-sky-700" />
+          <p>{lang === 'cn' ? '以上资料均来自课程已上传的真实文件，无需登录即可查看或下载。' : 'All materials above are uploaded course files and can be viewed or downloaded without signing in.'}</p>
+        </aside>
       </div>
     </div>
   );
