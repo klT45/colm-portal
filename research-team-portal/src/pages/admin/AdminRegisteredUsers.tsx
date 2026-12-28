@@ -10,6 +10,8 @@ import {
   Download,
   Globe,
   IdCard,
+  Power,
+  Trash2,
   Shield,
   Building2,
   Users,
@@ -56,6 +58,7 @@ export const AdminRegisteredUsers: React.FC = () => {
   const [users, setUsers] = useState<RegisteredUser[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const [keyword, setKeyword] = useState('');
   const [countryFilter, setCountryFilter] = useState('');
   const [identityFilter, setIdentityFilter] = useState('');
@@ -72,8 +75,8 @@ export const AdminRegisteredUsers: React.FC = () => {
     try {
       const data = await adminUserService.listRegisteredUsers();
       setUsers(data);
-    } catch (e: any) {
-      setError(String(e?.message || 'Failed to load registered users'));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load registered users');
     } finally {
       setLoading(false);
     }
@@ -110,6 +113,7 @@ export const AdminRegisteredUsers: React.FC = () => {
       inactive: '禁用',
       actions: '操作',
       viewDetail: '查看详情',
+      enable: '启用', disable: '禁用', remove: '删除',
       detailTitle: '注册资料详情',
       notProvided: '未填写',
       loading: '加载中...',
@@ -148,6 +152,7 @@ export const AdminRegisteredUsers: React.FC = () => {
       inactive: 'Inactive',
       actions: 'Actions',
       viewDetail: 'View detail',
+      enable: 'Enable', disable: 'Disable', remove: 'Delete',
       detailTitle: 'Registration Profile',
       notProvided: 'Not provided',
       loading: 'Loading...',
@@ -167,6 +172,26 @@ export const AdminRegisteredUsers: React.FC = () => {
       return b.id - a.id;
     });
   }, [users]);
+
+  const changeAccount = async (user: RegisteredUser, action: 'enable' | 'disable' | 'remove') => {
+    if (!window.confirm(language === 'cn' ? `确认${t[action]}账号“${user.username}”？` : `${t[action]} account “${user.username}”?`)) return;
+    setBusy(true);
+    setError('');
+    try {
+      if (action === 'remove') {
+        await adminUserService.deleteRegisteredUser(user.id);
+        setUsers(prev => prev.filter(item => item.id !== user.id));
+      } else {
+        const enabled = action === 'enable';
+        await adminUserService.setRegisteredEnabled(user.id, enabled);
+        setUsers(prev => prev.map(item => item.id === user.id ? { ...item, status: enabled ? 1 : 0 } : item));
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : language === 'cn' ? '操作失败' : 'Action failed');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const stats = useMemo(() => {
     const countrySet = new Set<string>();
@@ -497,13 +522,23 @@ export const AdminRegisteredUsers: React.FC = () => {
                       {user.researchDirection || <span className="text-slate-400">{t.notProvided}</span>}
                     </td>
                     <td className="px-4 py-3 text-sm text-slate-500">{formatDate(user.createdAt)}</td>
-                    <td className="px-4 py-3">
+                    <td className="whitespace-nowrap px-4 py-3">
                       <button
+                        disabled={busy}
                         onClick={() => setDetailUser(user)}
                         className="rounded-none p-1 text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-600"
                         title={t.viewDetail}
                       >
                         <IdCard size={16} />
+                      </button>
+                      <button disabled={busy} className="rounded-none p-2 text-blue-600 hover:bg-blue-50 disabled:opacity-50"
+                        title={user.status === 1 ? t.disable : t.enable}
+                        onClick={() => changeAccount(user, user.status === 1 ? 'disable' : 'enable')}>
+                        <Power size={16} />
+                      </button>
+                      <button disabled={busy} className="rounded-none p-2 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                        title={t.remove} onClick={() => changeAccount(user, 'remove')}>
+                        <Trash2 size={16} />
                       </button>
                     </td>
                   </tr>

@@ -168,8 +168,6 @@ export const translations = {
     'learn.title': 'Learning & Access',
     'learn.desc': 'Resources to help you understand our models and methodologies.',
     'learn.docs': 'Documentation',
-    'learn.videos': 'Seminars & Webinars',
-    'learn.events': 'Upcoming Seminars',
     'learn.docs.empty': 'No documents available',
     'learn.docs.failed': 'Failed to load documents',
 
@@ -536,8 +534,6 @@ export const translations = {
     'learn.title': '访问学习',
     'learn.desc': '帮助您了解我们模型和方法的资源。',
     'learn.docs': '文档资料',
-    'learn.videos': '研讨会与网络讲座',
-    'learn.events': '近期讲座',
     'learn.docs.empty': '暂无文档资料',
     'learn.docs.failed': '文档加载失败',
 

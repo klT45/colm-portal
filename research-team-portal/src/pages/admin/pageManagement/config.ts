@@ -1,3 +1,4 @@
+import type { ManualItem } from '../../../types/documents';
 import { RoutePath } from '../../../types';
 import {
   AboutCareersPageContentV1,
@@ -154,7 +155,7 @@ export type InfrastructureSoftwareSection = {
 
 export type InfrastructureUserManualSection = {
   title?: string;
-  items?: string[];
+  items?: ManualItem[];
 };
 
 export type InfrastructurePageContentV1 = {
