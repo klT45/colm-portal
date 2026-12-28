@@ -16,27 +16,27 @@ import java.util.List;
 @RequestMapping("/api/software")
 public class SoftwareController {
 
-    private final SoftwareService softwareService;
+    private final DocService docService;
     private final FileDownloadUtil fileDownloadUtil;
 
-    public SoftwareController(SoftwareService softwareService, FileDownloadUtil fileDownloadUtil) {
-        this.softwareService = softwareService;
+    public SoftwareController(DocService docService, FileDownloadUtil fileDownloadUtil) {
+        this.docService = docService;
         this.fileDownloadUtil = fileDownloadUtil;
     }
 
     @GetMapping
     public ApiResponse<List<SoftwareDto>> getAllSoftware() {
-        return ApiResponse.ok(softwareService.getAllSoftware());
+        return ApiResponse.ok(docService.getAllSoftware());
     }
 
     @GetMapping("/{id}")
     public ApiResponse<SoftwareDto> getSoftwareById(@PathVariable Integer id) {
-        return ApiResponse.ok(softwareService.getSoftwareById(id));
+        return ApiResponse.ok(docService.getSoftwareById(id));
     }
 
     @GetMapping("/download/{id}")
     public ResponseEntity<Resource> downloadSoftware(@PathVariable Integer id) throws MalformedURLException {
-        SoftwareDto software = softwareService.getSoftwareById(id);
+        SoftwareDto software = docService.getSoftwareById(id);
         Resource resource = fileDownloadUtil.getFileAsResource(software.getDownloadUrl());
 
         if (resource == null) {
@@ -50,21 +50,5 @@ public class SoftwareController {
                 .contentType(MediaType.parseMediaType(contentType))
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
                 .body(resource);
-    }
-
-    @PostMapping
-    public ApiResponse<SoftwareDto> createSoftware(@RequestBody CreateSoftwareRequest request) {
-        return ApiResponse.ok(softwareService.createSoftware(request));
-    }
-
-    @PutMapping("/{id}")
-    public ApiResponse<SoftwareDto> updateSoftware(@PathVariable Integer id, @RequestBody UpdateSoftwareRequest request) {
-        return ApiResponse.ok(softwareService.updateSoftware(id, request));
-    }
-
-    @DeleteMapping("/{id}")
-    public ApiResponse<Void> deleteSoftware(@PathVariable Integer id) {
-        softwareService.deleteSoftware(id);
-        return ApiResponse.ok(null);
     }
 }

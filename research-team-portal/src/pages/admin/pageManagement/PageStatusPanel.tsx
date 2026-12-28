@@ -10,14 +10,9 @@ import {
   HomeSlideContent,
   LanguageKey,
   ManagedPageKey,
-  TrainingPageContentV1,
   getLocalizedArray,
   pageMeta,
 } from './config';
-
-const getTrainingDownloadItemsCount = (
-  categories: NonNullable<TrainingPageContentV1['download']>[LanguageKey]['categories'] = []
-) => categories.reduce((count, category) => count + (category?.items?.length || 0), 0);
 
 export const PageStatusPanel: React.FC<{
   activeLang: LanguageKey;
@@ -34,8 +29,6 @@ export const PageStatusPanel: React.FC<{
   aboutCareersDraftContent: AboutCareersPageContentV1;
   aboutCareersPublished: boolean;
   infrastructurePublished: boolean;
-  trainingDraftContent: TrainingPageContentV1 | null;
-  trainingPublished: boolean;
   onRestore: () => void;
 }> = ({
   activeLang,
@@ -52,15 +45,11 @@ export const PageStatusPanel: React.FC<{
   aboutCareersDraftContent,
   aboutCareersPublished,
   infrastructurePublished,
-  trainingDraftContent,
-  trainingPublished,
   onRestore,
 }) => {
   const heroSlides = getLocalizedArray<HomeSlideContent>(homeDraftContent.heroSlides, activeLang);
   const highlightCards = getLocalizedArray<HomeHighlightContent>(homeDraftContent.highlightCards, activeLang);
   const quickStats = getLocalizedArray<HomeQuickStatContent>(homeDraftContent.quickStats, activeLang);
-  const trainingCourses = trainingDraftContent?.intro?.[activeLang]?.courses || [];
-  const trainingCategories = trainingDraftContent?.download?.[activeLang]?.categories || [];
 
   const overviewParagraphs = aboutOverviewDraftContent.intro?.[activeLang]?.paragraphs?.length || 0;
   const historyItems = aboutHistoryDraftContent.timeline?.[activeLang]?.length || 0;
@@ -74,8 +63,7 @@ export const PageStatusPanel: React.FC<{
     (selectedPage === 'about-overview' && aboutOverviewPublished) ||
     (selectedPage === 'about-history' && aboutHistoryPublished) ||
     (selectedPage === 'about-careers' && aboutCareersPublished) ||
-    (selectedPage === 'infrastructure' && infrastructurePublished) ||
-    (selectedPage === 'training' && trainingPublished);
+    (selectedPage === 'infrastructure' && infrastructurePublished);
 
   return (
     <aside className="rounded-none border border-slate-200 bg-white p-6 shadow-sm">
@@ -108,17 +96,6 @@ export const PageStatusPanel: React.FC<{
             <StatusCard
               label={activeLang === 'cn' ? '聚合卡片' : 'Highlight Cards'}
               value={String(highlightCards.length)}
-            />
-          </>
-        ) : selectedPage === 'training' ? (
-          <>
-            <StatusCard
-              label={activeLang === 'cn' ? '课程数量' : 'Courses'}
-              value={String(trainingCourses.length)}
-            />
-            <StatusCard
-              label={activeLang === 'cn' ? '下载分类 / 文件' : 'Download Categories / Files'}
-              value={`${trainingCategories.length} / ${getTrainingDownloadItemsCount(trainingCategories)}`}
             />
           </>
         ) : selectedPage === 'about-overview' ? (

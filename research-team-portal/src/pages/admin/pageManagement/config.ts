@@ -19,8 +19,7 @@ export type ManagedPageKey =
   | 'about-history'
   | 'about-research'
   | 'about-careers'
-  | 'infrastructure'
-  | 'training';
+  | 'infrastructure';
 export type HomeSectionKey = 'hero' | 'stats' | 'news';
 
 export const PAGE_SCHEMA_VERSION = 1 as const;
@@ -166,58 +165,6 @@ export type InfrastructurePageContentV1 = {
   userManuals?: LocalizedValue<InfrastructureUserManualSection>;
 };
 
-export type TrainingIntroCourse = {
-  id?: string;
-  title?: string;
-  description?: string;
-  duration?: string;
-  level?: string;
-  iconKey?: string;
-  color?: string;
-};
-
-export type TrainingFeatureCard = {
-  title?: string;
-  description?: string;
-  iconKey?: string;
-  color?: string;
-};
-
-export type TrainingIntroSection = {
-  courses?: TrainingIntroCourse[];
-  featureCards?: TrainingFeatureCard[];
-};
-
-export type TrainingDownloadItem = {
-  name?: string;
-  size?: string;
-  format?: string;
-};
-
-export type TrainingDownloadCategory = {
-  id?: string;
-  title?: string;
-  iconKey?: string;
-  color?: string;
-  items?: TrainingDownloadItem[];
-};
-
-export type TrainingDownloadNote = {
-  title?: string;
-  description?: string;
-};
-
-export type TrainingDownloadSection = {
-  categories?: TrainingDownloadCategory[];
-  note?: TrainingDownloadNote;
-};
-
-export type TrainingPageContentV1 = {
-  version: typeof PAGE_SCHEMA_VERSION;
-  intro?: LocalizedValue<TrainingIntroSection>;
-  download?: LocalizedValue<TrainingDownloadSection>;
-};
-
 export type { AboutCareersPageContentV1 };
 export type { AboutHistoryPageContentV1, AboutOverviewPageContentV1 };
 
@@ -322,24 +269,6 @@ export const defaultInfrastructureContent: InfrastructurePageContentV1 = {
     en: {
       title: '',
       items: [],
-    },
-  },
-};
-
-export const defaultTrainingContent: TrainingPageContentV1 = {
-  version: PAGE_SCHEMA_VERSION,
-  intro: {
-    cn: { courses: [], featureCards: [] },
-    en: { courses: [], featureCards: [] },
-  },
-  download: {
-    cn: {
-      categories: [],
-      note: { title: '', description: '' },
-    },
-    en: {
-      categories: [],
-      note: { title: '', description: '' },
     },
   },
 };
@@ -465,14 +394,6 @@ export const pageMeta: Record<
     supportsLayout: false,
     jsonOnly: true,
   },
-  training: {
-    labelCn: '培训班',
-    labelEn: 'Training',
-    descCn: '培训页面内容',
-    descEn: 'Training page content',
-    supportsLayout: false,
-    jsonOnly: true,
-  },
 };
 
 export const previewSectionMap: Record<HomeSectionKey, { cn: string; en: string }> = {
@@ -534,21 +455,6 @@ export const safeParseInfrastructureContent = (
     return {
       ...defaultInfrastructureContent,
       ...(parsed as InfrastructurePageContentV1),
-      version: PAGE_SCHEMA_VERSION,
-    };
-  } catch {
-    return null;
-  }
-};
-
-export const safeParseTrainingContent = (raw: string | null | undefined): TrainingPageContentV1 | null => {
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return null;
-    return {
-      ...defaultTrainingContent,
-      ...(parsed as TrainingPageContentV1),
       version: PAGE_SCHEMA_VERSION,
     };
   } catch {

@@ -14,7 +14,6 @@ import {
   defaultHomeLayout,
   defaultInfrastructureContent,
   defaultResearchContent,
-  defaultTrainingContent,
   getLocalizedArray,
   getLocalizedObject,
   HomeHeroContent,
@@ -36,9 +35,7 @@ import {
   safeParseInfrastructureContent,
   safeParseLayoutSchema,
   safeParseResearchContent,
-  safeParseTrainingContent,
   serializePageContent,
-  TrainingPageContentV1,
 } from './pageManagement/config';
 import { AboutCareersPageEditor } from './pageManagement/AboutCareersPageEditor';
 import { AboutHistoryPageEditor } from './pageManagement/AboutHistoryPageEditor';
@@ -48,7 +45,6 @@ import { HomePreviewModal } from './pageManagement/HomePreviewModal';
 import { InfrastructurePageEditor } from './pageManagement/InfrastructurePageEditor';
 import { PageStatusPanel } from './pageManagement/PageStatusPanel';
 import { ResearchPageEditor } from './pageManagement/ResearchPageEditor';
-import { TrainingPageEditor } from './pageManagement/TrainingPageEditor';
 import {
   adminHeaderActionsClass,
   adminPageShellClass,
@@ -97,8 +93,6 @@ export const AdminPageManagement: React.FC = () => {
   const [infrastructurePublishedContent, setInfrastructurePublishedContent] =
     useState<InfrastructurePageContentV1 | null>(null);
 
-  const [trainingDraftContent, setTrainingDraftContent] = useState<TrainingPageContentV1>(defaultTrainingContent);
-  const [trainingPublishedContent, setTrainingPublishedContent] = useState<TrainingPageContentV1 | null>(null);
 
   useEffect(() => {
     setEditingLanguage(activeLanguage);
@@ -199,17 +193,6 @@ export const AdminPageManagement: React.FC = () => {
           setInfrastructurePublishedContent(safeParseInfrastructureContent(contentResponse?.publishedContentJson));
           return;
         }
-
-        setTrainingDraftContent(
-          safeParseTrainingContent(contentResponse?.draftContentJson) ||
-            safeParseTrainingContent(contentResponse?.publishedContentJson) ||
-            defaultTrainingContent
-        );
-        setTrainingPublishedContent(
-          contentResponse?.publishedContentJson
-            ? safeParseTrainingContent(contentResponse.publishedContentJson)
-            : null
-        );
       } catch (err: any) {
         setError(String(err?.message || (editingLanguage === 'cn' ? '加载页面管理数据失败。' : 'Failed to load page management data.')));
       } finally {
@@ -241,8 +224,6 @@ export const AdminPageManagement: React.FC = () => {
         await pageContentService.saveDraft('about-careers', serializePageContent(aboutCareersDraftContent));
       } else if (selectedPage === 'infrastructure') {
         await pageContentService.saveDraft('infrastructure', serializePageContent(infrastructureDraftContent));
-      } else {
-        await pageContentService.saveDraft('training', serializePageContent(trainingDraftContent));
       }
 
       setMessage(editingLanguage === 'cn' ? '草稿已保存。' : 'Draft saved.');
@@ -300,10 +281,6 @@ export const AdminPageManagement: React.FC = () => {
         setInfrastructurePublishedContent(
           safeParseInfrastructureContent(result?.publishedContentJson) || infrastructureDraftContent
         );
-      } else {
-        await pageContentService.saveDraft('training', serializePageContent(trainingDraftContent));
-        const result = await pageContentService.publish('training');
-        setTrainingPublishedContent(safeParseTrainingContent(result?.publishedContentJson) || trainingDraftContent);
       }
 
       setMessage(editingLanguage === 'cn' ? '内容已发布。' : 'Content published.');
@@ -333,9 +310,6 @@ export const AdminPageManagement: React.FC = () => {
     } else if (selectedPage === 'infrastructure') {
       if (!infrastructurePublishedContent) return;
       setInfrastructureDraftContent(infrastructurePublishedContent);
-    } else {
-      if (!trainingPublishedContent) return;
-      setTrainingDraftContent(trainingPublishedContent);
     }
 
     setMessage(editingLanguage === 'cn' ? '已恢复到已发布版本。' : 'Draft restored from published version.');
@@ -355,8 +329,8 @@ export const AdminPageManagement: React.FC = () => {
         ? '首页使用结构化编辑器，布局与业务内容分开管理。'
         : 'Homepage uses a structured editor with layout and business content managed separately.'
       : editingLanguage === 'cn'
-        ? '研究、关于我们、设施和培训页面使用结构化表单编辑，并统一写入 page_contents。'
-        : 'Research, about, infrastructure, and training pages use structured forms and persist to page_contents.';
+        ? '研究、关于我们、设施页面使用结构化表单编辑，并统一写入 page_contents。'
+        : 'Research, about, and infrastructure pages use structured forms and persist to page_contents.';
 
   return (
     <div className={adminPageShellClass}>
@@ -372,8 +346,8 @@ export const AdminPageManagement: React.FC = () => {
               </h1>
               <p className="mt-1 text-sm text-slate-500">
                 {editingLanguage === 'cn'
-                  ? '统一管理首页、关于我们、研究方向、计算设施与培训页面内容。'
-                  : 'Manage homepage, about, research, infrastructure, and training content in one place.'}
+                  ? '统一管理首页、关于我们、研究方向、计算设施页面内容。'
+                  : 'Manage homepage, about, research, and infrastructure content in one place.'}
               </p>
             </div>
           </div>
@@ -510,17 +484,11 @@ export const AdminPageManagement: React.FC = () => {
               value={aboutCareersDraftContent}
               onChange={setAboutCareersDraftContent}
             />
-          ) : selectedPage === 'infrastructure' ? (
+          ) : (
             <InfrastructurePageEditor
               activeLang={editingLanguage}
               value={infrastructureDraftContent}
               onChange={setInfrastructureDraftContent}
-            />
-          ) : (
-            <TrainingPageEditor
-              activeLang={editingLanguage}
-              value={trainingDraftContent}
-              onChange={setTrainingDraftContent}
             />
           )}
         </section>
@@ -540,8 +508,6 @@ export const AdminPageManagement: React.FC = () => {
           aboutCareersDraftContent={aboutCareersDraftContent}
           aboutCareersPublished={Boolean(aboutCareersPublishedContent)}
           infrastructurePublished={Boolean(infrastructurePublishedContent)}
-          trainingDraftContent={trainingDraftContent}
-          trainingPublished={Boolean(trainingPublishedContent)}
           onRestore={restorePublished}
         />
       </div>

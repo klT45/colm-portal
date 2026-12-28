@@ -268,11 +268,6 @@ export const AdminLayout: React.FC = () => {
               <span>{language === 'cn' ? '中文' : 'EN'}</span>
             </button>
 
-            <button className="relative rounded-none p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700">
-              <Bell size={18} />
-              <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500" />
-            </button>
-
             <div className="hidden font-mono text-sm text-slate-500 lg:block">
               {currentTime.toLocaleTimeString(language === 'cn' ? 'zh-CN' : 'en-US', {
                 hour12: false,
