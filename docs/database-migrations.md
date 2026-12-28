@@ -1,4 +1,4 @@
-# Flyway 数据库迁移目录（classpath:db/migration）
+# Flyway 数据库迁移说明（classpath:db/migration）
 
 ## 配置与行为
 配置位于 `src/main/resources/application.yml` 的 `spring.flyway`：
@@ -21,7 +21,8 @@
 
 ## 严格禁止
 - **禁止修改、重命名或删除任何已经被执行（或已合并进 main）的 `V*` 脚本**：Flyway 会校验 checksum，不一致会导致应用启动失败。修正请新增下一个 `V<n+1>__*.sql`。
-- 本目录下的 `2026-07-27_phone_optional.sql` 是历史手工脚本（不符合 `V*__*.sql` 命名，Flyway 会自动忽略），仅保留作历史参考，请勿改名或手动在生产重复执行。
+- 迁移目录 `db/migration/` 内只放符合 `V*__*.sql` 命名的正式迁移脚本，不放 README 或历史手工 SQL（避免触发 Flyway 命名检查警告）。
+- 历史手工脚本 `database/archive/2026-07-27_phone_optional.sql` 已归档出迁移目录，仅保留作历史参考，请勿手动在生产重复执行。
 - 根目录 `database/` 下的 schema/migrations/seeds 保留为历史 SQL 归档；新增表结构变更一律在 `src/main/resources/db/migration/` 添加 `V2__*.sql` 及以上版本。
 
 ## 本地测试
