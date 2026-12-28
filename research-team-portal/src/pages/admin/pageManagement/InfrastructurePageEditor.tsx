@@ -1,4 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Trash2 } from 'lucide-react';
+import { apiService } from '../../../services/apiService';
+import type { DocDto, ManualItem } from '../../../types/documents';
 import {
   InfrastructurePageContentV1,
   LanguageKey,
@@ -18,6 +21,14 @@ export const InfrastructurePageEditor: React.FC<{
   const hardware = getLocalizedObject<HardwareSection>(value.hardware, activeLang);
   const software = getLocalizedObject<SoftwareSection>(value.software, activeLang);
   const userManuals = getLocalizedObject<UserManualSection>(value.userManuals, activeLang);
+
+  const manuals = userManuals?.items ?? [];
+  const [docs, setDocs] = useState<DocDto[]>([]);
+  const [docsFailed, setDocsFailed] = useState(false);
+
+  useEffect(() => {
+    apiService.getDocs().then(setDocs).catch(() => setDocsFailed(true));
+  }, []);
 
   const updateHardware = (nextHardware: HardwareSection) => {
     onChange({
@@ -47,6 +58,10 @@ export const InfrastructurePageEditor: React.FC<{
         [activeLang]: nextUserManuals,
       },
     });
+  };
+
+  const changeManual = (index: number, next: ManualItem) => {
+    updateUserManuals({ ...userManuals, items: manuals.map((item, i) => i === index ? next : item) });
   };
 
   return (
@@ -208,8 +223,11 @@ export const InfrastructurePageEditor: React.FC<{
 
       <div className="rounded-none border border-slate-200 bg-slate-50 p-4">
         <h3 className="mb-3 text-base font-semibold text-slate-900">
-          {activeLang === 'cn' ? '系统软件' : 'Software'}
+          {activeLang === 'cn' ? '计算环境软件' : 'Computing environment'}
         </h3>
+        <p className="mb-3 text-sm text-slate-500">
+          {activeLang === 'cn' ? '这里只介绍计算设施上的软件。产品页的软件下载请在文档管理中维护。' : 'Describe installed software here. Manage product downloads in Document Management.'}
+        </p>
         <div className="grid gap-4">
           <input
             value={software?.title || ''}
@@ -283,12 +301,36 @@ export const InfrastructurePageEditor: React.FC<{
             placeholder={activeLang === 'cn' ? '模块标题' : 'Section title'}
             className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
           />
-          <TextListEditor
-            title={activeLang === 'cn' ? '手册列表' : 'Manuals'}
-            items={userManuals?.items || []}
-            onChange={(items) => updateUserManuals({ ...userManuals, items })}
-            addLabel={activeLang === 'cn' ? '新增手册' : 'Add Manual'}
-          />
+          {docsFailed && <p role="alert" className="text-sm text-red-600">{activeLang === 'cn' ? '文档列表加载失败' : 'Failed to load documents'}</p>}
+          {manuals.map((item, index) => {
+            const title = typeof item === 'string' ? item : item.title;
+            const docId = typeof item === 'string' ? undefined : item.docId;
+            return (
+              <div key={index} className="grid min-w-0 gap-2 sm:grid-cols-[1fr_1fr_auto]">
+                <input aria-label={activeLang === 'cn' ? '手册名称' : 'Manual title'} value={title}
+                  className="min-w-0 rounded-none border border-slate-300 px-3 py-2 text-sm"
+                  onChange={e => changeManual(index, docId ? { title: e.target.value, docId } : e.target.value)} />
+                <select aria-label={activeLang === 'cn' ? '关联文档' : 'Linked document'} value={docId ?? ''}
+                  className="min-w-0 rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
+                  onChange={e => {
+                    const doc = docs.find(d => d.id === Number(e.target.value));
+                    changeManual(index, doc ? { title: title.trim() || doc.docName, docId: doc.id } : title);
+                  }}>
+                  <option value="">{activeLang === 'cn' ? '仅文字' : 'Text only'}</option>
+                  {docId && !docs.some(doc => doc.id === docId) && <option value={docId}>{activeLang === 'cn' ? '文档不可用' : 'Unavailable'} #{docId}</option>}
+                  {docs.map(doc => <option key={doc.id} value={doc.id}>{doc.docName} (#{doc.id})</option>)}
+                </select>
+                <button type="button" title={activeLang === 'cn' ? '删除手册' : 'Remove manual'} className="p-2 text-red-600 hover:bg-red-50"
+                  onClick={() => updateUserManuals({ ...userManuals, items: manuals.filter((_, i) => i !== index) })}>
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            );
+          })}
+          <button type="button" className="justify-self-start rounded-none border border-slate-300 bg-white px-3 py-2 text-sm text-blue-600 hover:bg-blue-50"
+            onClick={() => updateUserManuals({ ...userManuals, items: [...manuals, ''] })}>
+            {activeLang === 'cn' ? '新增手册' : 'Add Manual'}
+          </button>
         </div>
       </div>
     </div>

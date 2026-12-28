@@ -46,6 +46,18 @@ public class AdminUserController {
         return ApiResponse.ok(adminUserService.listRegisteredUsers());
     }
 
+    @PutMapping("/registered/{id}/enabled")
+    public ApiResponse<Void> setRegisteredEnabled(@PathVariable Long id, @RequestParam boolean enabled) {
+        adminUserService.setRegisteredEnabled(id, enabled);
+        return ApiResponse.ok(null);
+    }
+
+    @DeleteMapping("/registered/{id}")
+    public ApiResponse<Void> deleteRegisteredUser(@PathVariable Long id) {
+        adminUserService.deleteRegisteredUser(id);
+        return ApiResponse.ok(null);
+    }
+
     @GetMapping("/internal/{id}")
     public ApiResponse<InternalUserDto> getInternalUser(@PathVariable Long id) {
         return ApiResponse.ok(adminUserService.getInternalUser(id));

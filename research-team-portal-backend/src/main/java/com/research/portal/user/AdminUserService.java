@@ -224,14 +224,14 @@ public class AdminUserService {
     @Transactional(readOnly = true)
     public List<InternalUserDto> listInternalUsers() {
         return userRepository.findAllByDeletedId(UserEntity.NOT_DELETED).stream()
+                .filter(this::isInternal)
                 .map(this::toInternalUserDto)
                 .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public InternalUserDto getInternalUser(Long id) {
-        UserEntity user = userRepository.findByIdAndDeletedId(id, UserEntity.NOT_DELETED)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        UserEntity user = requireInternal(id);
         return toInternalUserDto(user);
     }
 
@@ -239,15 +239,14 @@ public class AdminUserService {
     @Transactional(readOnly = true)
     public List<RegisteredUserDto> listRegisteredUsers() {
         return userRepository.findAllByDeletedId(UserEntity.NOT_DELETED).stream()
-                .filter(user -> user.getRoles().stream().anyMatch(role -> "user".equals(role.getCode())))
+                .filter(this::isRegistered)
                 .map(this::toRegisteredUserDto)
                 .collect(Collectors.toList());
     }
 
     @Transactional
     public InternalUserDto updateInternalUser(Long id, UpdateInternalUserRequest request) {
-        UserEntity user = userRepository.findByIdAndDeletedId(id, UserEntity.NOT_DELETED)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        UserEntity user = requireInternal(id);
 
         if (request.getUsername() != null && !request.getUsername().isBlank()) {
             String newUsername = request.getUsername().trim();
@@ -306,18 +305,50 @@ public class AdminUserService {
 
     @Transactional
     public void deleteInternalUser(Long id) {
-        UserEntity user = userRepository.findByIdAndDeletedId(id, UserEntity.NOT_DELETED)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        softDelete(requireInternal(id));
+    }
+
+    @Transactional
+    public void setRegisteredEnabled(Long id, boolean enabled) {
+        UserEntity user = requireRegistered(id);
+        user.setStatus(enabled ? 1 : 0);
+    }
+
+    @Transactional
+    public void deleteRegisteredUser(Long id) {
+        softDelete(requireRegistered(id));
+    }
+
+    private boolean isInternal(UserEntity user) {
+        return user.getRoles().stream().anyMatch(role -> "internal".equals(role.getCode()) || "admin".equals(role.getCode()));
+    }
+
+    private boolean isRegistered(UserEntity user) {
+        return !isInternal(user) && user.getRoles().stream().anyMatch(role -> "user".equals(role.getCode()));
+    }
+
+    private UserEntity requireInternal(Long id) {
+        return userRepository.findByIdAndDeletedId(id, UserEntity.NOT_DELETED)
+                .filter(this::isInternal)
+                .orElseThrow(() -> new IllegalArgumentException("Internal user not found"));
+    }
+
+    private UserEntity requireRegistered(Long id) {
+        return userRepository.findByIdAndDeletedId(id, UserEntity.NOT_DELETED)
+                .filter(this::isRegistered)
+                .orElseThrow(() -> new IllegalArgumentException("Registered user not found"));
+    }
+
+    private void softDelete(UserEntity user) {
         user.setDeletedId(user.getId());
         user.setStatus(0);
         userRepository.save(user);
-        temporaryPasswordStore.remove(id);
+        temporaryPasswordStore.remove(user.getId());
     }
 
     @Transactional(readOnly = true)
     public String getUserPassword(Long id) {
-        UserEntity user = userRepository.findByIdAndDeletedId(id, UserEntity.NOT_DELETED)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        requireInternal(id);
 
         String storedPassword = temporaryPasswordStore.get(id);
         if (storedPassword != null) {

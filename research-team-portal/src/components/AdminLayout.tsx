@@ -246,7 +246,7 @@ export const AdminLayout: React.FC = () => {
         </div>
       )}
 
-      <div className="ml-0 flex min-h-screen flex-1 flex-col lg:ml-64">
+      <div className="ml-0 flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 lg:px-6">
           <div className="flex items-center">
             <button onClick={() => setIsMobileMenuOpen(true)} className="-ml-2 mr-2 p-2 text-slate-600 hover:text-slate-900 lg:hidden">

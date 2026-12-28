@@ -1,3 +1,5 @@
+export type ManualItem = string | { title: string; docId: number };
+
 export interface DocTypeDto {
   id: number;
   typeName: string;

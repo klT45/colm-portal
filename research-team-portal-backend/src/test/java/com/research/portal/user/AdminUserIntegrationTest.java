@@ -17,8 +17,11 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -206,5 +209,61 @@ class AdminUserIntegrationTest {
         mockMvc.perform(get("/api/admin/users/internal"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[0].phone").value((Object) null));
+    }
+
+    private Long account(String name, String... roles) {
+        UserEntity account = new UserEntity();
+        account.setUsername(name);
+        account.setRealName(name);
+        account.setEmail(name + "@example.org");
+        account.setStatus(1);
+        account.setPasswordHash("unused");
+        account.setRoles(Set.of(java.util.Arrays.stream(roles)
+                .map(role -> roleRepository.findByCode(role).orElseThrow()).toArray(RoleEntity[]::new)));
+        return userRepository.saveAndFlush(account).getId();
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void listsAreDisjointAndMutationsRespectAccountType() throws Exception {
+        Long member = account("member", "user");
+        Long staff = account("staff", "internal");
+        Long admin = account("manager", "admin", "user");
+        mockMvc.perform(get("/api/admin/users/internal")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(2));
+        mockMvc.perform(get("/api/admin/users/registered")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].username").value("member"));
+        mockMvc.perform(delete("/api/admin/users/internal/{id}", member)).andExpect(status().isBadRequest());
+        mockMvc.perform(delete("/api/admin/users/registered/{id}", admin)).andExpect(status().isBadRequest());
+        mockMvc.perform(put("/api/admin/users/registered/{id}/enabled", staff).param("enabled", "false"))
+                .andExpect(status().isBadRequest());
+        assertThat(userRepository.findById(staff).orElseThrow().getStatus()).isEqualTo(1);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void registeredUserCanBeDisabledReactivatedAndSoftDeleted() throws Exception {
+        Long id = account("member", "user");
+        String path = "/api/admin/users/registered/" + id;
+        for (boolean enabled : new boolean[]{false, true}) {
+            mockMvc.perform(put(path + "/enabled").param("enabled", Boolean.toString(enabled)))
+                    .andExpect(status().isOk());
+            assertThat(userRepository.findById(id).orElseThrow().getStatus()).isEqualTo(enabled ? 1 : 0);
+        }
+        mockMvc.perform(delete(path)).andExpect(status().isOk());
+        UserEntity deleted = userRepository.findById(id).orElseThrow();
+        assertThat(deleted.getDeletedId()).isEqualTo(id);
+        assertThat(deleted.getStatus()).isZero();
+        mockMvc.perform(put(path + "/enabled").param("enabled", "true")).andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/admin/users/registered")).andExpect(jsonPath("$.data").isEmpty());
+    }
+
+    @Test
+    @WithMockUser(roles = "INTERNAL")
+    void nonAdminCannotManageRegisteredAccounts() throws Exception {
+        mockMvc.perform(put("/api/admin/users/registered/1/enabled").param("enabled", "false"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete("/api/admin/users/registered/1")).andExpect(status().isForbidden());
     }
 }

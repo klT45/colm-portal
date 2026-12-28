@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { adminUserService, InternalUser } from '../../services/adminUserService';
+import { adminUserService, type InternalUser, type RegisteredUser } from '../../services/adminUserService';
 import {
   Users,
   FileText,
@@ -19,24 +19,15 @@ interface StatCardProps {
   icon: React.ReactNode;
   label: string;
   value: string | number;
-  trend?: string;
-  trendUp?: boolean;
   color: string;
 }
 
-const StatCard: React.FC<StatCardProps> = ({ icon, label, value, trend, trendUp, color }) => (
+const StatCard: React.FC<StatCardProps> = ({ icon, label, value, color }) => (
   <div className="bg-white rounded-none border border-slate-200 p-5 hover:shadow-md transition-shadow">
     <div className="flex items-start justify-between">
       <div className={`w-10 h-10 rounded-none flex items-center justify-center ${color}`}>
         {icon}
       </div>
-      {trend && (
-        <span className={`text-xs font-medium px-2 py-1 rounded-none ${
-          trendUp ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
-        }`}>
-          {trend}
-        </span>
-      )}
     </div>
     <div className="mt-4">
       <p className="text-2xl font-bold text-slate-900">{value}</p>
@@ -77,16 +68,21 @@ export const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { language } = useLanguage();
-  const [users, setUsers] = useState<InternalUser[]>([]);
+  const [users, setUsers] = useState<(InternalUser | RegisteredUser)[]>([]);
+  const [internalCount, setInternalCount] = useState(0);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const userList = await adminUserService.listInternalUsers();
-        setUsers(userList);
-      } catch (error) {
-        console.error('Failed to fetch users:', error);
+        const [internal, registered] = await Promise.all([
+          adminUserService.listInternalUsers(), adminUserService.listRegisteredUsers(),
+        ]);
+        setInternalCount(internal.length);
+        setUsers([...internal, ...registered].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? '')));
+      } catch {
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -94,10 +90,9 @@ export const AdminDashboard: React.FC = () => {
     fetchData();
   }, []);
 
-  const totalUsers = users.length;
-  const activeUsers = users.filter(u => u.status === 1).length;
-  const internalUsers = users.filter(u => u.roles?.includes('internal')).length;
-  const adminUsers = users.filter(u => u.roles?.includes('admin')).length;
+  const unavailable = loading || failed;
+  const totalUsers = unavailable ? '—' : users.length;
+  const activeUsers = unavailable ? '—' : users.filter(u => u.status === 1).length;
   const recentUsers = users.slice(0, 5);
 
   return (
@@ -126,7 +121,7 @@ export const AdminDashboard: React.FC = () => {
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-none p-4 text-center min-w-[100px]">
               <p className="text-2xl font-bold text-emerald-300">{activeUsers}</p>
-              <p className="text-xs text-slate-300">{language === 'cn' ? '活跃' : 'Active'}</p>
+              <p className="text-xs text-slate-300">{language === 'cn' ? '已启用' : 'Enabled'}</p>
             </div>
           </div>
         </div>
@@ -138,30 +133,24 @@ export const AdminDashboard: React.FC = () => {
           icon={<Users className="w-5 h-5 text-blue-600" />}
           label={language === 'cn' ? '总用户数' : 'Total Users'}
           value={totalUsers}
-          trend="+12%"
-          trendUp={true}
           color="bg-blue-100"
         />
         <StatCard
           icon={<CheckCircle className="w-5 h-5 text-emerald-600" />}
-          label={language === 'cn' ? '活跃用户' : 'Active Users'}
+          label={language === 'cn' ? '已启用用户' : 'Enabled Users'}
           value={activeUsers}
-          trend="+5%"
-          trendUp={true}
           color="bg-emerald-100"
         />
         <StatCard
           icon={<Users className="w-5 h-5 text-violet-600" />}
-          label={language === 'cn' ? '内部人员' : 'Internal Staff'}
-          value={internalUsers}
-          trend="+8%"
-          trendUp={true}
+          label={language === 'cn' ? '内部账号（含管理员）' : 'Internal incl. admins'}
+          value={unavailable ? '—' : internalCount}
           color="bg-violet-100"
         />
         <StatCard
           icon={<Users className="w-5 h-5 text-amber-600" />}
-          label={language === 'cn' ? '管理员' : 'Admins'}
-          value={adminUsers}
+          label={language === 'cn' ? '注册用户' : 'Registered Users'}
+          value={unavailable ? '—' : users.length - internalCount}
           color="bg-amber-100"
         />
       </div>
@@ -205,7 +194,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* Recent Users */}
       <div className="bg-white rounded-none border border-slate-200">
-        <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div className="p-5 border-b border-slate-100 flex flex-wrap gap-3 items-center justify-between">
           <h3 className="font-semibold text-slate-900 flex items-center gap-2">
             <Clock className="w-4 h-4 text-slate-400" />
             {language === 'cn' ? '最近添加的用户' : 'Recently Added Users'}
@@ -214,7 +203,10 @@ export const AdminDashboard: React.FC = () => {
             onClick={() => navigate('/admin/users')}
             className="text-sm text-blue-600 hover:text-blue-700 font-medium"
           >
-            {language === 'cn' ? '查看全部' : 'View All'}
+            {language === 'cn' ? '内部账号' : 'Internal users'}
+          </button>
+          <button onClick={() => navigate('/admin/registered-users')} className="text-sm font-medium text-blue-600 hover:text-blue-700">
+            {language === 'cn' ? '注册用户' : 'Registered users'}
           </button>
         </div>
         <div className="divide-y divide-slate-100">
@@ -222,6 +214,8 @@ export const AdminDashboard: React.FC = () => {
             <div className="p-8 text-center text-slate-500">
               {language === 'cn' ? '加载中...' : 'Loading...'}
             </div>
+          ) : failed ? (
+            <p role="alert" className="bg-red-50 p-4 text-red-600">{language === 'cn' ? '用户统计加载失败' : 'Failed to load user statistics'}</p>
           ) : recentUsers.length > 0 ? (
             recentUsers.map((user) => (
               <div key={user.id} className="p-4 flex items-center justify-between hover:bg-slate-50 transition-colors">
@@ -241,7 +235,7 @@ export const AdminDashboard: React.FC = () => {
                       : 'bg-slate-100 text-slate-600'
                   }`}>
                     {user.status === 1
-                      ? (language === 'cn' ? '活跃' : 'Active')
+                      ? (language === 'cn' ? '已启用' : 'Enabled')
                       : (language === 'cn' ? '未激活' : 'Inactive')
                     }
                   </span>

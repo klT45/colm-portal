@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FileText, Video, Calendar, Download, Folder, LoaderCircle, MapPin, Pin, UserRound } from 'lucide-react';
+import { FileText, Calendar, Download, Folder, LoaderCircle, MapPin, Pin, UserRound } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { apiService } from '../services/apiService';
 import { MeetingNotice, meetingNoticeService } from '../services/meetingNoticeService';
@@ -191,28 +191,6 @@ export const Learning: React.FC = () => {
                         </div>
                     </section>
 
-                    <section>
-                        <div className="mb-5 rounded-none border border-slate-200 bg-slate-50 px-5 py-5">
-                            <h3 className="flex items-center text-xl font-bold text-slate-900">
-                                <Video className="mr-2 text-blue-600" /> {t('learn.videos')}
-                            </h3>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {[1, 2].map((i) => (
-                                <div key={i} className="aspect-video bg-slate-200 rounded-none relative group cursor-pointer overflow-hidden">
-                                     <img src={`/images/webinar-${i}.jpg`} alt="Webinar thumbnail" className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity" />
-                                     <div className="absolute inset-0 flex items-center justify-center">
-                                        <div className="w-12 h-12 bg-white/90 rounded-none flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                                            <div className="w-0 h-0 border-t-[8px] border-t-transparent border-l-[14px] border-l-blue-600 border-b-[8px] border-b-transparent ml-1"></div>
-                                        </div>
-                                     </div>
-                                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
-                                        <p className="text-white font-medium text-sm">Introduction to Convective Parameterization</p>
-                                     </div>
-                                </div>
-                            ))}
-                        </div>
-                    </section>
                 </div>
 
                 {/* Meeting Notices Column */}
@@ -259,32 +237,6 @@ export const Learning: React.FC = () => {
                     </div>
                 </aside>
 
-                {/* Events Column */}
-                <aside className="hidden" aria-hidden="true">
-                    <div className="mb-5 rounded-none border border-slate-200 bg-slate-50 px-5 py-5">
-                        <h3 className="flex items-center text-xl font-bold text-slate-900">
-                            <Calendar className="mr-2 text-blue-600" /> {t('learn.events')}
-                        </h3>
-                    </div>
-                    <div className="overflow-hidden rounded-none border border-slate-200 bg-white shadow-sm divide-y divide-slate-100">
-                        {[
-                            { date: "Oct 25", title: "Quarterly Review", time: "14:00 GMT" },
-                            { date: "Nov 02", title: "Guest Lecture: Dr. Smith", time: "10:00 GMT" },
-                            { date: "Nov 15", title: "Open Data Workshop", time: "09:00 GMT" },
-                        ].map((event, idx) => (
-                            <div key={idx} className="p-4 flex items-start space-x-4 hover:bg-slate-50 transition-colors">
-                                <div className="bg-blue-50 text-blue-700 rounded-none px-3 py-2 text-center min-w-[60px]">
-                                    <div className="text-xs font-bold uppercase">{event.date.split(' ')[0]}</div>
-                                    <div className="text-lg font-bold">{event.date.split(' ')[1]}</div>
-                                </div>
-                                <div>
-                                    <h4 className="font-semibold text-slate-900 text-sm">{event.title}</h4>
-                                    <p className="text-xs text-slate-500 mt-1">{event.time} • Room 304</p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </aside>
             </div>
             </div>
         </div>

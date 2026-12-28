@@ -30,6 +30,11 @@ export const AdminDocManagement: React.FC = () => {
             {labels.software}
           </button>
         </div>
+        {activeTab === 'software' && (
+          <p className="mt-3 text-sm text-slate-500">
+            {language === 'cn' ? '这里维护产品页的软件下载。计算环境介绍请在页面管理的计算设施中编辑。' : 'These downloads appear on Products. Edit computing environments under Page Management → Infrastructure.'}
+          </p>
+        )}
       </div>
 
       {activeTab === 'docs' ? (

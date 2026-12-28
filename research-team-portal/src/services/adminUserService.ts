@@ -127,6 +127,12 @@ export const adminUserService = {
     return httpClient.get<RegisteredUser[]>('/admin/users/registered');
   },
 
+  setRegisteredEnabled: (id: number, enabled: boolean): Promise<void> =>
+    httpClient.put(`/admin/users/registered/${id}/enabled?enabled=${enabled}`),
+
+  deleteRegisteredUser: (id: number): Promise<void> =>
+    httpClient.delete(`/admin/users/registered/${id}`),
+
   getInternalUser: async (id: number): Promise<InternalUser> => {
     return httpClient.get<InternalUser>(`/admin/users/internal/${id}`);
   },
