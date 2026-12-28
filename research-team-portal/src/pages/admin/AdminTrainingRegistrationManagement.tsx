@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { DateTimePicker } from '../../components/DateTimePicker';
 import { AlertDialog } from '../../components/ui/AlertDialog';
+import { SearchInput } from '../../components/admin/SearchInput';
+import { TableState } from '../../components/admin/TableState';
 import {
   AdminTrainingRegistration,
   adminTrainingService,
@@ -22,7 +24,6 @@ import {
   Plus,
   RefreshCw,
   Save,
-  Search,
   ShieldCheck,
   Trash2,
   UploadCloud,
@@ -988,10 +989,13 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
                   ))}
                 </select>
               </div>
-              <label className="relative block lg:w-96">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder={text.search} className="w-full rounded-none border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
-              </label>
+              <SearchInput
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                placeholder={text.search}
+                wrapperClassName="relative block lg:w-96"
+                inputClassName="w-full rounded-none border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
             </div>
 
             <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-emerald-50/60 px-4 py-3">
@@ -1022,7 +1026,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-sm">
                   {isLoading ? (
-                    <tr><td colSpan={4} className="px-4 py-12 text-center text-slate-500">{language === 'cn' ? '加载中...' : 'Loading...'}</td></tr>
+                    <TableState colSpan={4} className="px-4 py-12 text-center text-slate-500">{language === 'cn' ? '加载中...' : 'Loading...'}</TableState>
                   ) : filteredRegistrations.length ? filteredRegistrations.map((item) => {
                     const status = getReviewDisplayStatus(item.reviewStatus);
                     return (
@@ -1050,7 +1054,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
                       </tr>
                     );
                   }) : (
-                    <tr><td colSpan={4} className="px-4 py-12 text-center text-slate-500">{text.noRegistration}</td></tr>
+                    <TableState colSpan={4} className="px-4 py-12 text-center text-slate-500">{text.noRegistration}</TableState>
                   )}
                 </tbody>
               </table>
@@ -1116,10 +1120,13 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
               <option value="all">{text.allCourses}</option>
               {courses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}
             </select>
-            <label className="relative block lg:w-96">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input value={submissionKeyword} onChange={(e) => setSubmissionKeyword(e.target.value)} placeholder={language === 'cn' ? '搜索作业、学生、邮箱或文件名' : 'Search assignments, students, email, or filename'} className="w-full rounded-none border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
-            </label>
+            <SearchInput
+              value={submissionKeyword}
+              onChange={(e) => setSubmissionKeyword(e.target.value)}
+              placeholder={language === 'cn' ? '搜索作业、学生、邮箱或文件名' : 'Search assignments, students, email, or filename'}
+              wrapperClassName="relative block lg:w-96"
+              inputClassName="w-full rounded-none border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
           </div>
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-100 text-sm">
@@ -1143,7 +1150,7 @@ export const AdminTrainingRegistrationManagement: React.FC = () => {
                     <td className="whitespace-nowrap px-4 py-3 text-slate-600">{formatDateTime(submission.submittedAt, locale)}</td>
                     <td className="px-4 py-3"><div className="flex justify-end gap-2"><button type="button" onClick={() => handleDownloadSubmission(submission)} className={adminIconButtonClass}><Download className="h-4 w-4" /></button><button type="button" onClick={() => handleDeleteSubmission(submission)} className={adminIconDangerButtonClass}><Trash2 className="h-4 w-4" /></button></div></td>
                   </tr>
-                )) : <tr><td colSpan={6} className="px-4 py-12 text-center text-slate-500">{language === 'cn' ? '暂无作业提交记录' : 'No assignment submissions yet'}</td></tr>}
+                )) : <TableState colSpan={6} className="px-4 py-12 text-center text-slate-500">{language === 'cn' ? '暂无作业提交记录' : 'No assignment submissions yet'}</TableState>}
               </tbody>
             </table>
           </div>

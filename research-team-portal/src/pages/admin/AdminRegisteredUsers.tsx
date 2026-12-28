@@ -1,13 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { RegisteredUser, adminUserService } from '../../services/adminUserService';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { ModalShell } from '../../components/admin/ModalShell';
+import { SearchInput } from '../../components/admin/SearchInput';
+import { TableState } from '../../components/admin/TableState';
 import countries from 'i18n-iso-countries';
 import zhLocale from 'i18n-iso-countries/langs/zh.json';
 import {
   Download,
   Globe,
   IdCard,
-  Search,
   Shield,
   Building2,
   Users,
@@ -380,15 +382,11 @@ export const AdminRegisteredUsers: React.FC = () => {
       <div className="overflow-hidden rounded-none border border-slate-200 bg-white">
         <div className="flex flex-col gap-3 border-b border-slate-200 p-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-3">
-            <label className="relative block w-full sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-                placeholder={t.searchPlaceholder}
-                className="w-full rounded-none border border-slate-300 py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </label>
+            <SearchInput
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              placeholder={t.searchPlaceholder}
+            />
             <select
               value={countryFilter}
               onChange={(e) => setCountryFilter(e.target.value)}
@@ -448,11 +446,11 @@ export const AdminRegisteredUsers: React.FC = () => {
         </div>
 
         {loading && users.length === 0 ? (
-          <div className="p-8 text-center text-slate-500">{t.loading}</div>
+          <TableState>{t.loading}</TableState>
         ) : users.length === 0 ? (
-          <div className="p-8 text-center text-slate-500">{t.noData}</div>
+          <TableState>{t.noData}</TableState>
         ) : filteredUsers.length === 0 ? (
-          <div className="p-8 text-center text-slate-500">{t.noMatch}</div>
+          <TableState>{t.noMatch}</TableState>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
@@ -518,35 +516,28 @@ export const AdminRegisteredUsers: React.FC = () => {
 
       {/* Detail Modal */}
       {detailUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-none bg-white">
-            <div className="flex items-center justify-between border-b border-slate-200 p-6">
-              <div>
-                <h3 className="text-lg font-semibold text-slate-900">{t.detailTitle}</h3>
-                <p className="text-sm text-slate-500">{detailUser.username}</p>
-              </div>
-              <button onClick={() => setDetailUser(null)} className="text-slate-400 hover:text-slate-600">
-                <X size={20} />
-              </button>
+        <ModalShell
+          title={t.detailTitle}
+          subtitle={detailUser.username}
+          onClose={() => setDetailUser(null)}
+          bodyClassName="grid grid-cols-1 gap-x-6 gap-y-4 p-6 sm:grid-cols-2"
+          footerClassName="flex justify-end border-t border-slate-200 p-6 pt-4"
+          footer={
+            <button
+              onClick={() => setDetailUser(null)}
+              className="rounded-none bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+            >
+              {language === 'cn' ? '关闭' : 'Close'}
+            </button>
+          }
+        >
+          {detailRows.map((row) => (
+            <div key={row.label} className={row.label === t.researchDirection ? 'sm:col-span-2' : ''}>
+              <div className="mb-1 text-xs text-slate-500">{row.label}</div>
+              <div className="text-sm">{row.content}</div>
             </div>
-            <div className="grid grid-cols-1 gap-x-6 gap-y-4 p-6 sm:grid-cols-2">
-              {detailRows.map((row) => (
-                <div key={row.label} className={row.label === t.researchDirection ? 'sm:col-span-2' : ''}>
-                  <div className="mb-1 text-xs text-slate-500">{row.label}</div>
-                  <div className="text-sm">{row.content}</div>
-                </div>
-              ))}
-            </div>
-            <div className="flex justify-end border-t border-slate-200 p-6 pt-4">
-              <button
-                onClick={() => setDetailUser(null)}
-                className="rounded-none bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-              >
-                {language === 'cn' ? '关闭' : 'Close'}
-              </button>
-            </div>
-          </div>
-        </div>
+          ))}
+        </ModalShell>
       )}
     </div>
   );

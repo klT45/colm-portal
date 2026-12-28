@@ -12,6 +12,9 @@ import {
 } from '../../services/adminDocService';
 import { UploadedMedia } from '../../services/adminMediaService';
 import { FileUploadField } from './pageManagement/SharedEditors';
+import { ConfirmDialog } from '../../components/admin/ConfirmDialog';
+import { ModalShell } from '../../components/admin/ModalShell';
+import { TableState } from '../../components/admin/TableState';
 import {
   AlertCircle,
   CheckCircle,
@@ -25,7 +28,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  adminDangerButtonClass,
   adminHeaderCardClass,
   adminIconButtonClass,
   adminIconDangerButtonClass,
@@ -359,9 +361,9 @@ export const AdminDocManagement: React.FC = () => {
       )}
 
       {loading ? (
-        <div className="rounded-none border border-slate-200 bg-white p-12 text-center text-slate-500">
+        <TableState className="rounded-none border border-slate-200 bg-white p-12 text-center text-slate-500">
           {language === 'cn' ? '加载中...' : 'Loading...'}
-        </div>
+        </TableState>
       ) : activeTab === 'docs' ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
           <div className="rounded-none border border-slate-200 bg-white p-4">
@@ -420,9 +422,9 @@ export const AdminDocManagement: React.FC = () => {
             </div>
 
             {filteredDocs.length === 0 ? (
-              <div className="py-8 text-center text-slate-500">
+              <TableState className="py-8 text-center text-slate-500">
                 {language === 'cn' ? '暂无文档' : 'No documents'}
-              </div>
+              </TableState>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -497,9 +499,9 @@ export const AdminDocManagement: React.FC = () => {
           </div>
 
           {softwareList.length === 0 ? (
-            <div className="py-8 text-center text-slate-500">
+            <TableState className="py-8 text-center text-slate-500">
               {language === 'cn' ? '暂无软件' : 'No software'}
-            </div>
+            </TableState>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -558,247 +560,212 @@ export const AdminDocManagement: React.FC = () => {
       )}
 
       {showDocTypeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md rounded-none bg-white p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-slate-900">
-                {language === 'cn' ? '添加文档类型' : 'Add Document Type'}
-              </h3>
-              <button onClick={() => setShowDocTypeModal(false)} className="text-slate-400 hover:text-slate-600">
-                <X size={20} />
+        <ModalShell
+          title={language === 'cn' ? '添加文档类型' : 'Add Document Type'}
+          onClose={() => setShowDocTypeModal(false)}
+          maxWidthClass="max-w-md"
+          footer={
+            <>
+              <button onClick={() => setShowDocTypeModal(false)} className={adminSecondaryButtonClass}>
+                {language === 'cn' ? '取消' : 'Cancel'}
               </button>
-            </div>
-            <div className="space-y-4">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  {language === 'cn' ? '类型名称' : 'Type Name'}
-                </label>
-                <input
-                  type="text"
-                  value={newDocTypeName}
-                  onChange={(e) => setNewDocTypeName(e.target.value)}
-                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder={language === 'cn' ? '例如：AtmosPhy、NCL' : 'e.g. AtmosPhy, NCL'}
-                />
-              </div>
-              <div className="flex justify-end gap-3">
-                <button onClick={() => setShowDocTypeModal(false)} className={adminSecondaryButtonClass}>
-                  {language === 'cn' ? '取消' : 'Cancel'}
-                </button>
-                <button onClick={handleCreateDocType} className={adminPrimaryButtonClass}>
-                  {language === 'cn' ? '创建' : 'Create'}
-                </button>
-              </div>
-            </div>
+              <button onClick={handleCreateDocType} className={adminPrimaryButtonClass}>
+                {language === 'cn' ? '创建' : 'Create'}
+              </button>
+            </>
+          }
+        >
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">
+              {language === 'cn' ? '类型名称' : 'Type Name'}
+            </label>
+            <input
+              type="text"
+              value={newDocTypeName}
+              onChange={(e) => setNewDocTypeName(e.target.value)}
+              className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder={language === 'cn' ? '例如：AtmosPhy、NCL' : 'e.g. AtmosPhy, NCL'}
+            />
           </div>
-        </div>
+        </ModalShell>
       )}
 
       {showDocModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-lg rounded-none bg-white p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-slate-900">
-                {selectedDoc
-                  ? language === 'cn'
-                    ? '编辑文档'
-                    : 'Edit Document'
-                  : language === 'cn'
-                    ? '添加文档'
-                    : 'Add Document'}
-              </h3>
-              <button onClick={() => setShowDocModal(false)} className="text-slate-400 hover:text-slate-600">
-                <X size={20} />
+        <ModalShell
+          title={
+            selectedDoc
+              ? language === 'cn'
+                ? '编辑文档'
+                : 'Edit Document'
+              : language === 'cn'
+                ? '添加文档'
+                : 'Add Document'
+          }
+          onClose={() => setShowDocModal(false)}
+          footer={
+            <>
+              <button onClick={() => setShowDocModal(false)} className={adminSecondaryButtonClass}>
+                {language === 'cn' ? '取消' : 'Cancel'}
               </button>
-            </div>
-            <div className="space-y-4">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  {language === 'cn' ? '资料名称 *' : 'Document Name *'}
-                </label>
-                <input
-                  type="text"
-                  value={editingDoc.docName || ''}
-                  onChange={(e) => setEditingDoc({ ...editingDoc, docName: e.target.value })}
-                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  {language === 'cn' ? '下载地址 *' : 'Download URL *'}
-                </label>
-                <FileUploadField
-                  value={editingDoc.downloadUrl || ''}
-                  onChange={applyDocUpload}
-                  uploadScope="documents"
-                  placeholder="data/wendang/xxx.pdf or /uploads/files/documents/..."
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  {language === 'cn' ? '文件格式 *' : 'File Type *'}
-                </label>
-                <select
-                  value={editingDoc.fileType || ''}
-                  onChange={(e) => setEditingDoc({ ...editingDoc, fileType: e.target.value })}
-                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="">{language === 'cn' ? '请选择' : 'Select'}</option>
-                  <option value="pdf">PDF</option>
-                  <option value="ppt">PPT</option>
-                  <option value="pptx">PPTX</option>
-                  <option value="doc">DOC</option>
-                  <option value="docx">DOCX</option>
-                  <option value="xls">XLS</option>
-                  <option value="xlsx">XLSX</option>
-                  <option value="zip">ZIP</option>
-                  <option value="txt">TXT</option>
-                </select>
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  {language === 'cn' ? '文档类型 *' : 'Document Type *'}
-                </label>
-                <select
-                  value={editingDoc.typeId || ''}
-                  onChange={(e) => setEditingDoc({ ...editingDoc, typeId: parseInt(e.target.value, 10) })}
-                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="">{language === 'cn' ? '请选择' : 'Select'}</option>
-                  {docTypes.map((type) => (
-                    <option key={type.id} value={type.id}>
-                      {type.typeName}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex justify-end gap-3">
-                <button onClick={() => setShowDocModal(false)} className={adminSecondaryButtonClass}>
-                  {language === 'cn' ? '取消' : 'Cancel'}
-                </button>
-                <button onClick={selectedDoc ? handleUpdateDoc : handleCreateDoc} className={adminPrimaryButtonClass}>
-                  {selectedDoc ? (language === 'cn' ? '保存' : 'Save') : language === 'cn' ? '创建' : 'Create'}
-                </button>
-              </div>
-            </div>
+              <button onClick={selectedDoc ? handleUpdateDoc : handleCreateDoc} className={adminPrimaryButtonClass}>
+                {selectedDoc ? (language === 'cn' ? '保存' : 'Save') : language === 'cn' ? '创建' : 'Create'}
+              </button>
+            </>
+          }
+        >
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">
+              {language === 'cn' ? '资料名称 *' : 'Document Name *'}
+            </label>
+            <input
+              type="text"
+              value={editingDoc.docName || ''}
+              onChange={(e) => setEditingDoc({ ...editingDoc, docName: e.target.value })}
+              className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
           </div>
-        </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">
+              {language === 'cn' ? '下载地址 *' : 'Download URL *'}
+            </label>
+            <FileUploadField
+              value={editingDoc.downloadUrl || ''}
+              onChange={applyDocUpload}
+              uploadScope="documents"
+              placeholder="data/wendang/xxx.pdf or /uploads/files/documents/..."
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">
+              {language === 'cn' ? '文件格式 *' : 'File Type *'}
+            </label>
+            <select
+              value={editingDoc.fileType || ''}
+              onChange={(e) => setEditingDoc({ ...editingDoc, fileType: e.target.value })}
+              className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">{language === 'cn' ? '请选择' : 'Select'}</option>
+              <option value="pdf">PDF</option>
+              <option value="ppt">PPT</option>
+              <option value="pptx">PPTX</option>
+              <option value="doc">DOC</option>
+              <option value="docx">DOCX</option>
+              <option value="xls">XLS</option>
+              <option value="xlsx">XLSX</option>
+              <option value="zip">ZIP</option>
+              <option value="txt">TXT</option>
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">
+              {language === 'cn' ? '文档类型 *' : 'Document Type *'}
+            </label>
+            <select
+              value={editingDoc.typeId || ''}
+              onChange={(e) => setEditingDoc({ ...editingDoc, typeId: parseInt(e.target.value, 10) })}
+              className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">{language === 'cn' ? '请选择' : 'Select'}</option>
+              {docTypes.map((type) => (
+                <option key={type.id} value={type.id}>
+                  {type.typeName}
+                </option>
+              ))}
+            </select>
+          </div>
+        </ModalShell>
       )}
 
       {showDocDeleteConfirm !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-sm rounded-none bg-white p-6">
-            <h3 className="mb-2 text-lg font-semibold text-slate-900">
-              {language === 'cn' ? '确认删除' : 'Confirm Delete'}
-            </h3>
-            <p className="mb-4 text-slate-600">
-              {language === 'cn'
-                ? '确定要删除这条文档吗？该操作不可撤销。'
-                : 'Are you sure you want to delete this document? This action cannot be undone.'}
-            </p>
-            <div className="flex justify-end gap-3">
-              <button onClick={() => setShowDocDeleteConfirm(null)} className={adminSecondaryButtonClass}>
-                {language === 'cn' ? '取消' : 'Cancel'}
-              </button>
-              <button onClick={() => handleDeleteDoc(showDocDeleteConfirm)} className={adminDangerButtonClass}>
-                {language === 'cn' ? '删除' : 'Delete'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmDialog
+          title={language === 'cn' ? '确认删除' : 'Confirm Delete'}
+          message={
+            language === 'cn'
+              ? '确定要删除这条文档吗？该操作不可撤销。'
+              : 'Are you sure you want to delete this document? This action cannot be undone.'
+          }
+          cancelText={language === 'cn' ? '取消' : 'Cancel'}
+          confirmText={language === 'cn' ? '删除' : 'Delete'}
+          onCancel={() => setShowDocDeleteConfirm(null)}
+          onConfirm={() => handleDeleteDoc(showDocDeleteConfirm)}
+        />
       )}
 
       {showSoftwareModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-lg rounded-none bg-white p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-slate-900">
-                {selectedSoftware
-                  ? language === 'cn'
-                    ? '编辑软件'
-                    : 'Edit Software'
-                  : language === 'cn'
-                    ? '添加软件'
-                    : 'Add Software'}
-              </h3>
-              <button onClick={() => setShowSoftwareModal(false)} className="text-slate-400 hover:text-slate-600">
-                <X size={20} />
-              </button>
-            </div>
-            <div className="space-y-4">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  {language === 'cn' ? '软件名称 *' : 'Software Name *'}
-                </label>
-                <input
-                  type="text"
-                  value={editingSoftware.softwareName || ''}
-                  onChange={(e) => setEditingSoftware({ ...editingSoftware, softwareName: e.target.value })}
-                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  {language === 'cn' ? '下载地址 *' : 'Download URL *'}
-                </label>
-                <FileUploadField
-                  value={editingSoftware.downloadUrl || ''}
-                  onChange={applySoftwareUpload}
-                  uploadScope="software"
-                  placeholder="data/software/xxx.exe or /uploads/files/software/..."
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  {language === 'cn' ? '软件描述' : 'Description'}
-                </label>
-                <textarea
-                  value={editingSoftware.description || ''}
-                  onChange={(e) => setEditingSoftware({ ...editingSoftware, description: e.target.value })}
-                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  rows={3}
-                />
-              </div>
-              <div className="flex justify-end gap-3">
-                <button onClick={() => setShowSoftwareModal(false)} className={adminSecondaryButtonClass}>
-                  {language === 'cn' ? '取消' : 'Cancel'}
-                </button>
-                <button
-                  onClick={selectedSoftware ? handleUpdateSoftware : handleCreateSoftware}
-                  className={adminPrimaryButtonClass}
-                >
-                  {selectedSoftware ? (language === 'cn' ? '保存' : 'Save') : language === 'cn' ? '创建' : 'Create'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showSoftwareDeleteConfirm !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-sm rounded-none bg-white p-6">
-            <h3 className="mb-2 text-lg font-semibold text-slate-900">
-              {language === 'cn' ? '确认删除' : 'Confirm Delete'}
-            </h3>
-            <p className="mb-4 text-slate-600">
-              {language === 'cn'
-                ? '确定要删除这条软件记录吗？该操作不可撤销。'
-                : 'Are you sure you want to delete this software? This action cannot be undone.'}
-            </p>
-            <div className="flex justify-end gap-3">
-              <button onClick={() => setShowSoftwareDeleteConfirm(null)} className={adminSecondaryButtonClass}>
+        <ModalShell
+          title={
+            selectedSoftware
+              ? language === 'cn'
+                ? '编辑软件'
+                : 'Edit Software'
+              : language === 'cn'
+                ? '添加软件'
+                : 'Add Software'
+          }
+          onClose={() => setShowSoftwareModal(false)}
+          footer={
+            <>
+              <button onClick={() => setShowSoftwareModal(false)} className={adminSecondaryButtonClass}>
                 {language === 'cn' ? '取消' : 'Cancel'}
               </button>
               <button
-                onClick={() => handleDeleteSoftware(showSoftwareDeleteConfirm)}
-                className={adminDangerButtonClass}
+                onClick={selectedSoftware ? handleUpdateSoftware : handleCreateSoftware}
+                className={adminPrimaryButtonClass}
               >
-                {language === 'cn' ? '删除' : 'Delete'}
+                {selectedSoftware ? (language === 'cn' ? '保存' : 'Save') : language === 'cn' ? '创建' : 'Create'}
               </button>
-            </div>
+            </>
+          }
+        >
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">
+              {language === 'cn' ? '软件名称 *' : 'Software Name *'}
+            </label>
+            <input
+              type="text"
+              value={editingSoftware.softwareName || ''}
+              onChange={(e) => setEditingSoftware({ ...editingSoftware, softwareName: e.target.value })}
+              className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
           </div>
-        </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">
+              {language === 'cn' ? '下载地址 *' : 'Download URL *'}
+            </label>
+            <FileUploadField
+              value={editingSoftware.downloadUrl || ''}
+              onChange={applySoftwareUpload}
+              uploadScope="software"
+              placeholder="data/software/xxx.exe or /uploads/files/software/..."
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">
+              {language === 'cn' ? '软件描述' : 'Description'}
+            </label>
+            <textarea
+              value={editingSoftware.description || ''}
+              onChange={(e) => setEditingSoftware({ ...editingSoftware, description: e.target.value })}
+              className="w-full rounded-none border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              rows={3}
+            />
+          </div>
+        </ModalShell>
+      )}
+
+      {showSoftwareDeleteConfirm !== null && (
+        <ConfirmDialog
+          title={language === 'cn' ? '确认删除' : 'Confirm Delete'}
+          message={
+            language === 'cn'
+              ? '确定要删除这条软件记录吗？该操作不可撤销。'
+              : 'Are you sure you want to delete this software? This action cannot be undone.'
+          }
+          cancelText={language === 'cn' ? '取消' : 'Cancel'}
+          confirmText={language === 'cn' ? '删除' : 'Delete'}
+          onCancel={() => setShowSoftwareDeleteConfirm(null)}
+          onConfirm={() => handleDeleteSoftware(showSoftwareDeleteConfirm)}
+        />
       )}
     </div>
   );

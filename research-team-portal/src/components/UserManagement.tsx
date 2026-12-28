@@ -7,8 +7,11 @@ import {
   UpdateInternalUserRequest,
   BulkCreateInternalUserResponse,
 } from '../services/adminUserService';
-import { Eye, EyeOff, Trash2, Edit2, Plus, X, Key, Search, Upload, Download, FileSpreadsheet } from 'lucide-react';
+import { Eye, EyeOff, Trash2, Edit2, Plus, X, Key, Upload, Download, FileSpreadsheet } from 'lucide-react';
 import { ParsedUserRow, parseUserFile, buildTemplateCsv } from '../utils/bulkUserImport';
+import { ModalShell } from './admin/ModalShell';
+import { SearchInput } from './admin/SearchInput';
+import { TableState } from './admin/TableState';
 
 interface UserFormData {
   username: string;
@@ -566,20 +569,17 @@ export const UserManagement: React.FC = () => {
             </select>
             <span className="text-sm text-slate-500">{t.totalUsers.replace('{count}', String(filteredUsers.length))}</span>
           </div>
-          <label className="relative block sm:w-80">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              placeholder={t.searchPlaceholder}
-              className="w-full rounded-none border border-slate-300 py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </label>
+          <SearchInput
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            placeholder={t.searchPlaceholder}
+            wrapperClassName="relative block sm:w-80"
+          />
         </div>
         {loading && users.length === 0 ? (
-          <div className="p-8 text-center text-slate-500">{t.loading}</div>
+          <TableState>{t.loading}</TableState>
         ) : filteredUsers.length === 0 ? (
-          <div className="p-8 text-center text-slate-500">{t.noData}</div>
+          <TableState>{t.noData}</TableState>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
@@ -648,15 +648,33 @@ export const UserManagement: React.FC = () => {
 
       {/* Create User Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-none max-w-md w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-slate-200 flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-slate-900">{t.addUser}</h3>
-              <button onClick={() => setShowCreateModal(false)} className="text-slate-400 hover:text-slate-600">
-                <X size={20} />
+        <ModalShell
+          title={t.addUser}
+          onClose={() => setShowCreateModal(false)}
+          maxWidthClass="max-w-md"
+          footer={
+            <>
+              <button
+                onClick={() => {
+                  setShowCreateModal(false);
+                  setCreatedUserInfo(null);
+                }}
+                className="px-4 py-2 border border-slate-300 rounded-none text-slate-700 hover:bg-slate-50"
+              >
+                {createdUserInfo ? t.close : t.cancel}
               </button>
-            </div>
-            <div className="p-6 space-y-4">
+              {!createdUserInfo && (
+                <button
+                  onClick={handleCreate}
+                  disabled={loading || !formData.username || !formData.email || !formData.realName}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-none hover:bg-blue-700 disabled:bg-slate-400"
+                >
+                  {loading ? t.loading : t.create}
+                </button>
+              )}
+            </>
+          }
+        >
               {createdUserInfo ? (
                 <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-none space-y-2">
                   <div className="text-emerald-800 font-medium">{t.createSuccess}</div>
@@ -741,42 +759,33 @@ export const UserManagement: React.FC = () => {
                   </div>
                 </>
               )}
-            </div>
-            <div className="p-6 border-t border-slate-200 flex justify-end gap-3">
-              <button
-                onClick={() => {
-                  setShowCreateModal(false);
-                  setCreatedUserInfo(null);
-                }}
-                className="px-4 py-2 border border-slate-300 rounded-none text-slate-700 hover:bg-slate-50"
-              >
-                {createdUserInfo ? t.close : t.cancel}
-              </button>
-              {!createdUserInfo && (
-                <button
-                  onClick={handleCreate}
-                  disabled={loading || !formData.username || !formData.email || !formData.realName}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-none hover:bg-blue-700 disabled:bg-slate-400"
-                >
-                  {loading ? t.loading : t.create}
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+        </ModalShell>
       )}
 
       {/* Edit User Modal */}
       {showEditModal && selectedUser && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-none max-w-md w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-slate-200 flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-slate-900">{t.editUser} - {selectedUser.username}</h3>
-              <button onClick={() => setShowEditModal(false)} className="text-slate-400 hover:text-slate-600">
-                <X size={20} />
+        <ModalShell
+          title={`${t.editUser} - ${selectedUser.username}`}
+          onClose={() => setShowEditModal(false)}
+          maxWidthClass="max-w-md"
+          footer={
+            <>
+              <button
+                onClick={() => setShowEditModal(false)}
+                className="px-4 py-2 border border-slate-300 rounded-none text-slate-700 hover:bg-slate-50"
+              >
+                {t.cancel}
               </button>
-            </div>
-            <div className="p-6 space-y-4">
+              <button
+                onClick={handleUpdate}
+                disabled={loading}
+                className="px-4 py-2 bg-blue-600 text-white rounded-none hover:bg-blue-700 disabled:bg-slate-400"
+              >
+                {loading ? t.loading : t.save}
+              </button>
+            </>
+          }
+        >
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">{t.username}</label>
                 <input
@@ -849,38 +858,39 @@ export const UserManagement: React.FC = () => {
                   <option value={0}>{t.inactive}</option>
                 </select>
               </div>
-            </div>
-            <div className="p-6 border-t border-slate-200 flex justify-end gap-3">
-              <button
-                onClick={() => setShowEditModal(false)}
-                className="px-4 py-2 border border-slate-300 rounded-none text-slate-700 hover:bg-slate-50"
-              >
-                {t.cancel}
-              </button>
-              <button
-                onClick={handleUpdate}
-                disabled={loading}
-                className="px-4 py-2 bg-blue-600 text-white rounded-none hover:bg-blue-700 disabled:bg-slate-400"
-              >
-                {loading ? t.loading : t.save}
-              </button>
-            </div>
-          </div>
-        </div>
+        </ModalShell>
       )}
 
       {/* Bulk Add Internal Users Modal */}
       {showBulkModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-none max-w-4xl w-full max-h-[90vh] flex flex-col">
-            <div className="p-6 border-b border-slate-200 flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-slate-900">{t.bulkTitle}</h3>
-              <button onClick={closeBulkModal} className="text-slate-400 hover:text-slate-600">
-                <X size={20} />
+        <ModalShell
+          title={t.bulkTitle}
+          onClose={closeBulkModal}
+          maxWidthClass="max-w-4xl"
+          panelClassName="flex max-h-[90vh] flex-col overflow-hidden"
+          bodyClassName="flex-1 space-y-4 overflow-y-auto p-6"
+          footer={
+            <>
+              <button
+                onClick={closeBulkModal}
+                className="px-4 py-2 border border-slate-300 rounded-none text-slate-700 hover:bg-slate-50"
+              >
+                {bulkResult ? t.close : t.cancel}
               </button>
-            </div>
-
-            <div className="p-6 space-y-4 overflow-y-auto flex-1">
+              {!bulkResult && (
+                <button
+                  onClick={handleBulkImport}
+                  disabled={bulkSubmitting || bulkParsing || bulkValidRows.length === 0}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-none hover:bg-blue-700 disabled:bg-slate-400"
+                >
+                  {bulkSubmitting
+                    ? t.bulkImporting
+                    : t.bulkStartImport.replace('{count}', String(bulkValidRows.length))}
+                </button>
+              )}
+            </>
+          }
+        >
               {!bulkResult && (
                 <>
                   <div className="p-4 bg-blue-50 border border-blue-200 rounded-none">
@@ -1070,58 +1080,32 @@ export const UserManagement: React.FC = () => {
                   )}
                 </div>
               )}
-            </div>
-
-            <div className="p-6 border-t border-slate-200 flex justify-end gap-3">
-              <button
-                onClick={closeBulkModal}
-                className="px-4 py-2 border border-slate-300 rounded-none text-slate-700 hover:bg-slate-50"
-              >
-                {bulkResult ? t.close : t.cancel}
-              </button>
-              {!bulkResult && (
-                <button
-                  onClick={handleBulkImport}
-                  disabled={bulkSubmitting || bulkParsing || bulkValidRows.length === 0}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-none hover:bg-blue-700 disabled:bg-slate-400"
-                >
-                  {bulkSubmitting
-                    ? t.bulkImporting
-                    : t.bulkStartImport.replace('{count}', String(bulkValidRows.length))}
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+        </ModalShell>
       )}
 
       {/* View Password Modal */}
       {showPasswordModal && selectedUser && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-none max-w-md w-full">
-            <div className="p-6 border-b border-slate-200 flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-slate-900">{t.viewPassword} - {selectedUser.username}</h3>
-              <button onClick={() => setShowPasswordModal(false)} className="text-slate-400 hover:text-slate-600">
-                <X size={20} />
-              </button>
-            </div>
-            <div className="p-6">
-              <div className="p-4 bg-slate-50 border border-slate-200 rounded-none">
-                <div className="text-sm text-slate-500 mb-2">{t.password}</div>
-                <div className="font-mono text-lg text-slate-900 break-all">{viewedPassword}</div>
-              </div>
-              <p className="text-xs text-slate-500 mt-3">{t.viewPasswordTip}</p>
-            </div>
-            <div className="p-6 border-t border-slate-200 flex justify-end">
-              <button
-                onClick={() => setShowPasswordModal(false)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-none hover:bg-blue-700"
-              >
-                {t.close}
-              </button>
-            </div>
+        <ModalShell
+          title={`${t.viewPassword} - ${selectedUser.username}`}
+          onClose={() => setShowPasswordModal(false)}
+          maxWidthClass="max-w-md"
+          bodyClassName="p-6"
+          footerClassName="flex justify-end border-t border-slate-200 p-6"
+          footer={
+            <button
+              onClick={() => setShowPasswordModal(false)}
+              className="px-4 py-2 bg-blue-600 text-white rounded-none hover:bg-blue-700"
+            >
+              {t.close}
+            </button>
+          }
+        >
+          <div className="p-4 bg-slate-50 border border-slate-200 rounded-none">
+            <div className="text-sm text-slate-500 mb-2">{t.password}</div>
+            <div className="font-mono text-lg text-slate-900 break-all">{viewedPassword}</div>
           </div>
-        </div>
+          <p className="text-xs text-slate-500 mt-3">{t.viewPasswordTip}</p>
+        </ModalShell>
       )}
     </div>
   );
