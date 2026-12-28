@@ -10,17 +10,6 @@ spring:
     username: root
     password: ${DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
-  # Flyway 版本化迁移说明：
-  # - 已有表但无 flyway_schema_history 的库：首次启动只创建 history 表并写入 version=1 的 BASELINE 记录，
-  #   跳过 V1__baseline_schema.sql，不改动任何现有表结构和数据；后续从 V2__*.sql 开始执行增量迁移。
-  # - 全新空库：不做 baseline，直接从头执行 V1__baseline_schema.sql 建表（并记录 version=1 的 SQL 迁移记录）。
-  flyway:
-    enabled: true
-    locations: classpath:db/migration
-    baseline-on-migrate: true
-    baseline-version: '1'
-    table: flyway_schema_history
-    encoding: UTF-8
   jpa:
     open-in-view: false
     hibernate:
