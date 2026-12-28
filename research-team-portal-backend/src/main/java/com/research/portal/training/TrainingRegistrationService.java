@@ -10,8 +10,7 @@ import com.research.portal.training.entity.TrainingRegistrationEntity;
 import com.research.portal.training.repo.TrainingCourseRepository;
 import com.research.portal.training.repo.TrainingRegistrationRepository;
 import com.research.portal.training.repo.TrainingAssignmentSubmissionRepository;
-import com.research.portal.user.entity.UserEntity;
-import com.research.portal.user.repo.UserRepository;
+import com.research.portal.user.UserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,7 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,18 +29,18 @@ public class TrainingRegistrationService {
 
     private final TrainingRegistrationRepository repository;
     private final TrainingCourseRepository courseRepository;
-    private final UserRepository userRepository;
+    private final UserService userService;
     private final TrainingAssignmentSubmissionRepository submissionRepository;
     private final SiteMailService siteMailService;
 
     public TrainingRegistrationService(TrainingRegistrationRepository repository,
                                        TrainingCourseRepository courseRepository,
-                                       UserRepository userRepository,
+                                       UserService userService,
                                        TrainingAssignmentSubmissionRepository submissionRepository,
                                        SiteMailService siteMailService) {
         this.repository = repository;
         this.courseRepository = courseRepository;
-        this.userRepository = userRepository;
+        this.userService = userService;
         this.submissionRepository = submissionRepository;
         this.siteMailService = siteMailService;
     }
@@ -50,11 +49,11 @@ public class TrainingRegistrationService {
     public TrainingRegistrationDto create(Long courseId, Long userId, CreateTrainingRegistrationRequest request) {
         TrainingCourseEntity course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new RuntimeException("Training course not found: " + courseId));
-        UserEntity user = getUser(userId);
+        String email = userService.requireEmail(userId);
 
         Optional<TrainingRegistrationEntity> existing = repository
                 .findFirstByCourseIdAndUserIdOrderByIdDesc(courseId, userId)
-                .or(() -> repository.findFirstByCourseIdAndEmailIgnoreCaseOrderByIdDesc(courseId, user.getEmail()));
+                .or(() -> repository.findFirstByCourseIdAndEmailIgnoreCaseOrderByIdDesc(courseId, email));
         if (existing.isPresent()) {
             TrainingRegistrationEntity existingEntity = existing.get();
             if (existingEntity.getUserId() == null) {
@@ -90,21 +89,21 @@ public class TrainingRegistrationService {
         entity.setReviewStatus(REVIEW_PENDING);
         entity.setReviewAt(null);
         repository.save(entity);
-        return toDto(entity, course);
+        return toDto(entity, course.getName());
     }
 
     public List<TrainingRegistrationDto> listAdmin() {
-        Map<Long, TrainingCourseEntity> courseById = courseRepository.findAll().stream()
-                .collect(Collectors.toMap(TrainingCourseEntity::getId, Function.identity()));
-        return repository.findAllByOrderByIdDesc().stream()
-                .map(entity -> toDto(entity, courseById.get(entity.getCourseId())))
+        List<TrainingRegistrationEntity> registrations = repository.findAllByOrderByIdDesc();
+        Map<Long, String> courseNames = courseNamesFor(registrations);
+        return registrations.stream()
+                .map(entity -> toDto(entity, entity.getCourseId() == null ? null : courseNames.get(entity.getCourseId())))
                 .toList();
     }
 
     public List<TrainingRegistrationDto> listByCourse(Long courseId) {
         TrainingCourseEntity course = courseRepository.findById(courseId).orElse(null);
         return repository.findByCourseIdOrderByIdDesc(courseId).stream()
-                .map(entity -> toDto(entity, course))
+                .map(entity -> toDto(entity, course == null ? null : course.getName()))
                 .toList();
     }
 
@@ -148,15 +147,15 @@ public class TrainingRegistrationService {
     public TrainingRegistrationDto getAdmin(Long id) {
         TrainingRegistrationEntity entity = getEntity(id);
         TrainingCourseEntity course = entity.getCourseId() == null ? null : courseRepository.findById(entity.getCourseId()).orElse(null);
-        return toDto(entity, course);
+        return toDto(entity, course == null ? null : course.getName());
     }
 
     @Transactional
     public TrainingRegistrationStatusDto findMyStatus(Long courseId, Long userId) {
-        UserEntity user = getUser(userId);
+        String email = userService.requireEmail(userId);
         Optional<TrainingRegistrationEntity> match = repository
                 .findFirstByCourseIdAndUserIdOrderByIdDesc(courseId, userId)
-                .or(() -> repository.findFirstByCourseIdAndEmailIgnoreCaseOrderByIdDesc(courseId, user.getEmail()));
+                .or(() -> repository.findFirstByCourseIdAndEmailIgnoreCaseOrderByIdDesc(courseId, email));
         if (match.isEmpty()) {
             return null;
         }
@@ -167,15 +166,15 @@ public class TrainingRegistrationService {
             repository.save(entity);
         }
         TrainingCourseEntity course = entity.getCourseId() == null ? null : courseRepository.findById(entity.getCourseId()).orElse(null);
-        return toStatusDto(entity, course);
+        return toStatusDto(entity, course == null ? null : course.getName());
     }
 
     public List<TrainingRegistrationStatusDto> listMyRegistrations(Long userId) {
-        getUser(userId);
-        Map<Long, TrainingCourseEntity> courseById = courseRepository.findAll().stream()
-                .collect(Collectors.toMap(TrainingCourseEntity::getId, Function.identity()));
-        return repository.findByUserIdOrderByIdDesc(userId).stream()
-                .map(entity -> toStatusDto(entity, courseById.get(entity.getCourseId())))
+        userService.requireEmail(userId);
+        List<TrainingRegistrationEntity> registrations = repository.findByUserIdOrderByIdDesc(userId);
+        Map<Long, String> courseNames = courseNamesFor(registrations);
+        return registrations.stream()
+                .map(entity -> toStatusDto(entity, entity.getCourseId() == null ? null : courseNames.get(entity.getCourseId())))
                 .toList();
     }
 
@@ -201,7 +200,7 @@ public class TrainingRegistrationService {
             siteMailService.sendTemplate(entity.getUserId(), template, "TRAINING_REGISTRATION", entity.getId(),
                     reviewValues(entity, course));
         }
-        return toDto(entity, course);
+        return toDto(entity, course == null ? null : course.getName());
     }
 
     private static boolean isFinalReview(String status) {
@@ -231,17 +230,14 @@ public class TrainingRegistrationService {
         repository.delete(entity);
     }
 
+    private Map<Long, String> courseNamesFor(List<TrainingRegistrationEntity> registrations) {
+        return courseRepository.namesById(registrations.stream().map(TrainingRegistrationEntity::getCourseId)
+                .filter(Objects::nonNull).collect(Collectors.toSet()));
+    }
+
     private TrainingRegistrationEntity getEntity(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Training registration not found: " + id));
-    }
-
-    private UserEntity getUser(Long userId) {
-        if (userId == null) {
-            throw new IllegalArgumentException("Login required.");
-        }
-        return userRepository.findByIdAndDeletedId(userId, UserEntity.NOT_DELETED)
-                .orElseThrow(() -> new IllegalArgumentException("Current user not found."));
     }
 
     private void validateConditionalFields(CreateTrainingRegistrationRequest request) {
@@ -259,11 +255,11 @@ public class TrainingRegistrationService {
         }
     }
 
-    private TrainingRegistrationDto toDto(TrainingRegistrationEntity entity, TrainingCourseEntity course) {
+    private TrainingRegistrationDto toDto(TrainingRegistrationEntity entity, String courseName) {
         TrainingRegistrationDto dto = new TrainingRegistrationDto();
         dto.setId(entity.getId());
         dto.setCourseId(entity.getCourseId());
-        dto.setCourseName(course == null ? null : course.getName());
+        dto.setCourseName(courseName);
         dto.setName(entity.getName());
         dto.setGender(entity.getGender());
         dto.setEmail(entity.getEmail());
@@ -287,11 +283,11 @@ public class TrainingRegistrationService {
         return dto;
     }
 
-    private TrainingRegistrationStatusDto toStatusDto(TrainingRegistrationEntity entity, TrainingCourseEntity course) {
+    private TrainingRegistrationStatusDto toStatusDto(TrainingRegistrationEntity entity, String courseName) {
         TrainingRegistrationStatusDto dto = new TrainingRegistrationStatusDto();
         dto.setId(entity.getId());
         dto.setCourseId(entity.getCourseId());
-        dto.setCourseName(course == null ? null : course.getName());
+        dto.setCourseName(courseName);
         dto.setName(entity.getName());
         dto.setReviewStatus(entity.getReviewStatus());
         dto.setReviewMark(entity.getReviewMark());

@@ -10,6 +10,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class UserService {
@@ -18,6 +21,20 @@ public class UserService {
 
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
+    }
+
+    public String requireEmail(Long userId) {
+        if (userId == null) {
+            throw new IllegalArgumentException("Login required.");
+        }
+        return userRepository.findEmailByIdAndDeletedId(userId, UserEntity.NOT_DELETED)
+                .orElseThrow(() -> new IllegalArgumentException("Current user not found."));
+    }
+
+    public Map<Long, String> getUsernames(Set<Long> ids) {
+        if (ids.isEmpty()) return Map.of();
+        return userRepository.findAllByIdInAndDeletedId(ids, UserEntity.NOT_DELETED).stream()
+                .collect(Collectors.toMap(UserRepository.UserName::id, UserRepository.UserName::username));
     }
 
     @Transactional

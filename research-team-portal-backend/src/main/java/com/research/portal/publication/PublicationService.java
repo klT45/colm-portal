@@ -1,8 +1,10 @@
 package com.research.portal.publication;
 
 import com.research.portal.publication.dto.PublicationDto;
+import com.research.portal.publication.dto.SavePublicationRequest;
 import com.research.portal.publication.entity.PublicationEntity;
 import com.research.portal.publication.repo.PublicationRepository;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,41 +34,42 @@ public class PublicationService {
 
     public PublicationDto getPublicationById(Integer id) {
         PublicationEntity entity = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Publication not found: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Publication not found: " + id));
         return toDto(entity);
     }
 
     @Transactional
-    public PublicationDto createPublication(PublicationEntity entity) {
-        entity.setId(null);
-        repository.save(entity);
-        return toDto(entity);
+    public PublicationDto createPublication(SavePublicationRequest request) {
+        return save(new PublicationEntity(), request);
     }
 
     @Transactional
-    public PublicationDto updatePublication(Integer id, PublicationEntity updated) {
+    public PublicationDto updatePublication(Integer id, SavePublicationRequest request) {
         PublicationEntity entity = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Publication not found: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Publication not found: " + id));
 
-        if (updated.getPublicationType() != null) entity.setPublicationType(updated.getPublicationType());
-        if (updated.getTitle() != null) entity.setTitle(updated.getTitle());
-        if (updated.getAuthors() != null) entity.setAuthors(updated.getAuthors());
-        if (updated.getYear() != null) entity.setYear(updated.getYear());
-        if (updated.getSource() != null) entity.setSource(updated.getSource());
-        if (updated.getUrl() != null) entity.setUrl(updated.getUrl());
-        if (updated.getJournal() != null) entity.setJournal(updated.getJournal());
-        if (updated.getVolume() != null) entity.setVolume(updated.getVolume());
-        if (updated.getPages() != null) entity.setPages(updated.getPages());
-        if (updated.getDoi() != null) entity.setDoi(updated.getDoi());
+        return save(entity, request);
+    }
 
-        repository.save(entity);
-        return toDto(entity);
+    private PublicationDto save(PublicationEntity entity, SavePublicationRequest request) {
+        if (request.publicationType() != null) entity.setPublicationType(request.publicationType());
+        if (request.title() != null) entity.setTitle(request.title());
+        if (request.authors() != null) entity.setAuthors(request.authors());
+        if (request.year() != null) entity.setYear(request.year());
+        if (request.source() != null) entity.setSource(request.source());
+        if (request.url() != null) entity.setUrl(request.url());
+        if (request.journal() != null) entity.setJournal(request.journal());
+        if (request.volume() != null) entity.setVolume(request.volume());
+        if (request.pages() != null) entity.setPages(request.pages());
+        if (request.doi() != null) entity.setDoi(request.doi());
+
+        return toDto(repository.save(entity));
     }
 
     @Transactional
     public void deletePublication(Integer id) {
         if (!repository.existsById(id)) {
-            throw new RuntimeException("Publication not found: " + id);
+            throw new EntityNotFoundException("Publication not found: " + id);
         }
         repository.deleteById(id);
     }

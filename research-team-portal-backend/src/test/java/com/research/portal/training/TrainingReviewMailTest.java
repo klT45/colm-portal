@@ -11,7 +11,7 @@ import com.research.portal.training.entity.TrainingRegistrationEntity;
 import com.research.portal.training.repo.TrainingAssignmentSubmissionRepository;
 import com.research.portal.training.repo.TrainingCourseRepository;
 import com.research.portal.training.repo.TrainingRegistrationRepository;
-import com.research.portal.user.repo.UserRepository;
+import com.research.portal.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,7 +30,7 @@ class TrainingReviewMailTest {
     private final MailTemplateRepository templates = mock(MailTemplateRepository.class);
     private final SiteMailRepository mails = mock(SiteMailRepository.class);
     private final TrainingRegistrationService service = new TrainingRegistrationService(registrations, courses,
-            mock(UserRepository.class), mock(TrainingAssignmentSubmissionRepository.class), new SiteMailService(templates, mails));
+            mock(UserService.class), mock(TrainingAssignmentSubmissionRepository.class), new SiteMailService(templates, mails));
     private final TrainingRegistrationEntity registration = new TrainingRegistrationEntity();
     private final UpdateTrainingRegistrationReviewRequest request = new UpdateTrainingRegistrationReviewRequest();
 

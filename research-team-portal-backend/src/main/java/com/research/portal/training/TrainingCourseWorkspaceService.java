@@ -19,6 +19,8 @@ import java.net.MalformedURLException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class TrainingCourseWorkspaceService {
@@ -54,11 +56,12 @@ public class TrainingCourseWorkspaceService {
         TrainingRegistrationEntity registration = requireApprovedRegistration(courseId, userId);
         TrainingCourseWorkspaceDto dto = new TrainingCourseWorkspaceDto();
         dto.setCourse(courseService.getCourseWithMaterials(courseId));
-        dto.setRegistration(toStatusDto(registration, courseRepository.findById(courseId).orElse(null)));
+        String courseName = dto.getCourse().getName();
+        dto.setRegistration(toStatusDto(registration, courseName));
         dto.setSubmissions(submissionRepository
                 .findByCourseIdAndUserIdOrderBySubmittedAtDescIdDesc(courseId, userId)
                 .stream()
-                .map(this::toSubmissionDto)
+                .map(item -> toSubmissionDto(item, courseName))
                 .toList());
         return dto;
     }
@@ -88,7 +91,7 @@ public class TrainingCourseWorkspaceService {
             entity.setSubmittedAt(LocalDateTime.now());
             entity.setUpdatedAt(LocalDateTime.now());
             submissionRepository.saveAndFlush(entity);
-            return toSubmissionDto(entity);
+            return toSubmissionDto(entity, courseRepository.findById(courseId).map(TrainingCourseEntity::getName).orElse(null));
         } catch (RuntimeException ex) {
             privateFileStorage.delete(stored.path());
             throw ex;
@@ -126,7 +129,9 @@ public class TrainingCourseWorkspaceService {
         List<TrainingAssignmentSubmissionEntity> submissions = courseId == null
                 ? submissionRepository.findAllByOrderBySubmittedAtDescIdDesc()
                 : submissionRepository.findByCourseIdOrderBySubmittedAtDescIdDesc(courseId);
-        return submissions.stream().map(this::toSubmissionDto).toList();
+        Map<Long, String> names = courseRepository.namesById(submissions.stream()
+                .map(TrainingAssignmentSubmissionEntity::getCourseId).collect(Collectors.toSet()));
+        return submissions.stream().map(item -> toSubmissionDto(item, names.get(item.getCourseId()))).toList();
     }
 
     public TrainingFileDownload downloadAdminSubmission(Long submissionId) throws MalformedURLException {
@@ -227,11 +232,11 @@ public class TrainingCourseWorkspaceService {
         return new TrainingFileDownload(resource, filename, contentType, material.getFileSize() == null ? 0 : material.getFileSize());
     }
 
-    private TrainingAssignmentSubmissionDto toSubmissionDto(TrainingAssignmentSubmissionEntity entity) {
+    private TrainingAssignmentSubmissionDto toSubmissionDto(TrainingAssignmentSubmissionEntity entity, String courseName) {
         TrainingAssignmentSubmissionDto dto = new TrainingAssignmentSubmissionDto();
         dto.setId(entity.getId());
         dto.setCourseId(entity.getCourseId());
-        dto.setCourseName(courseRepository.findById(entity.getCourseId()).map(TrainingCourseEntity::getName).orElse(null));
+        dto.setCourseName(courseName);
         dto.setRegistrationId(entity.getRegistrationId());
         dto.setUserId(entity.getUserId());
         dto.setStudentName(entity.getStudentName());
@@ -259,11 +264,11 @@ public class TrainingCourseWorkspaceService {
         return dto;
     }
 
-    private TrainingRegistrationStatusDto toStatusDto(TrainingRegistrationEntity entity, TrainingCourseEntity course) {
+    private TrainingRegistrationStatusDto toStatusDto(TrainingRegistrationEntity entity, String courseName) {
         TrainingRegistrationStatusDto dto = new TrainingRegistrationStatusDto();
         dto.setId(entity.getId());
         dto.setCourseId(entity.getCourseId());
-        dto.setCourseName(course == null ? null : course.getName());
+        dto.setCourseName(courseName);
         dto.setName(entity.getName());
         dto.setReviewStatus(entity.getReviewStatus());
         dto.setReviewMark(entity.getReviewMark());
