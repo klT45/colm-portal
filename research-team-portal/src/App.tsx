@@ -1,6 +1,7 @@
-import React, { useEffect, useCallback } from 'react';
+import React, { useEffect, useCallback, Suspense } from 'react';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { RouteFallback } from './components/RouteFallback';
 import { RoutePath } from './types';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { SecondaryNavProvider, useSecondaryNav } from './contexts/SecondaryNavContext';
@@ -37,17 +38,19 @@ function AppContent() {
   }, [setActiveKey, navigateRR]);
 
   return (
-    <Routes>
-      {adminRoutes}
-      <Route
-        path="/*"
-        element={
-          <Layout currentPath={currentPath} onNavigate={navigate}>
-            <PublicRoutes onNavigate={navigate} />
-          </Layout>
-        }
-      />
-    </Routes>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        {adminRoutes}
+        <Route
+          path="/*"
+          element={
+            <Layout currentPath={currentPath} onNavigate={navigate}>
+              <PublicRoutes onNavigate={navigate} />
+            </Layout>
+          }
+        />
+      </Routes>
+    </Suspense>
   );
 }
 

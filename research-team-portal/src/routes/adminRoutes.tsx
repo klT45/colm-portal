@@ -1,19 +1,57 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 import { AdminLayout } from '../components/AdminLayout';
-import { AdminDashboard } from '../pages/admin/AdminDashboard';
-import { AdminUserManagement } from '../pages/admin/AdminUserManagement';
-import { AdminRegisteredUsers } from '../pages/admin/AdminRegisteredUsers';
-import { AdminPageManagement } from '../pages/admin/AdminPageManagement';
-import { AdminDatasetManagement } from '../pages/admin/AdminDatasetManagement';
-import { AdminModelManagement } from '../pages/admin/AdminModelManagement';
-import { AdminDocManagement } from '../pages/admin/AdminDocManagement';
-import { AdminTeamManagement } from '../pages/admin/AdminTeamManagement';
-import { AdminTrainingRegistrationManagement } from '../pages/admin/AdminTrainingRegistrationManagement';
-import { AdminMeetingNoticeManagement } from '../pages/admin/AdminMeetingNoticeManagement';
-import { AdminMailTemplateManagement } from '../pages/admin/AdminMailTemplateManagement';
+import { RouteFallback } from '../components/RouteFallback';
+
+const AdminDashboard = lazy(() =>
+  import('../pages/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
+const AdminUserManagement = lazy(() =>
+  import('../pages/admin/AdminUserManagement').then((m) => ({ default: m.AdminUserManagement }))
+);
+const AdminRegisteredUsers = lazy(() =>
+  import('../pages/admin/AdminRegisteredUsers').then((m) => ({ default: m.AdminRegisteredUsers }))
+);
+const AdminPageManagement = lazy(() =>
+  import('../pages/admin/AdminPageManagement').then((m) => ({ default: m.AdminPageManagement }))
+);
+const AdminDatasetManagement = lazy(() =>
+  import('../pages/admin/AdminDatasetManagement').then((m) => ({ default: m.AdminDatasetManagement }))
+);
+const AdminModelManagement = lazy(() =>
+  import('../pages/admin/AdminModelManagement').then((m) => ({ default: m.AdminModelManagement }))
+);
+const AdminDocManagement = lazy(() =>
+  import('../pages/admin/AdminDocManagement').then((m) => ({ default: m.AdminDocManagement }))
+);
+const AdminTeamManagement = lazy(() =>
+  import('../pages/admin/AdminTeamManagement').then((m) => ({ default: m.AdminTeamManagement }))
+);
+const AdminTrainingRegistrationManagement = lazy(() =>
+  import('../pages/admin/AdminTrainingRegistrationManagement').then((m) => ({
+    default: m.AdminTrainingRegistrationManagement,
+  }))
+);
+const AdminMeetingNoticeManagement = lazy(() =>
+  import('../pages/admin/AdminMeetingNoticeManagement').then((m) => ({
+    default: m.AdminMeetingNoticeManagement,
+  }))
+);
+const AdminMailTemplateManagement = lazy(() =>
+  import('../pages/admin/AdminMailTemplateManagement').then((m) => ({
+    default: m.AdminMailTemplateManagement,
+  }))
+);
 
 export const adminRoutes = (
-  <Route path="/admin" element={<AdminLayout />}>
+  <Route
+    path="/admin"
+    element={
+      <Suspense fallback={<RouteFallback />}>
+        <AdminLayout />
+      </Suspense>
+    }
+  >
     <Route index element={<AdminDashboard />} />
     <Route path="users" element={<AdminUserManagement />} />
     <Route path="registered-users" element={<AdminRegisteredUsers />} />
