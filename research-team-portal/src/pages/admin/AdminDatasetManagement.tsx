@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
-import {
-  adminDatasetService,
+import { adminDatasetService } from '../../services/adminDatasetService';
+import type {
   CreateDatasetRequest,
   DatasetDto,
   KeywordDto,
@@ -9,26 +9,9 @@ import {
   UpdateVariableRequest,
   VariableDto,
 } from '../../services/adminDatasetService';
-import { UploadedMedia } from '../../services/adminMediaService';
-import { FileUploadField, ImageUploadField } from './pageManagement/SharedEditors';
+import type { UploadedMedia } from '../../services/adminMediaService';
 import { FileBrowserModal } from '../../components/FileBrowserModal';
-import {
-  AlertCircle,
-  CheckCircle,
-  Database,
-  Edit3,
-  ExternalLink,
-  File,
-  FileText,
-  FolderSearch,
-  Image,
-  Link,
-  Plus,
-  RefreshCw,
-  Save,
-  Tag,
-  X,
-} from 'lucide-react';
+import { AlertCircle, CheckCircle, Database, Plus, RefreshCw, X } from 'lucide-react';
 import {
   adminHeaderActionsClass,
   adminHeaderCardClass,
@@ -37,6 +20,10 @@ import {
   adminPrimaryButtonClass,
   adminSecondaryButtonClass,
 } from './adminUi';
+import type { ActiveTab, FileBrowserTarget } from './datasetManagement/types';
+import { DatasetListPanel } from './datasetManagement/DatasetListPanel';
+import { DatasetDetailPanel } from './datasetManagement/DatasetDetailPanel';
+import { CreateDatasetModal } from './datasetManagement/CreateDatasetModal';
 
 export const AdminDatasetManagement: React.FC = () => {
   const { language } = useLanguage();
@@ -47,7 +34,7 @@ export const AdminDatasetManagement: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'info' | 'keywords' | 'variables'>('info');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('info');
   const [editingDataset, setEditingDataset] = useState<UpdateDatasetRequest>({});
   const [editingVariable, setEditingVariable] = useState<VariableDto | null>(null);
   const [newKeyword, setNewKeyword] = useState('');
@@ -60,11 +47,7 @@ export const AdminDatasetManagement: React.FC = () => {
     accessLevel: 'Public',
   });
   // 文件浏览器：记录当前要填充的目标字段，null 表示不打开
-  const [fileBrowserTarget, setFileBrowserTarget] = useState<
-    | { kind: 'dataset'; field: 'downloadUrl' | 'documentationUrl' }
-    | { kind: 'variable' }
-    | null
-  >(null);
+  const [fileBrowserTarget, setFileBrowserTarget] = useState<FileBrowserTarget>(null);
 
   useEffect(() => {
     fetchData();
@@ -307,571 +290,43 @@ export const AdminDatasetManagement: React.FC = () => {
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="overflow-hidden rounded-none border border-slate-200 bg-white">
-          <div className="border-b border-slate-100 bg-slate-50 p-4">
-            <h2 className="flex items-center gap-2 font-semibold text-slate-900">
-              <FileText className="h-4 w-4" />
-              {language === 'cn' ? '数据集列表' : 'Datasets'}
-              <span className="ml-auto text-sm font-normal text-slate-500">{datasets.length}</span>
-            </h2>
-          </div>
-          <div className="max-h-[600px] divide-y divide-slate-100 overflow-y-auto">
-            {datasets.map((dataset) => (
-              <button
-                key={dataset.id}
-                onClick={() => selectDataset(dataset)}
-                className={`w-full p-4 text-left transition-colors hover:bg-slate-50 ${
-                  selectedDataset?.id === dataset.id ? 'border-l-4 border-blue-600 bg-blue-50' : ''
-                }`}
-              >
-                <p className="truncate font-medium text-slate-900">{dataset.name}</p>
-                <p className="mt-1 truncate text-sm text-slate-500">{dataset.description || '-'}</p>
-                <div className="mt-2 flex items-center gap-2">
-                  <span
-                    className={`rounded-none px-2 py-0.5 text-xs ${
-                      dataset.accessLevel === 'Public'
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-amber-100 text-amber-700'
-                    }`}
-                  >
-                    {dataset.accessLevel || 'Public'}
-                  </span>
-                  {dataset.keywords?.slice(0, 2).map((keyword) => (
-                    <span
-                      key={keyword}
-                      className="rounded-none bg-slate-100 px-2 py-0.5 text-xs text-slate-600"
-                    >
-                      {keyword}
-                    </span>
-                  ))}
-                </div>
-              </button>
-            ))}
-            {datasets.length === 0 && (
-              <div className="p-8 text-center text-slate-500">
-                {language === 'cn' ? '暂无数据集' : 'No datasets'}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="overflow-hidden rounded-none border border-slate-200 bg-white lg:col-span-2">
-          {selectedDataset ? (
-            <>
-              <div className="flex border-b border-slate-200">
-                <button
-                  onClick={() => setActiveTab('info')}
-                  className={`px-6 py-3 text-sm font-medium transition-colors ${
-                    activeTab === 'info'
-                      ? 'border-b-2 border-blue-600 text-blue-600'
-                      : 'text-slate-500 hover:text-slate-700'
-                  }`}
-                >
-                  <Image className="mr-2 inline h-4 w-4" />
-                  {language === 'cn' ? '基本信息' : 'Basic Info'}
-                </button>
-                <button
-                  onClick={() => setActiveTab('keywords')}
-                  className={`px-6 py-3 text-sm font-medium transition-colors ${
-                    activeTab === 'keywords'
-                      ? 'border-b-2 border-blue-600 text-blue-600'
-                      : 'text-slate-500 hover:text-slate-700'
-                  }`}
-                >
-                  <Tag className="mr-2 inline h-4 w-4" />
-                  {language === 'cn' ? '关键词' : 'Keywords'}
-                </button>
-                <button
-                  onClick={() => setActiveTab('variables')}
-                  className={`px-6 py-3 text-sm font-medium transition-colors ${
-                    activeTab === 'variables'
-                      ? 'border-b-2 border-blue-600 text-blue-600'
-                      : 'text-slate-500 hover:text-slate-700'
-                  }`}
-                >
-                  <File className="mr-2 inline h-4 w-4" />
-                  {language === 'cn' ? '变量列表' : 'Variables'}
-                  <span className="ml-1 rounded-none bg-slate-100 px-1.5 py-0.5 text-xs">{variables.length}</span>
-                </button>
-              </div>
-
-              <div className="p-6">
-                {activeTab === 'info' && (
-                  <div className="space-y-6">
-                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                      <div>
-                        <label className="mb-2 block text-sm font-medium text-slate-700">
-                          {language === 'cn' ? '简短描述' : 'Short Description'}
-                        </label>
-                        <textarea
-                          value={editingDataset.description ?? selectedDataset.description ?? ''}
-                          onChange={(e) => handleDatasetFieldChange('description', e.target.value)}
-                          rows={3}
-                          className="w-full rounded-none border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
-                          placeholder={language === 'cn' ? '输入简短描述...' : 'Enter short description...'}
-                        />
-                      </div>
-
-                      <div>
-                        <label className="mb-2 block text-sm font-medium text-slate-700">
-                          {language === 'cn' ? '详细描述' : 'Long Description'}
-                        </label>
-                        <textarea
-                          value={editingDataset.longDescription ?? selectedDataset.longDescription ?? ''}
-                          onChange={(e) => handleDatasetFieldChange('longDescription', e.target.value)}
-                          rows={5}
-                          className="w-full rounded-none border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
-                          placeholder={language === 'cn' ? '输入详细描述...' : 'Enter long description...'}
-                        />
-                      </div>
-
-                      <div>
-                        <label className="mb-2 block text-sm font-medium text-slate-700">
-                          {language === 'cn' ? '访问权限' : 'Access Level'}
-                        </label>
-                        <select
-                          value={editingDataset.accessLevel ?? selectedDataset.accessLevel ?? 'Public'}
-                          onChange={(e) => handleDatasetFieldChange('accessLevel', e.target.value)}
-                          className="w-full rounded-none border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
-                        >
-                          <option value="Public">Public</option>
-                          <option value="Restricted">Restricted</option>
-                          <option value="Private">Private</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="mb-2 block text-sm font-medium text-slate-700">
-                          {language === 'cn' ? '封面图片' : 'Image URL'}
-                        </label>
-                        <ImageUploadField
-                          value={editingDataset.imageUrl ?? selectedDataset.imageUrl ?? ''}
-                          onChange={(value) => handleDatasetFieldChange('imageUrl', value)}
-                          uploadScope="dataset"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="mb-2 block text-sm font-medium text-slate-700">
-                          {language === 'cn' ? '介绍图片' : 'Intro Image URL'}
-                        </label>
-                        <ImageUploadField
-                          value={editingDataset.introImageUrl ?? selectedDataset.introImageUrl ?? ''}
-                          onChange={(value) => handleDatasetFieldChange('introImageUrl', value)}
-                          uploadScope="dataset"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="mb-2 block text-sm font-medium text-slate-700">
-                          {language === 'cn' ? '预览图片' : 'Preview Image URL'}
-                        </label>
-                        <ImageUploadField
-                          value={editingDataset.previewImageUrl ?? selectedDataset.previewImageUrl ?? ''}
-                          onChange={(value) => handleDatasetFieldChange('previewImageUrl', value)}
-                          uploadScope="dataset"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="mb-2 block text-sm font-medium text-slate-700">
-                          {language === 'cn' ? '下载链接' : 'Download URL'}
-                        </label>
-                        <div className="flex gap-2">
-                          <div className="min-w-0 flex-1">
-                            <FileUploadField
-                              value={editingDataset.downloadUrl ?? selectedDataset.downloadUrl ?? ''}
-                              onChange={(value) => handleDatasetFieldChange('downloadUrl', value)}
-                              uploadScope={`dataset-${selectedDataset.id}`}
-                              accept=".zip,.gz,.tar,.nc,.csv,.txt,.json,.xlsx,.xls,.pdf"
-                              placeholder="https://... or /uploads/files/..."
-                            />
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setFileBrowserTarget({ kind: 'dataset', field: 'downloadUrl' })}
-                            className="mt-0.5 inline-flex flex-shrink-0 items-center gap-1.5 rounded-none border border-slate-300 bg-white px-3 py-2 text-sm text-slate-600 transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700"
-                            title={language === 'cn' ? '从服务器文件中选择' : 'Browse server files'}
-                          >
-                            <FolderSearch className="h-4 w-4" />
-                            {language === 'cn' ? '浏览' : 'Browse'}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="mb-2 block text-sm font-medium text-slate-700">
-                          {language === 'cn' ? '文档链接' : 'Documentation URL'}
-                        </label>
-                        <div className="flex gap-2">
-                          <input
-                            type="url"
-                            value={editingDataset.documentationUrl ?? selectedDataset.documentationUrl ?? ''}
-                            onChange={(e) => handleDatasetFieldChange('documentationUrl', e.target.value)}
-                            className="min-w-0 flex-1 rounded-none border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
-                            placeholder="https://..."
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setFileBrowserTarget({ kind: 'dataset', field: 'documentationUrl' })}
-                            className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-none border border-slate-300 bg-white px-3 py-2 text-sm text-slate-600 transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700"
-                            title={language === 'cn' ? '从服务器文件中选择' : 'Browse server files'}
-                          >
-                            <FolderSearch className="h-4 w-4" />
-                            {language === 'cn' ? '浏览' : 'Browse'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex justify-end">
-                      <button onClick={saveDataset} className={adminPrimaryButtonClass}>
-                        <Save className="h-4 w-4" />
-                        {language === 'cn' ? '保存修改' : 'Save Changes'}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {activeTab === 'keywords' && (
-                  <div className="space-y-6">
-                    <div>
-                      <h3 className="mb-3 text-sm font-medium text-slate-700">
-                        {language === 'cn' ? '当前关键词' : 'Current Keywords'}
-                      </h3>
-                      <div className="flex flex-wrap gap-2">
-                        {selectedDataset.keywords?.map((keyword) => {
-                          const keywordObj = keywords.find((item) => item.name === keyword);
-                          return (
-                            <span
-                              key={keyword}
-                              className="inline-flex items-center gap-1 rounded-none bg-blue-100 px-3 py-1 text-sm text-blue-700"
-                            >
-                              <Tag className="h-3 w-3" />
-                              {keyword}
-                              <button
-                                onClick={() =>
-                                  keywordObj && removeKeywordFromDataset(selectedDataset.id, keywordObj.id)
-                                }
-                                className="ml-1 hover:text-red-600"
-                              >
-                                <X className="h-3 w-3" />
-                              </button>
-                            </span>
-                          );
-                        })}
-                        {(!selectedDataset.keywords || selectedDataset.keywords.length === 0) && (
-                          <span className="text-sm text-slate-400">
-                            {language === 'cn' ? '暂无关键词' : 'No keywords'}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <h3 className="mb-3 text-sm font-medium text-slate-700">
-                        {language === 'cn' ? '添加关键词' : 'Add Keyword'}
-                      </h3>
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={newKeyword}
-                          onChange={(e) => setNewKeyword(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' && newKeyword.trim()) {
-                              addKeywordToDataset(selectedDataset.id, newKeyword.trim());
-                            }
-                          }}
-                          placeholder={language === 'cn' ? '输入关键词名称...' : 'Enter keyword name...'}
-                          className="flex-1 rounded-none border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
-                        />
-                        <button
-                          onClick={() => newKeyword.trim() && addKeywordToDataset(selectedDataset.id, newKeyword.trim())}
-                          disabled={!newKeyword.trim()}
-                          className="rounded-none bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          <Plus className="h-4 w-4" />
-                        </button>
-                      </div>
-                      <p className="mt-2 text-xs text-slate-500">
-                        {language === 'cn' ? '按回车可快速添加关键词。' : 'Press Enter to add a keyword.'}
-                      </p>
-                    </div>
-
-                    <div>
-                      <h3 className="mb-3 text-sm font-medium text-slate-700">
-                        {language === 'cn' ? '全部关键词' : 'All Keywords'}
-                      </h3>
-                      <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
-                        {keywords.map((keyword) => (
-                          <span
-                            key={keyword.id}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-none bg-slate-100 px-2 py-1 text-sm text-slate-600 hover:bg-slate-200"
-                            onClick={() => addKeywordToDataset(selectedDataset.id, keyword.name)}
-                          >
-                            <Plus className="h-3 w-3" />
-                            {keyword.name}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {activeTab === 'variables' && (
-                  <div className="space-y-4">
-                    <div className="text-sm text-slate-500">
-                      {language === 'cn' ? '共' : 'Total'} {variables.length}{' '}
-                      {language === 'cn' ? '个变量' : 'variables'}
-                    </div>
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="bg-slate-50 text-left">
-                            <th className="px-4 py-3 font-medium text-slate-700">
-                              {language === 'cn' ? '变量名' : 'Name'}
-                            </th>
-                            <th className="px-4 py-3 font-medium text-slate-700">
-                              {language === 'cn' ? '描述' : 'Description'}
-                            </th>
-                            <th className="px-4 py-3 font-medium text-slate-700">
-                              {language === 'cn' ? '单位' : 'Unit'}
-                            </th>
-                            <th className="px-4 py-3 font-medium text-slate-700">
-                              {language === 'cn' ? '年份' : 'Year'}
-                            </th>
-                            <th className="px-4 py-3 font-medium text-slate-700">
-                              {language === 'cn' ? '文件名' : 'Filename'}
-                            </th>
-                            <th className="px-4 py-3 font-medium text-slate-700">
-                              {language === 'cn' ? '下载地址' : 'Download URL'}
-                            </th>
-                            <th className="px-4 py-3 font-medium text-slate-700">
-                              {language === 'cn' ? '操作' : 'Actions'}
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {variables.map((variable) => (
-                            <tr key={variable.id} className="hover:bg-slate-50">
-                              <td className="px-4 py-3">
-                                {editingVariable?.id === variable.id ? (
-                                  <input
-                                    type="text"
-                                    value={editingVariable.name}
-                                    onChange={(e) => handleVariableFieldChange('name', e.target.value)}
-                                    className="w-full rounded-none border border-slate-300 px-2 py-1 focus:ring-2 focus:ring-blue-500"
-                                  />
-                                ) : (
-                                  <span className="font-mono text-blue-600">{variable.name}</span>
-                                )}
-                              </td>
-                              <td className="px-4 py-3">
-                                {editingVariable?.id === variable.id ? (
-                                  <input
-                                    type="text"
-                                    value={editingVariable.description || ''}
-                                    onChange={(e) => handleVariableFieldChange('description', e.target.value)}
-                                    className="w-full rounded-none border border-slate-300 px-2 py-1 focus:ring-2 focus:ring-blue-500"
-                                  />
-                                ) : (
-                                  <span className="text-slate-600">{variable.description || '-'}</span>
-                                )}
-                              </td>
-                              <td className="px-4 py-3">
-                                {editingVariable?.id === variable.id ? (
-                                  <input
-                                    type="text"
-                                    value={editingVariable.unit || ''}
-                                    onChange={(e) => handleVariableFieldChange('unit', e.target.value)}
-                                    className="w-20 rounded-none border border-slate-300 px-2 py-1 focus:ring-2 focus:ring-blue-500"
-                                  />
-                                ) : (
-                                  <span className="text-slate-600">{variable.unit || '-'}</span>
-                                )}
-                              </td>
-                              <td className="px-4 py-3 text-slate-600">{variable.year}</td>
-                              <td className="px-4 py-3">
-                                {editingVariable?.id === variable.id ? (
-                                  <input
-                                    type="text"
-                                    value={editingVariable.filename || ''}
-                                    onChange={(e) => handleVariableFieldChange('filename', e.target.value)}
-                                    className="w-full rounded-none border border-slate-300 px-2 py-1 focus:ring-2 focus:ring-blue-500"
-                                  />
-                                ) : (
-                                  <span className="font-mono text-xs text-slate-500">{variable.filename}</span>
-                                )}
-                              </td>
-                              <td className="px-4 py-3">
-                                {editingVariable?.id === variable.id ? (
-                                  <div className="flex gap-1.5">
-                                    <div className="min-w-0 flex-1">
-                                      <FileUploadField
-                                        value={editingVariable.downloadUrl || ''}
-                                        onChange={handleVariableUpload}
-                                        uploadScope={`dataset-${selectedDataset.id || 'variable'}`}
-                                        accept=".nc,.csv,.txt,.json,.zip,.gz"
-                                        placeholder="data/dataset/... or /uploads/files/..."
-                                      />
-                                    </div>
-                                    <button
-                                      type="button"
-                                      onClick={() => setFileBrowserTarget({ kind: 'variable' })}
-                                      className="mt-0.5 inline-flex flex-shrink-0 items-center rounded-none border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-500 transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700"
-                                      title={language === 'cn' ? '从服务器文件中选择' : 'Browse server files'}
-                                    >
-                                      <FolderSearch className="h-3.5 w-3.5" />
-                                    </button>
-                                  </div>
-                                ) : (
-                                  <a
-                                    href={variable.downloadUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="flex items-center gap-1 text-blue-600 hover:text-blue-800"
-                                  >
-                                    <Link className="h-3 w-3" />
-                                    <ExternalLink className="h-3 w-3" />
-                                  </a>
-                                )}
-                              </td>
-                              <td className="px-4 py-3">
-                                {editingVariable?.id === variable.id ? (
-                                  <div className="flex gap-1">
-                                    <button
-                                      onClick={() => saveVariable(variable)}
-                                      className="rounded-none p-1 text-emerald-600 hover:bg-emerald-50"
-                                      title={language === 'cn' ? '保存' : 'Save'}
-                                    >
-                                      <CheckCircle className="h-4 w-4" />
-                                    </button>
-                                    <button
-                                      onClick={() => setEditingVariable(null)}
-                                      className="rounded-none p-1 text-slate-400 hover:bg-slate-100"
-                                      title={language === 'cn' ? '取消' : 'Cancel'}
-                                    >
-                                      <X className="h-4 w-4" />
-                                    </button>
-                                  </div>
-                                ) : (
-                                  <button
-                                    onClick={() => setEditingVariable(variable)}
-                                    className="rounded-none p-1 text-slate-400 hover:bg-blue-50 hover:text-blue-600"
-                                    title={language === 'cn' ? '编辑' : 'Edit'}
-                                  >
-                                    <Edit3 className="h-4 w-4" />
-                                  </button>
-                                )}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                      {variables.length === 0 && (
-                        <div className="py-8 text-center text-slate-500">
-                          {language === 'cn' ? '暂无变量' : 'No variables'}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </>
-          ) : (
-            <div className="flex h-96 flex-col items-center justify-center text-slate-400">
-              <Database className="mb-4 h-16 w-16" />
-              <p>{language === 'cn' ? '请选择一个数据集进行编辑' : 'Select a dataset to edit'}</p>
-            </div>
-          )}
-        </div>
+        <DatasetListPanel
+          language={language}
+          datasets={datasets}
+          selectedDataset={selectedDataset}
+          onSelectDataset={selectDataset}
+        />
+        <DatasetDetailPanel
+          language={language}
+          selectedDataset={selectedDataset}
+          activeTab={activeTab}
+          onActiveTabChange={setActiveTab}
+          editingDataset={editingDataset}
+          onDatasetFieldChange={handleDatasetFieldChange}
+          onSaveDataset={saveDataset}
+          onOpenFileBrowser={setFileBrowserTarget}
+          keywords={keywords}
+          newKeyword={newKeyword}
+          onNewKeywordChange={setNewKeyword}
+          onAddKeyword={addKeywordToDataset}
+          onRemoveKeyword={removeKeywordFromDataset}
+          variables={variables}
+          editingVariable={editingVariable}
+          onVariableFieldChange={handleVariableFieldChange}
+          onVariableUpload={handleVariableUpload}
+          onSaveVariable={saveVariable}
+          onEditVariable={setEditingVariable}
+        />
       </div>
 
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="mx-4 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-none bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 p-4">
-              <h3 className="text-lg font-semibold text-slate-900">
-                {language === 'cn' ? '创建新数据集' : 'Create New Dataset'}
-              </h3>
-              <button onClick={() => setShowCreateModal(false)} className="text-slate-400 hover:text-slate-600">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="space-y-4 p-4">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  {language === 'cn' ? '数据集 ID *' : 'Dataset ID *'}
-                </label>
-                <input
-                  type="text"
-                  value={newDataset.id}
-                  onChange={(e) => setNewDataset((prev) => ({ ...prev, id: e.target.value }))}
-                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                  placeholder="e.g. landbench"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  {language === 'cn' ? '数据集名称 *' : 'Dataset Name *'}
-                </label>
-                <input
-                  type="text"
-                  value={newDataset.name}
-                  onChange={(e) => setNewDataset((prev) => ({ ...prev, name: e.target.value }))}
-                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                  placeholder={language === 'cn' ? '输入数据集名称' : 'Dataset name'}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  {language === 'cn' ? '简短描述' : 'Short Description'}
-                </label>
-                <textarea
-                  value={newDataset.description || ''}
-                  onChange={(e) => setNewDataset((prev) => ({ ...prev, description: e.target.value }))}
-                  rows={3}
-                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                  placeholder={language === 'cn' ? '简短描述' : 'Short description'}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  {language === 'cn' ? '详细描述' : 'Long Description'}
-                </label>
-                <textarea
-                  value={newDataset.longDescription || ''}
-                  onChange={(e) => setNewDataset((prev) => ({ ...prev, longDescription: e.target.value }))}
-                  rows={4}
-                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                  placeholder={language === 'cn' ? '详细描述' : 'Long description'}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  {language === 'cn' ? '访问权限' : 'Access Level'}
-                </label>
-                <select
-                  value={newDataset.accessLevel || 'Public'}
-                  onChange={(e) => setNewDataset((prev) => ({ ...prev, accessLevel: e.target.value }))}
-                  className="w-full rounded-none border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="Public">Public</option>
-                  <option value="Restricted">Restricted</option>
-                  <option value="Private">Private</option>
-                </select>
-              </div>
-            </div>
-            <div className="flex justify-end gap-3 border-t border-slate-200 p-4">
-              <button onClick={() => setShowCreateModal(false)} className={adminSecondaryButtonClass}>
-                {language === 'cn' ? '取消' : 'Cancel'}
-              </button>
-              <button onClick={handleCreateDataset} className={adminPrimaryButtonClass}>
-                {language === 'cn' ? '创建' : 'Create'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <CreateDatasetModal
+          language={language}
+          newDataset={newDataset}
+          onNewDatasetChange={setNewDataset}
+          onClose={() => setShowCreateModal(false)}
+          onCreateDataset={handleCreateDataset}
+        />
       )}
 
       {fileBrowserTarget && (
