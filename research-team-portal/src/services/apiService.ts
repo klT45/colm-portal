@@ -1,3 +1,4 @@
+import type { DocDto, DocTypeDto, SoftwareDto } from '../types/documents';
 import { httpClient } from './httpClient';
 import { NewsItem, TeamMember, ProductItem, ResearchArea, Facility, DatasetDetail, ResearchProject, Publication } from '../types';
 import { ModelItem } from '../types/models';
@@ -136,44 +137,14 @@ export const apiService = {
   },
 
   // Software
-  getSoftware: async (): Promise<any[]> => {
-    try {
-      return await httpClient.get<any[]>('/software');
-    } catch (error) {
-      console.warn('Failed to fetch software:', error);
-      return [];
-    }
-  },
+  getSoftware: async (): Promise<SoftwareDto[]> =>
+    requireArray<SoftwareDto>(await httpClient.get('/software'), 'Software API'),
 
-  // Document Types
-  getDocTypes: async (): Promise<any[]> => {
-    try {
-      return await httpClient.get<any[]>('/docs/types');
-    } catch (error) {
-      console.warn('Failed to fetch doc types:', error);
-      return [];
-    }
-  },
+  getDocTypes: async (): Promise<DocTypeDto[]> =>
+    requireArray<DocTypeDto>(await httpClient.get('/docs/types'), 'Document types API'),
 
-  // Documents
-  getDocs: async (): Promise<any[]> => {
-    try {
-      return await httpClient.get<any[]>('/docs');
-    } catch (error) {
-      console.warn('Failed to fetch docs:', error);
-      return [];
-    }
-  },
-
-  // Documents by type
-  getDocsByType: async (typeId: number): Promise<any[]> => {
-    try {
-      return await httpClient.get<any[]>(`/docs/type/${typeId}`);
-    } catch (error) {
-      console.warn('Failed to fetch docs by type:', error);
-      return [];
-    }
-  },
+  getDocs: async (): Promise<DocDto[]> =>
+    requireArray<DocDto>(await httpClient.get('/docs'), 'Documents API'),
 
   // Research Projects
   getResearchProjects: async (): Promise<ResearchProject[]> => {

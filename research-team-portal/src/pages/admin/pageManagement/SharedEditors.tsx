@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { FileUp, ImagePlus, Loader2, Plus, Trash2 } from 'lucide-react';
+import { useLanguage } from '../../../contexts/LanguageContext';
 import { RoutePath } from '../../../types';
 import { adminMediaService, UploadedMedia } from '../../../services/adminMediaService';
 import { resolveMediaUrl } from '../../../services/mediaUrl';
@@ -249,6 +250,7 @@ export const FileUploadField: React.FC<{
   accept = '.pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.zip,.rar,.7z,.tar,.gz,.exe,.msi,.nc,.csv,.txt,.json',
   placeholder,
 }) => {
+  const { t } = useLanguage();
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -261,7 +263,7 @@ export const FileUploadField: React.FC<{
       const uploaded = await adminMediaService.uploadFile(file, uploadScope);
       onChange(uploaded.relativePath || uploaded.url, uploaded);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to upload file.';
+      const message = error instanceof Error ? error.message : t('management.uploadFailed');
       window.alert(message);
     } finally {
       setIsUploading(false);
@@ -278,7 +280,7 @@ export const FileUploadField: React.FC<{
           value={value || ''}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="flex-1 rounded-none border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+          className="min-w-0 flex-1 rounded-none border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
         />
         <input
           ref={fileInputRef}
@@ -294,7 +296,7 @@ export const FileUploadField: React.FC<{
           className="inline-flex items-center gap-2 rounded-none border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
-          {isUploading ? 'Uploading' : 'Upload'}
+          {t(isUploading ? 'management.uploading' : 'management.upload')}
         </button>
       </div>
       {value ? (
