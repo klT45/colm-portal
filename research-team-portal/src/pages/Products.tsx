@@ -8,6 +8,8 @@ import { DatasetDistribution } from './products/DatasetDistribution';
 import { ModelsList } from './products/ModelsList';
 import { ProductsSystems } from './products/ProductsSystems';
 
+const productTabKeys = ['overview', 'dataset', 'model', 'system'];
+
 export const Products: React.FC = () => {
   const { language, t } = useLanguage();
   const { setItems, activeKey, setActiveKey } = useSecondaryNav();
@@ -18,6 +20,7 @@ export const Products: React.FC = () => {
 
   useEffect(() => {
     setItems([
+      { key: 'overview', label: 'nav.overview' },
       { key: 'dataset', label: 'products.tab.dataset' },
       { key: 'model', label: 'products.tab.model' },
       { key: 'system', label: 'products.tab.system' },
@@ -28,7 +31,7 @@ export const Products: React.FC = () => {
       if (fromState?.fromModelDetail) {
         setActiveKey('model');
       } else {
-        setActiveKey(null);
+        setActiveKey('overview');
       }
       isFirstMount.current = false;
     }
@@ -38,12 +41,13 @@ export const Products: React.FC = () => {
     setActiveKey(key);
   };
 
-  const isOverview = !activeKey;
+  const resolvedKey = productTabKeys.includes(activeKey ?? '') ? activeKey! : 'overview';
+  const isOverview = resolvedKey === 'overview';
   const subPageHeroByKey: Record<string, { titleKey: string; descKey: string }> = {
     model: { titleKey: 'products.tab.model', descKey: 'products.overview.modelDesc' },
     system: { titleKey: 'products.tab.system', descKey: 'products.overview.systemDesc' },
   };
-  const subPageHero = activeKey ? subPageHeroByKey[activeKey] : null;
+  const subPageHero = subPageHeroByKey[resolvedKey] ?? null;
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -56,8 +60,8 @@ export const Products: React.FC = () => {
         </>
       ) : (
         <>
-          {activeKey === 'dataset' && <DatasetDistribution />}
-          {activeKey === 'model' && (
+          {resolvedKey === 'dataset' && <DatasetDistribution />}
+          {resolvedKey === 'model' && (
             <>
               {subPageHero && (
                 <PageHero title={t(subPageHero.titleKey)} subtitle={t(subPageHero.descKey)} />
@@ -67,7 +71,7 @@ export const Products: React.FC = () => {
               </div>
             </>
           )}
-          {activeKey === 'system' && (
+          {resolvedKey === 'system' && (
             <>
               {subPageHero && (
                 <PageHero title={t(subPageHero.titleKey)} subtitle={t(subPageHero.descKey)} />

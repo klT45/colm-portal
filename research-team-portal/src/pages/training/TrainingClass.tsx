@@ -37,7 +37,7 @@ export const TrainingClass: React.FC = () => {
       { key: 'download', label: 'training.tab.download' },
     ]);
     if (isFirstMount.current) {
-      setActiveKey(null);
+      setActiveKey('intro');
       isFirstMount.current = false;
     }
   }, [setItems, setActiveKey]);

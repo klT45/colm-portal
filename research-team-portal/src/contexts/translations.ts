@@ -59,6 +59,7 @@ export const translations = {
     // About
     'about.title': 'About Us',
     'about.desc': 'Advancing land surface and land–atmosphere research through observations, modeling, and AI.',
+    'nav.overview': 'Overview',
     'about.tab.history': 'History',
     'about.tab.team': 'Team',
     'about.tab.research': 'Research Areas',
@@ -426,6 +427,7 @@ export const translations = {
     // About
     'about.title': '关于我们',
     'about.desc': '聚焦陆面过程与陆气相互作用，融合观测、模型与 AI 研究。',
+    'nav.overview': '概览',
     'about.tab.history': '发展历史',
     'about.tab.team': '团队成员',
     'about.tab.research': '研究方向',
