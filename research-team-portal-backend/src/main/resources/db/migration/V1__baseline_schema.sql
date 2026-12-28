@@ -353,7 +353,7 @@ CREATE TABLE IF NOT EXISTS `t_curriculum` (
   `c_number_limit`       INT          DEFAULT NULL COMMENT '课程参加人数限制',
   `c_teachers`           VARCHAR(200) DEFAULT NULL COMMENT '授课教师',
   PRIMARY KEY (`c_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8_unicode_ci COMMENT='培训课程表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='培训课程表';
 
 CREATE TABLE IF NOT EXISTS `t_curriculum_details` (
   `cd_id`         BIGINT       NOT NULL AUTO_INCREMENT COMMENT '课程内容编号',
@@ -365,7 +365,7 @@ CREATE TABLE IF NOT EXISTS `t_curriculum_details` (
   `c_id`          BIGINT       DEFAULT NULL COMMENT '课程编号',
   PRIMARY KEY (`cd_id`),
   KEY `idx_t_curriculum_details_c_id` (`c_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8_unicode_ci COMMENT='课程安排明细表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='课程安排明细表';
 
 CREATE TABLE IF NOT EXISTS `t_curriculum_work` (
   `cw_id`            BIGINT       NOT NULL AUTO_INCREMENT COMMENT '课程文件编号',
@@ -378,7 +378,7 @@ CREATE TABLE IF NOT EXISTS `t_curriculum_work` (
   `cf_upload_time`   DATETIME     DEFAULT NULL COMMENT '上传时间',
   PRIMARY KEY (`cw_id`),
   KEY `idx_t_curriculum_work_c_id` (`c_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8_unicode_ci COMMENT='课程资料文件表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='课程资料文件表';
 
 CREATE TABLE IF NOT EXISTS `t_register_info` (
   `r_id`                         BIGINT        NOT NULL AUTO_INCREMENT COMMENT '报名信息编号',
@@ -409,7 +409,7 @@ CREATE TABLE IF NOT EXISTS `t_register_info` (
   UNIQUE KEY `uk_t_register_info_course_user` (`c_id`, `r_user_id`),
   KEY `idx_t_register_info_course` (`c_id`),
   KEY `idx_t_register_info_review_status` (`r_review_status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8_unicode_ci COMMENT='培训课程报名申请表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='培训课程报名申请表';
 
 CREATE TABLE IF NOT EXISTS `training_assignment_submissions` (
   `tas_id`            BIGINT       NOT NULL AUTO_INCREMENT COMMENT '作业提交编号',
