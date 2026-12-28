@@ -88,12 +88,16 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
   }, [currentPath, clearSecondaryNav]);
 
   const showSecondaryNav = secondaryItems.length > 0;
+  const effectiveSecondaryActiveKey =
+    secondaryActiveKey && secondaryItems.some((item) => item.key === secondaryActiveKey)
+      ? secondaryActiveKey
+      : secondaryItems[0]?.key ?? null;
   const compactBrandTitle = 'LAIRG';
   const compactBrandSubtitle = language === 'cn' ? '中山大学' : 'Sun Yat-sen University';
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-[60] border-b border-slate-800 bg-slate-950/95 text-slate-100 backdrop-blur">
+      <header translate="no" className="notranslate sticky top-0 z-[60] border-b border-slate-800 bg-slate-950/95 text-slate-100 backdrop-blur">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-[72px] items-center justify-between gap-4 lg:hidden">
             <button
@@ -249,14 +253,14 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
         </div>
 
         {showSecondaryNav && (
-          <div className="hidden border-t border-slate-800 bg-slate-900/45 lg:block">
+          <div className="hidden border-t border-slate-800 bg-slate-900 lg:block">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="nav-scrollbar-none flex min-h-[52px] items-stretch justify-start gap-8 overflow-x-auto">
+              <div className="nav-scrollbar-none flex min-h-[48px] items-stretch justify-center gap-2 overflow-x-auto xl:gap-4">
                 {secondaryItems.map((item) => (
                   <button
                     key={item.key}
                     onClick={() => {
-                      if (secondaryActiveKey === item.key) {
+                      if (effectiveSecondaryActiveKey === item.key) {
                         window.dispatchEvent(
                           new CustomEvent('secondary-nav:reselect', {
                             detail: { key: item.key },
@@ -265,9 +269,9 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
                       }
                       setSecondaryActiveKey(item.key);
                     }}
-                    className={`relative flex shrink-0 items-center text-center text-sm font-semibold transition-colors duration-200 ${
-                      secondaryActiveKey === item.key
-                        ? 'text-white after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-sky-400'
+                    className={`relative flex shrink-0 items-center whitespace-nowrap px-3 text-center text-sm font-medium transition-colors duration-200 ${
+                      effectiveSecondaryActiveKey === item.key
+                        ? 'text-white after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-sky-400'
                         : 'text-slate-300 hover:text-white'
                     }`}
                   >
@@ -280,14 +284,14 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
         )}
 
         {showSecondaryNav && (
-          <div className="border-t border-slate-800 bg-slate-900/50 lg:hidden">
+          <div className="border-t border-slate-800 bg-slate-900 lg:hidden">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="nav-scrollbar-none flex min-h-[48px] items-stretch justify-start gap-6 overflow-x-auto">
+              <div className="nav-scrollbar-none flex min-h-[44px] items-stretch justify-start gap-5 overflow-x-auto">
                 {secondaryItems.map((item) => (
                   <button
                     key={item.key}
                     onClick={() => {
-                      if (secondaryActiveKey === item.key) {
+                      if (effectiveSecondaryActiveKey === item.key) {
                         window.dispatchEvent(
                           new CustomEvent('secondary-nav:reselect', {
                             detail: { key: item.key },
@@ -296,8 +300,8 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
                       }
                       setSecondaryActiveKey(item.key);
                     }}
-                    className={`relative flex shrink-0 items-center text-sm font-semibold transition-colors duration-200 ${
-                      secondaryActiveKey === item.key
+                    className={`relative flex shrink-0 items-center whitespace-nowrap text-sm font-medium transition-colors duration-200 ${
+                      effectiveSecondaryActiveKey === item.key
                         ? 'text-white after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-sky-400'
                         : 'text-slate-300 hover:text-white'
                     }`}

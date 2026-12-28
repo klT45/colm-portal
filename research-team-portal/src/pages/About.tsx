@@ -10,6 +10,8 @@ import { AboutTeam } from './about/AboutTeam';
 import { AboutResearch } from './about/AboutResearch';
 import { AboutCareers } from './about/AboutCareers';
 
+const aboutTabKeys = ['overview', 'history', 'team', 'research', 'careers'];
+
 const aboutHeroContentByKey: Record<string, { titleKey: string; descKey: string }> = {
   history: { titleKey: 'about.tab.history', descKey: 'about.overview.historyDesc' },
   team: { titleKey: 'about.tab.team', descKey: 'about.overview.teamDesc' },
@@ -31,15 +33,15 @@ export const About: React.FC = () => {
   useEffect(() => {
     setItems(
       [
+        { key: 'overview', label: 'nav.overview' },
         { key: 'history', label: 'about.tab.history' },
         { key: 'team', label: 'about.tab.team' },
         { key: 'research', label: 'about.tab.research' },
         { key: 'careers', label: 'about.tab.careers' },
       ]
     );
-    // 只在首次挂载时设置为 null
     if (isFirstMount.current) {
-      setActiveKey(null);
+      setActiveKey('overview');
       isFirstMount.current = false;
     }
   }, [setItems, setActiveKey]);
@@ -77,7 +79,9 @@ export const About: React.FC = () => {
     setActiveKey(key);
   };
 
-  const heroContent = activeKey ? aboutHeroContentByKey[activeKey] : null;
+  const resolvedKey =
+    activeKey && aboutTabKeys.includes(activeKey) ? activeKey : 'overview';
+  const heroContent = resolvedKey !== 'overview' ? aboutHeroContentByKey[resolvedKey] : null;
   const heroTitle = heroContent ? t(heroContent.titleKey) : t('about.title');
   const heroDesc = heroContent ? t(heroContent.descKey) : t('about.desc');
 
@@ -99,9 +103,9 @@ export const About: React.FC = () => {
 
       <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8 lg:py-8">
         <div className="rounded-none border border-slate-200/80 bg-white px-5 py-6 shadow-sm md:px-7 md:py-7 lg:px-8">
-          {!activeKey && <AboutOverview t={t} onNavigate={handleNavigateToSection} />}
-          {activeKey === 'history' && <AboutHistory t={t} />}
-          {activeKey === 'team' && (
+          {resolvedKey === 'overview' && <AboutOverview t={t} onNavigate={handleNavigateToSection} />}
+          {resolvedKey === 'history' && <AboutHistory t={t} />}
+          {resolvedKey === 'team' && (
             teamError ? (
               <div className="rounded-none border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">
                 {teamError}
@@ -114,8 +118,8 @@ export const About: React.FC = () => {
               <AboutTeam team={team} />
             )
           )}
-          {activeKey === 'research' && <AboutResearch language={language} />}
-          {activeKey === 'careers' && <AboutCareers t={t} />}
+          {resolvedKey === 'research' && <AboutResearch language={language} />}
+          {resolvedKey === 'careers' && <AboutCareers t={t} />}
         </div>
       </div>
     </div>

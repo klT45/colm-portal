@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { translations } from './translations';
 
 type Language = 'en' | 'cn';
@@ -13,6 +13,9 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export const LanguageProvider = ({ children }: { children?: ReactNode }) => {
   const [language, setLanguage] = useState<Language>('en');
+  useEffect(() => {
+    document.documentElement.lang = language === 'cn' ? 'zh-CN' : 'en';
+  }, [language]);
   const t = useCallback((text: string): string => {
     const dictionary: Readonly<Record<string, string>> = translations[language];
     return Object.hasOwn(dictionary, text) ? dictionary[text] : text;
