@@ -1,4 +1,4 @@
-import { API_BASE_URL, httpClient } from './httpClient';
+import { httpClient } from './httpClient';
 
 export interface TrainingCourse {
   id: number;
@@ -122,8 +122,8 @@ export const trainingService = {
     return httpClient.get<TrainingMaterial[]>('/training/materials');
   },
 
-  publicMaterialUrl(path: string, inline = false): string {
-    return `${API_BASE_URL}${path}${inline ? '?inline=true' : ''}`;
+  fetchPublicMaterialFile(path: string): Promise<{ blob: Blob; filename: string }> {
+    return httpClient.download(path);
   },
 
   createRegistration(courseId: number, data: TrainingRegistrationRequest): Promise<TrainingRegistration> {

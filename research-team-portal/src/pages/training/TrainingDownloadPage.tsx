@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Download, ExternalLink, FileText, FolderOpen } from 'lucide-react';
+import { BookOpen, Download, ExternalLink, FileText, FolderOpen, LoaderCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useSecondaryNav } from '../../contexts/SecondaryNavContext';
@@ -20,6 +20,45 @@ export const TrainingDownloadPage: React.FC = () => {
   const [materials, setMaterials] = useState<TrainingMaterial[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+
+  const handleDownload = async (item: TrainingMaterial) => {
+    setBusyKey(`dl-${item.id}`);
+    setError('');
+    try {
+      const { blob, filename } = await trainingService.fetchPublicMaterialFile(item.downloadUrl);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = item.name || filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : (lang === 'cn' ? '资料下载失败' : 'Download failed'));
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleView = async (item: TrainingMaterial) => {
+    const tab = window.open('', '_blank');
+    setBusyKey(`view-${item.id}`);
+    setError('');
+    try {
+      const { blob } = await trainingService.fetchPublicMaterialFile(`${item.downloadUrl}?inline=true`);
+      const url = URL.createObjectURL(blob);
+      if (tab) tab.location.href = url;
+      else window.open(url, '_blank');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (err) {
+      if (tab) tab.close();
+      setError(err instanceof Error ? err.message : (lang === 'cn' ? '资料预览失败' : 'Preview failed'));
+    } finally {
+      setBusyKey(null);
+    }
+  };
   const lang = language === 'en' ? 'en' : 'cn';
 
   useEffect(() => {
@@ -106,45 +145,45 @@ export const TrainingDownloadPage: React.FC = () => {
                 </div>
                 <div className="divide-y divide-slate-100">
                   {items.map((item) => {
-                    const url = trainingService.publicMaterialUrl(item.downloadUrl);
-                    const previewUrl = trainingService.publicMaterialUrl(item.downloadUrl, true);
+                    const downloadKey = `dl-${item.id}`;
+                    const viewKey = `view-${item.id}`;
                     return (
                       <div key={item.id} className="flex items-center justify-between gap-4 px-5 py-4">
                         <div className="min-w-0">
-                          <a
-                            href={previewUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="flex items-center gap-2 truncate text-sm font-semibold text-slate-900 hover:text-blue-600"
+                          <button
+                            type="button"
+                            onClick={() => void handleView(item)}
+                            className="flex max-w-full items-center gap-2 text-left text-sm font-semibold text-slate-900 hover:text-blue-600"
                             title={item.name}
                           >
                             <FileText className="h-4 w-4 shrink-0 text-slate-500" />
                             <span className="truncate">{item.name}</span>
-                          </a>
+                          </button>
                           <div className="mt-1 pl-6 text-xs text-slate-500">{formatFileSize(item.fileSize, item.format)}</div>
                         </div>
                         <div className="flex shrink-0 items-center gap-3">
-                          <a
-                            href={previewUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700"
+                          <button
+                            type="button"
+                            disabled={busyKey !== null}
+                            onClick={() => void handleView(item)}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700 disabled:text-slate-400"
                           >
-                            <ExternalLink className="h-3.5 w-3.5" />
+                            {busyKey === viewKey ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <ExternalLink className="h-3.5 w-3.5" />}
                             {lang === 'cn' ? '查看' : 'View'}
-                          </a>
-                          <a
-                            href={url}
-                            download={item.name}
-                            className="inline-flex items-center gap-1.5 rounded-none bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busyKey !== null}
+                            onClick={() => void handleDownload(item)}
+                            className="inline-flex items-center gap-1.5 rounded-none bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:bg-slate-400"
                           >
-                            <Download className="h-3.5 w-3.5" />
+                            {busyKey === downloadKey ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
                             {lang === 'cn' ? '下载' : 'Download'}
-                          </a>
+                          </button>
                         </div>
                       </div>
                     );
-                  })}
+                                    })}
                 </div>
               </section>
             ))}
