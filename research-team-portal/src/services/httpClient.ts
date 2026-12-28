@@ -79,7 +79,7 @@ class HttpClient {
 
   async download(endpoint: string): Promise<{ blob: Blob; filename: string }> {
     const token = session.getAccessToken();
-    const headers: HeadersInit = {};
+    const headers: HeadersInit = { 'ngrok-skip-browser-warning': '1' };
     if (token) {
       (headers as Record<string, string>)['Authorization'] = `Bearer ${token}`;
     }

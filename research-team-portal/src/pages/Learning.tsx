@@ -1,19 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { FileText, Video, Calendar, Download, Folder, MapPin, Pin, UserRound } from 'lucide-react';
+import { FileText, Video, Calendar, Download, Folder, LoaderCircle, MapPin, Pin, UserRound } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { useAuth } from '../contexts/AuthContext';
-import { RoutePath } from '../types';
 import { apiService } from '../services/apiService';
-import { API_BASE_URL } from '../services/httpClient';
 import { MeetingNotice, meetingNoticeService } from '../services/meetingNoticeService';
 import { PageHero } from '../components/ui/PageHero';
 import type { DocDto, DocTypeDto } from '../types/documents';
 
 export const Learning: React.FC = () => {
   const { t, language } = useLanguage();
-  const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
 
   const [docTypes, setDocTypes] = useState<DocTypeDto[]>([]);
   const [docs, setDocs] = useState<DocDto[]>([]);
@@ -21,13 +15,8 @@ export const Learning: React.FC = () => {
   const [selectedTypeId, setSelectedTypeId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [docsFailed, setDocsFailed] = useState(false);
-
-  const onDownloadClick = () => {
-    if (!isAuthenticated) {
-      navigate(RoutePath.LOGIN, { replace: false });
-      return;
-    }
-  };
+  const [downloadingId, setDownloadingId] = useState<number | null>(null);
+  const [downloadError, setDownloadError] = useState('');
 
   useEffect(() => {
     const fetchDocData = async () => {
@@ -65,12 +54,25 @@ export const Learning: React.FC = () => {
     };
   }, [language]);
 
-  const handleDownload = (id: number) => {
-    if (!isAuthenticated) {
-      onDownloadClick();
-      return;
+  const handleDownload = async (doc: DocDto) => {
+    if (downloadingId !== null) return;
+    setDownloadingId(doc.id);
+    setDownloadError('');
+    try {
+      const { blob, filename } = await apiService.downloadDoc(doc.id);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename !== 'download' ? filename : `${doc.docName}.${doc.fileType}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch (error) {
+      setDownloadError(error instanceof Error ? error.message : (language === 'cn' ? '资料下载失败' : 'Failed to download document'));
+    } finally {
+      setDownloadingId(null);
     }
-    window.open(`${API_BASE_URL}/docs/download/${id}`, '_blank');
   };
 
   const filteredDocs = selectedTypeId
@@ -141,6 +143,11 @@ export const Learning: React.FC = () => {
                           </div>
                         )}
 
+                        {downloadError && (
+                          <div role="alert" className="mb-3 rounded-none border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-600">
+                            {downloadError}
+                          </div>
+                        )}
                         <div className="overflow-hidden rounded-none border border-slate-200 bg-white">
                             {loading ? (
                               <div className="flex h-32 items-center justify-center">
@@ -159,10 +166,8 @@ export const Learning: React.FC = () => {
                               {filteredDocs.map((doc) => (
                                 <div
                                   key={doc.id}
-                                  className={`group flex items-center justify-between px-5 py-4 ${
-                                    isAuthenticated ? 'cursor-pointer' : 'cursor-not-allowed opacity-70'
-                                  }`}
-                                  onClick={() => handleDownload(doc.id)}
+                                  className="group flex cursor-pointer items-center justify-between px-5 py-4"
+                                  onClick={() => void handleDownload(doc)}
                                 >
                                     <div className="flex items-center space-x-3">
                                       {getFileIcon(doc.fileType)}
@@ -175,7 +180,9 @@ export const Learning: React.FC = () => {
                                         {doc.updateTime && (
                                           <span className="mr-3">{doc.updateTime.split('T')[0]}</span>
                                         )}
-                                        <Download size={14} className="group-hover:text-blue-600" />
+                                        {downloadingId === doc.id
+                                          ? <LoaderCircle size={14} className="animate-spin text-blue-600" />
+                                          : <Download size={14} className="group-hover:text-blue-600" />}
                                     </div>
                                 </div>
                               ))}
