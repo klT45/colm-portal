@@ -3,6 +3,9 @@ import { Navigate, Route } from 'react-router-dom';
 import { AdminLayout } from '../components/AdminLayout';
 import { RouteFallback } from '../components/RouteFallback';
 
+const AdminResearchManagement = lazy(() =>
+  import('../pages/admin/AdminResearchManagement').then((m) => ({ default: m.AdminResearchManagement }))
+);
 const AdminDashboard = lazy(() =>
   import('../pages/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
 );
@@ -64,6 +67,7 @@ export const adminRoutes = (
     <Route path="training/submissions" element={<AdminTrainingRegistrationManagement />} />
     <Route path="datasets" element={<AdminDatasetManagement />} />
     <Route path="models" element={<AdminModelManagement />} />
+    <Route path="research" element={<AdminResearchManagement />} />
     <Route path="docs" element={<AdminDocManagement />} />
     <Route path="mail-templates" element={<AdminMailTemplateManagement />} />
     <Route path="*" element={<Navigate to="/admin" replace />} />

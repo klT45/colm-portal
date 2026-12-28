@@ -4,7 +4,7 @@ import type {
   DatasetDto,
   KeywordDto,
   UpdateDatasetRequest,
-  UpdateVariableRequest,
+  VariableDraft,
   VariableDto,
 } from '../../../services/adminDatasetService';
 import type { UploadedMedia } from '../../../services/adminMediaService';
@@ -28,11 +28,13 @@ interface DatasetDetailPanelProps {
   onAddKeyword: (datasetId: string, keywordName: string) => void;
   onRemoveKeyword: (datasetId: string, keywordId: number) => void;
   variables: VariableDto[];
-  editingVariable: VariableDto | null;
-  onVariableFieldChange: (field: keyof UpdateVariableRequest, value: string) => void;
+  editingVariable: VariableDraft | null;
+  onVariableFieldChange: (field: keyof VariableDraft, value: string | number) => void;
   onVariableUpload: (value: string, uploaded?: UploadedMedia) => void;
-  onSaveVariable: (variable: VariableDto) => void;
-  onEditVariable: (variable: VariableDto | null) => void;
+  onSaveVariable: () => void;
+  loadingVariables: boolean;
+  onDeleteRecord: (variable?: VariableDto) => void;
+  onEditVariable: (variable: VariableDraft | null) => void;
 }
 
 export const DatasetDetailPanel: React.FC<DatasetDetailPanelProps> = ({
@@ -54,16 +56,18 @@ export const DatasetDetailPanel: React.FC<DatasetDetailPanelProps> = ({
   onVariableFieldChange,
   onVariableUpload,
   onSaveVariable,
+  loadingVariables,
+  onDeleteRecord,
   onEditVariable,
 }) => {
   return (
         <div className="overflow-hidden rounded-none border border-slate-200 bg-white lg:col-span-2">
           {selectedDataset ? (
             <>
-              <div className="flex border-b border-slate-200">
+              <div className="flex flex-wrap border-b border-slate-200">
                 <button
                   onClick={() => onActiveTabChange('info')}
-                  className={`px-6 py-3 text-sm font-medium transition-colors ${
+                  className={`px-3 py-3 text-sm sm:px-6 font-medium transition-colors ${
                     activeTab === 'info'
                       ? 'border-b-2 border-blue-600 text-blue-600'
                       : 'text-slate-500 hover:text-slate-700'
@@ -74,7 +78,7 @@ export const DatasetDetailPanel: React.FC<DatasetDetailPanelProps> = ({
                 </button>
                 <button
                   onClick={() => onActiveTabChange('keywords')}
-                  className={`px-6 py-3 text-sm font-medium transition-colors ${
+                  className={`px-3 py-3 text-sm sm:px-6 font-medium transition-colors ${
                     activeTab === 'keywords'
                       ? 'border-b-2 border-blue-600 text-blue-600'
                       : 'text-slate-500 hover:text-slate-700'
@@ -85,7 +89,7 @@ export const DatasetDetailPanel: React.FC<DatasetDetailPanelProps> = ({
                 </button>
                 <button
                   onClick={() => onActiveTabChange('variables')}
-                  className={`px-6 py-3 text-sm font-medium transition-colors ${
+                  className={`px-3 py-3 text-sm sm:px-6 font-medium transition-colors ${
                     activeTab === 'variables'
                       ? 'border-b-2 border-blue-600 text-blue-600'
                       : 'text-slate-500 hover:text-slate-700'
@@ -121,7 +125,9 @@ export const DatasetDetailPanel: React.FC<DatasetDetailPanelProps> = ({
                   />
                 )}
 
-                {activeTab === 'variables' && (
+                {activeTab === 'variables' && (loadingVariables ? (
+                  <p className="text-sm text-slate-500">{language === 'cn' ? '加载中…' : 'Loading…'}</p>
+                ) : (
                   <VariableEditorSection
                     language={language}
                     selectedDataset={selectedDataset}
@@ -130,9 +136,17 @@ export const DatasetDetailPanel: React.FC<DatasetDetailPanelProps> = ({
                     onVariableFieldChange={onVariableFieldChange}
                     onVariableUpload={onVariableUpload}
                     onSaveVariable={onSaveVariable}
+                    onDeleteVariable={onDeleteRecord}
                     onEditVariable={onEditVariable}
                     onOpenFileBrowser={onOpenFileBrowser}
                   />
+                ))}
+                {activeTab === 'info' && (
+                  <div className="mt-6 border-t border-slate-200 pt-4">
+                    <button onClick={() => onDeleteRecord()} className="rounded-none border border-slate-200 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                      {language === 'cn' ? '删除数据集' : 'Delete dataset'}
+                    </button>
+                  </div>
                 )}
               </div>
             </>
