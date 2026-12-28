@@ -5,6 +5,9 @@ spring:
     username: sa
     password: ''
     driver-class-name: org.h2.Driver
+  flyway:
+    # 既有集成测试继续使用下方 schema-test.sql 显式建表；Flyway 空库建表与已有库 baseline 行为由 FlywayBaselineMigrationTest 专项验证
+    enabled: false
   sql:
     init:
       # 用显式 schema 建表，约束与生产 MySQL 对齐（尤其 users.phone 可空 + 唯一索引）
