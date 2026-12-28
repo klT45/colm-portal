@@ -53,7 +53,7 @@ public class ResearchProjectService {
         if (request.getRole() != null) entity.setRole(request.getRole());
         if (request.getFundingAgency() != null) entity.setFundingAgency(request.getFundingAgency());
         if (request.getStartYear() != null) entity.setStartYear(request.getStartYear());
-        if (request.getEndYear() != null) entity.setEndYear(request.getEndYear());
+        if (request.hasEndYear()) entity.setEndYear(request.getEndYear());
         if (request.getDescription() != null) entity.setDescription(request.getDescription());
 
         repository.save(entity);

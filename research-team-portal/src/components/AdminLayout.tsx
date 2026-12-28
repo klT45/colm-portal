@@ -8,6 +8,7 @@ import {
   Box,
   ChevronRight,
   ClipboardList,
+  LibraryBig,
   ContactRound,
   FileText,
   Globe,
@@ -110,6 +111,13 @@ export const AdminLayout: React.FC = () => {
       labelEn: 'Training Management',
       icon: <ClipboardList size={18} />,
       path: '/admin/training',
+    },
+    {
+      key: 'research',
+      label: '论文与科研项目',
+      labelEn: 'Publications & Projects',
+      icon: <LibraryBig size={18} />,
+      path: '/admin/research',
     },
     {
       key: 'docs',

@@ -6,6 +6,7 @@ public class UpdateResearchProjectRequest {
     private String fundingAgency;
     private Integer startYear;
     private Integer endYear;
+    private boolean endYearProvided;
     private String description;
 
     public String getProjectName() { return projectName; }
@@ -21,7 +22,11 @@ public class UpdateResearchProjectRequest {
     public void setStartYear(Integer startYear) { this.startYear = startYear; }
 
     public Integer getEndYear() { return endYear; }
-    public void setEndYear(Integer endYear) { this.endYear = endYear; }
+    public void setEndYear(Integer endYear) {
+        this.endYear = endYear;
+        this.endYearProvided = true;
+    }
+    public boolean hasEndYear() { return endYearProvided; }
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }

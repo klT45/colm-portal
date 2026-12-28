@@ -64,6 +64,8 @@ export interface VariableDto {
   downloadUrl?: string;
 }
 
+export type VariableDraft = Omit<VariableDto, 'id'> & { id?: number };
+
 export interface UpdateVariableRequest {
   name?: string;
   description?: string;
@@ -102,7 +104,7 @@ export const adminDatasetService = {
   },
 
   deleteDataset: async (id: string): Promise<void> => {
-    return httpClient.delete(`/admin/datasets/${id}`);
+    return httpClient.delete(`/admin/datasets/${encodeURIComponent(id)}`);
   },
 
   // ========== Keyword CRUD ==========
@@ -136,10 +138,13 @@ export const adminDatasetService = {
   // ========== Variable CRUD ==========
 
   getVariablesForDataset: async (datasetId: string): Promise<VariableDto[]> => {
-    return httpClient.get<VariableDto[]>(`/admin/datasets/${datasetId}/variables`);
+    return httpClient.get<VariableDto[]>(`/admin/datasets/${encodeURIComponent(datasetId)}/variables`);
   },
 
-  updateVariable: async (id: number, data: any): Promise<VariableDto> => {
+  createVariable: (data: Omit<VariableDto, 'id'>): Promise<VariableDto> =>
+    httpClient.post<VariableDto>('/admin/datasets/variables', data),
+
+  updateVariable: async (id: number, data: Omit<VariableDto, 'id'>): Promise<VariableDto> => {
     return httpClient.put<VariableDto>(`/admin/datasets/variables/${id}`, data);
   },
 

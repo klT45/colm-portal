@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { adminDatasetService } from '../../services/adminDatasetService';
 import type {
@@ -6,7 +6,7 @@ import type {
   DatasetDto,
   KeywordDto,
   UpdateDatasetRequest,
-  UpdateVariableRequest,
+  VariableDraft,
   VariableDto,
 } from '../../services/adminDatasetService';
 import type { UploadedMedia } from '../../services/adminMediaService';
@@ -36,7 +36,10 @@ export const AdminDatasetManagement: React.FC = () => {
   const [success, setSuccess] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>('info');
   const [editingDataset, setEditingDataset] = useState<UpdateDatasetRequest>({});
-  const [editingVariable, setEditingVariable] = useState<VariableDto | null>(null);
+  const [editingVariable, setEditingVariable] = useState<VariableDraft | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [loadingVariables, setLoadingVariables] = useState(false);
+  const variableRequest = useRef(0);
   const [newKeyword, setNewKeyword] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newDataset, setNewDataset] = useState<CreateDatasetRequest>({
@@ -75,7 +78,8 @@ export const AdminDatasetManagement: React.FC = () => {
 
       if (selectedDataset) {
         const refreshed = datasetsData.find((item) => item.id === selectedDataset.id) || null;
-        setSelectedDataset(refreshed);
+        if (refreshed) await selectDataset(refreshed);
+        else setSelectedDataset(null);
       }
     } catch (err) {
       console.error(err);
@@ -86,16 +90,21 @@ export const AdminDatasetManagement: React.FC = () => {
   };
 
   const selectDataset = async (dataset: DatasetDto) => {
+    const request = ++variableRequest.current;
+    setError(null);
+    setVariables([]);
+    setLoadingVariables(true);
     setSelectedDataset(dataset);
     setEditingDataset({});
     setEditingVariable(null);
     setActiveTab('info');
     try {
       const vars = await adminDatasetService.getVariablesForDataset(dataset.id);
-      setVariables(vars);
-    } catch (err) {
-      console.error('Failed to fetch variables:', err);
-      showError(language === 'cn' ? '获取变量列表失败' : 'Failed to fetch variables');
+      if (request === variableRequest.current) setVariables(vars);
+    } catch {
+      if (request === variableRequest.current) showError(language === 'cn' ? '获取变量列表失败' : 'Failed to fetch variables');
+    } finally {
+      if (request === variableRequest.current) setLoadingVariables(false);
     }
   };
 
@@ -116,7 +125,7 @@ export const AdminDatasetManagement: React.FC = () => {
     }
   };
 
-  const handleVariableFieldChange = (field: keyof UpdateVariableRequest, value: string) => {
+  const handleVariableFieldChange = (field: keyof VariableDraft, value: string | number) => {
     if (!editingVariable) return;
     setEditingVariable((prev) => (prev ? { ...prev, [field]: value } : null));
   };
@@ -148,24 +157,59 @@ export const AdminDatasetManagement: React.FC = () => {
     setFileBrowserTarget(null);
   };
 
-  const saveVariable = async (variable: VariableDto) => {
-    if (!editingVariable) return;
+  const saveVariable = async () => {
+    if (!editingVariable || busy) return;
+    const { id, datasetId, year, ...fields } = editingVariable;
+    fields.name = fields.name.trim();
+    fields.filename = fields.filename.trim();
+    if (!fields.name || !fields.filename || !Number.isInteger(year) || year < 1 || year > 9999) {
+      showError(language === 'cn' ? '请填写变量名、年份和文件名' : 'Enter a variable name, year and filename');
+      return;
+    }
+    setBusy(true);
+    setError(null);
     try {
-      const updateData: UpdateVariableRequest = {
-        name: editingVariable.name,
-        description: editingVariable.description,
-        unit: editingVariable.unit,
-        filename: editingVariable.filename,
-        size: editingVariable.size,
-        downloadUrl: editingVariable.downloadUrl,
-      };
-      const updated = await adminDatasetService.patchVariable(variable.id, updateData);
-      setVariables((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+      if (id === undefined) {
+        const created = await adminDatasetService.createVariable({ datasetId, year, ...fields });
+        setVariables(prev => [created, ...prev]);
+      } else {
+        const updated = await adminDatasetService.patchVariable(id, fields);
+        setVariables(prev => prev.map(item => item.id === id ? updated : item));
+      }
       setEditingVariable(null);
       showSuccess(language === 'cn' ? '变量保存成功' : 'Variable saved successfully');
-    } catch (err) {
-      console.error(err);
-      showError(language === 'cn' ? '变量保存失败' : 'Failed to save variable');
+    } catch {
+      showError(language === 'cn' ? '变量保存失败，请检查同年是否有重名变量' : 'Save failed. Check for duplicate names in the same year.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const deleteRecord = async (variable?: VariableDto) => {
+    if (!selectedDataset || busy) return;
+    const cn = language === 'cn';
+    const target = variable ? `${variable.name} (${variable.year})` : `${selectedDataset.name} (${selectedDataset.id})`;
+    const note = variable ? '' : cn ? '同时移除关联变量和关键词关系。' : 'Related variables and keyword links will also be removed. ';
+    if (!window.confirm(cn ? `确认删除“${target}”？${note}原始文件不会删除。` : `Delete “${target}”? ${note}Source files will not be deleted.`)) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (variable) {
+        await adminDatasetService.deleteVariable(variable.id);
+        setVariables(prev => prev.filter(item => item.id !== variable.id));
+      } else {
+        await adminDatasetService.deleteDataset(selectedDataset.id);
+        variableRequest.current++;
+        setDatasets(prev => prev.filter(item => item.id !== selectedDataset.id));
+        setSelectedDataset(null);
+        setEditingVariable(null);
+        setVariables([]);
+      }
+      showSuccess(cn ? '删除成功' : 'Deleted successfully');
+    } catch {
+      showError(cn ? '删除失败' : 'Delete failed');
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -257,11 +301,11 @@ export const AdminDatasetManagement: React.FC = () => {
             </div>
           </div>
           <div className={adminHeaderActionsClass}>
-            <button onClick={() => setShowCreateModal(true)} className={adminPrimaryButtonClass}>
+            <button disabled={busy} onClick={() => setShowCreateModal(true)} className={adminPrimaryButtonClass}>
               <Plus className="h-4 w-4" />
               {language === 'cn' ? '新建数据集' : 'Create Dataset'}
             </button>
-            <button onClick={fetchData} className={adminSecondaryButtonClass}>
+            <button disabled={busy} onClick={fetchData} className={adminSecondaryButtonClass}>
               <RefreshCw className="h-4 w-4" />
               {language === 'cn' ? '刷新' : 'Refresh'}
             </button>
@@ -289,7 +333,7 @@ export const AdminDatasetManagement: React.FC = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <fieldset disabled={busy} className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-3">
         <DatasetListPanel
           language={language}
           datasets={datasets}
@@ -316,8 +360,10 @@ export const AdminDatasetManagement: React.FC = () => {
           onVariableUpload={handleVariableUpload}
           onSaveVariable={saveVariable}
           onEditVariable={setEditingVariable}
+          loadingVariables={loadingVariables}
+          onDeleteRecord={deleteRecord}
         />
-      </div>
+      </fieldset>
 
       {showCreateModal && (
         <CreateDatasetModal
