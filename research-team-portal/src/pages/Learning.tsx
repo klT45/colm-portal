@@ -8,32 +8,19 @@ import { apiService } from '../services/apiService';
 import { API_BASE_URL } from '../services/httpClient';
 import { MeetingNotice, meetingNoticeService } from '../services/meetingNoticeService';
 import { PageHero } from '../components/ui/PageHero';
-
-interface DocType {
-  id: number;
-  typeName: string;
-}
-
-interface Doc {
-  id: number;
-  docName: string;
-  downloadUrl: string;
-  fileType: string;
-  typeId: number;
-  typeName: string;
-  updateTime: string;
-}
+import type { DocDto, DocTypeDto } from '../types/documents';
 
 export const Learning: React.FC = () => {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
 
-  const [docTypes, setDocTypes] = useState<DocType[]>([]);
-  const [docs, setDocs] = useState<Doc[]>([]);
+  const [docTypes, setDocTypes] = useState<DocTypeDto[]>([]);
+  const [docs, setDocs] = useState<DocDto[]>([]);
   const [meetingNotices, setMeetingNotices] = useState<MeetingNotice[]>([]);
   const [selectedTypeId, setSelectedTypeId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
+  const [docsFailed, setDocsFailed] = useState(false);
 
   const onDownloadClick = () => {
     if (!isAuthenticated) {
@@ -54,8 +41,8 @@ export const Learning: React.FC = () => {
         if (typesData.length > 0) {
           setSelectedTypeId(typesData[0].id);
         }
-      } catch (error) {
-        console.error('Failed to fetch doc data:', error);
+      } catch {
+        setDocsFailed(true);
       } finally {
         setLoading(false);
       }
@@ -159,9 +146,13 @@ export const Learning: React.FC = () => {
                               <div className="flex h-32 items-center justify-center">
                                 <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
                               </div>
+                            ) : docsFailed ? (
+                              <div role="alert" className="py-10 text-center text-red-600">
+                                {t('learn.docs.failed')}
+                              </div>
                             ) : filteredDocs.length === 0 ? (
                               <div className="py-10 text-center text-slate-500">
-                                {t('learn.docs.empty') || 'No documents available'}
+                                {t('learn.docs.empty')}
                               </div>
                             ) : (
                               <div className="divide-y divide-slate-100">

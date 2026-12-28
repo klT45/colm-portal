@@ -101,6 +101,7 @@ export const translations = {
     'products.tab.system': 'Software',
     'products.software.download': 'Download',
     'products.software.empty': 'No software available',
+    'products.software.failed': 'Failed to load software',
     'products.overview.allDesc': 'Browse all available products including datasets, models, and systems.',
     'products.overview.datasetDesc': 'Access historical and real-time observational datasets.',
     'products.overview.modelDesc': 'Explore our numerical and AI-based prediction models.',
@@ -169,6 +170,7 @@ export const translations = {
     'learn.videos': 'Seminars & Webinars',
     'learn.events': 'Upcoming Seminars',
     'learn.docs.empty': 'No documents available',
+    'learn.docs.failed': 'Failed to load documents',
 
     // Publications
     'pub.title': 'Publications',
@@ -224,6 +226,9 @@ export const translations = {
     'management.heroDesc': 'Hero Description',
     'management.heroBgImage': 'Hero Background Image',
     'management.imageUrl': 'Image URL',
+    'management.upload': 'Upload',
+    'management.uploading': 'Uploading',
+    'management.uploadFailed': 'Failed to upload file.',
     'management.uploadImage': 'Upload Image',
     'management.clearImage': 'Clear Image',
     'management.imagePreview': 'Preview',
@@ -463,6 +468,7 @@ export const translations = {
     'products.tab.system': '软件',
     'products.software.download': '下载',
     'products.software.empty': '暂无软件',
+    'products.software.failed': '软件加载失败',
     'products.overview.allDesc': '浏览所有可用产品，包括数据集、模式和软件。',
     'products.overview.datasetDesc': '访问历史和实时观测数据集。',
     'products.overview.modelDesc': '探索我们的数值和人工智能预测模式。',
@@ -531,6 +537,7 @@ export const translations = {
     'learn.videos': '研讨会与网络讲座',
     'learn.events': '近期讲座',
     'learn.docs.empty': '暂无文档资料',
+    'learn.docs.failed': '文档加载失败',
 
     // Publications
     'pub.title': '出版物',
@@ -586,6 +593,9 @@ export const translations = {
     'management.heroDesc': '头图描述',
     'management.heroBgImage': '头图背景图',
     'management.imageUrl': '图片链接',
+    'management.upload': '上传',
+    'management.uploading': '上传中',
+    'management.uploadFailed': '文件上传失败',
     'management.uploadImage': '上传图片',
     'management.clearImage': '清除图片',
     'management.imagePreview': '预览',

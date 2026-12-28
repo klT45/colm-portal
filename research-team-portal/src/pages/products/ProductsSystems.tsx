@@ -1,40 +1,24 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import { apiService } from '../../services/apiService';
 import { API_BASE_URL } from '../../services/httpClient';
-import { useLanguage } from '../../contexts/LanguageContext';
-
-interface SoftwareItem {
-  id: number;
-  softwareName: string;
-  downloadUrl: string;
-  description?: string;
-}
+import type { SoftwareDto } from '../../types/documents';
 
 interface ProductsSystemsProps {
   t: (key: string) => string;
 }
 
 export const ProductsSystems: React.FC<ProductsSystemsProps> = ({ t }) => {
-  const { language } = useLanguage();
-  const [software, setSoftware] = useState<SoftwareItem[]>([]);
+  const [software, setSoftware] = useState<SoftwareDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    setLoading(true);
-    apiService.getSoftware().then((data) => {
-      setSoftware(data);
-      setLoading(false);
-    }).catch(() => {
-      setLoading(false);
-    });
-  }, [language]);
-
-  const emptyText = useMemo(() => {
-    const key = 'products.software.empty';
-    const result = t(key);
-    return result && result !== key ? result : language === 'cn' ? '暂无工具软件' : 'No software available';
-  }, [t, language]);
+    apiService.getSoftware()
+      .then(setSoftware)
+      .catch(() => setFailed(true))
+      .finally(() => setLoading(false));
+  }, []);
 
   if (loading) {
     return (
@@ -44,10 +28,18 @@ export const ProductsSystems: React.FC<ProductsSystemsProps> = ({ t }) => {
     );
   }
 
+  if (failed) {
+    return (
+      <div role="alert" className="py-12 text-center text-red-600">
+        {t('products.software.failed')}
+      </div>
+    );
+  }
+
   if (software.length === 0) {
     return (
       <div className="text-center py-12 text-slate-500">
-        {emptyText}
+        {t('products.software.empty')}
       </div>
     );
   }
@@ -59,7 +51,7 @@ export const ProductsSystems: React.FC<ProductsSystemsProps> = ({ t }) => {
           key={item.id}
           className="bg-white rounded-none shadow-sm border border-slate-200 overflow-hidden hover:shadow-md hover:border-blue-300 transition-all group p-5"
         >
-          <h3 className="text-lg font-bold text-slate-900 mb-2 group-hover:text-blue-700 transition-colors">
+          <h3 className="break-words text-lg font-bold text-slate-900 mb-2 group-hover:text-blue-700 transition-colors">
             {item.softwareName}
           </h3>
           {item.description && (
